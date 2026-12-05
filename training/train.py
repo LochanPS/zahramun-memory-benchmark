@@ -13,7 +13,9 @@ Usage:
 
 from __future__ import annotations
 import argparse
+import glob
 import os
+import re
 import sys
 import time
 import yaml
@@ -189,6 +191,55 @@ def build_run_name(algo: str, drain: float | None, tag: str,
     return name
 
 
+def build_ckpt_key(algo: str, drain: float | None, tag: str,
+                   ablation: str = "full", static: float | None = None) -> str:
+    """Stable identifier for a (cell) run, WITHOUT the timestamp — so a restarted
+    run finds the checkpoints an earlier attempt of the same cell left behind."""
+    name = algo
+    if ablation != "full":
+        name += f"_{ablation}"
+    if static is not None:
+        name += f"_static{static:g}"
+    if drain is not None:
+        name += f"_drain{drain:.3f}"
+    if tag:
+        name += f"_{tag}"
+    return name
+
+
+def find_latest_checkpoint(ckpt_dir: str):
+    """Return (path, steps) of the highest-step ckpt_*.zip in ckpt_dir, else (None, 0)."""
+    best, best_steps = None, -1
+    for p in glob.glob(os.path.join(ckpt_dir, "ckpt_*_steps.zip")):
+        m = re.search(r"ckpt_(\d+)_steps\.zip$", os.path.basename(p))
+        if m and int(m.group(1)) > best_steps:
+            best, best_steps = p, int(m.group(1))
+    return (best, best_steps) if best else (None, 0)
+
+
+def prune_checkpoints(ckpt_dir: str, keep_path: str | None):
+    """Delete all but keep_path to bound disk use across restarts."""
+    for p in glob.glob(os.path.join(ckpt_dir, "ckpt_*_steps.zip")):
+        if p != keep_path:
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+
+
+def get_algo_class(cfg: dict):
+    if cfg["algorithm"] == "PPO":
+        return PPO
+    if cfg["algorithm"] == "RecurrentPPO":
+        try:
+            from sb3_contrib import RecurrentPPO
+        except ImportError:
+            print("ERROR: sb3-contrib not installed. Run: pip install sb3-contrib")
+            sys.exit(1)
+        return RecurrentPPO
+    raise ValueError(f"Unknown algorithm: {cfg['algorithm']}")
+
+
 def main():
     args = parse_args()
     cfg  = load_algo_cfg(args.algo)
@@ -244,14 +295,20 @@ def main():
         if frame_k > 1:
             eval_vec = VecFrameStack(eval_vec, n_stack=frame_k)
 
+    # ── Checkpoint dir (stable across restarts for this cell) ─────────────────
+    ckpt_key = build_ckpt_key(args.algo, drain, args.tag, args.ablation, args.static)
+    ckpt_dir = os.path.join(SAVES_DIR, "checkpoints", ckpt_key)
+    os.makedirs(ckpt_dir, exist_ok=True)
+
     # ── Callbacks ─────────────────────────────────────────────────────────────
     eval_freq_steps = max(cfg.get("eval_freq", 50_000) // n_envs, 1)
+    ckpt_freq_steps = max(cfg.get("checkpoint_freq", 20_000) // n_envs, 1)
     callbacks = [
         ZahramunProgressCallback(log_interval=cfg.get("log_interval", 1)),
         CheckpointCallback(
-            save_freq=eval_freq_steps,
-            save_path=save_path,
-            name_prefix="model",
+            save_freq=ckpt_freq_steps,
+            save_path=ckpt_dir,
+            name_prefix="ckpt",
             verbose=0,
         ),
     ]
@@ -301,45 +358,53 @@ def main():
 
     net_arch = cfg.get("net_arch", [256, 256])
 
-    if cfg["algorithm"] == "PPO":
-        model = PPO(
-            **common_kwargs,
-            policy_kwargs={"net_arch": net_arch},
-        )
-
-    elif cfg["algorithm"] == "RecurrentPPO":
-        try:
-            from sb3_contrib import RecurrentPPO
-        except ImportError:
-            print("ERROR: sb3-contrib not installed. Run: pip install sb3-contrib")
-            sys.exit(1)
-        lstm_hidden = cfg.get("lstm_hidden_size", 256)
-        n_lstm      = cfg.get("n_lstm_layers", 1)
-        model = RecurrentPPO(
+    def build_fresh_model():
+        if cfg["algorithm"] == "PPO":
+            return PPO(**common_kwargs, policy_kwargs={"net_arch": net_arch})
+        # RecurrentPPO
+        RecurrentPPO = get_algo_class(cfg)
+        return RecurrentPPO(
             **common_kwargs,
             policy_kwargs={
                 "net_arch": net_arch,
-                "lstm_hidden_size": lstm_hidden,
-                "n_lstm_layers": n_lstm,
+                "lstm_hidden_size": cfg.get("lstm_hidden_size", 256),
+                "n_lstm_layers": cfg.get("n_lstm_layers", 1),
                 "shared_lstm": False,
                 "enable_critic_lstm": True,
             },
         )
 
+    # ── Resume from checkpoint if a prior attempt of this cell left one ───────
+    latest_ckpt, done_steps = find_latest_checkpoint(ckpt_dir)
+    if latest_ckpt:
+        prune_checkpoints(ckpt_dir, keep_path=latest_ckpt)
+        AlgoCls = get_algo_class(cfg)
+        print(f"Resuming from checkpoint: {os.path.basename(latest_ckpt)} "
+              f"({done_steps:,}/{timesteps:,} steps done)")
+        model = AlgoCls.load(latest_ckpt, env=vec_env, device=device)
+        model.tensorboard_log = log_path
+        remaining = max(timesteps - done_steps, 0)
+        reset_ts = False
     else:
-        raise ValueError(f"Unknown algorithm: {cfg['algorithm']}")
+        model = build_fresh_model()
+        remaining = timesteps
+        reset_ts = True
 
     # ── Train ─────────────────────────────────────────────────────────────────
     print("Starting training...\n")
     t0 = time.time()
-    try:
-        model.learn(
-            total_timesteps=timesteps,
-            callback=callbacks,
-            progress_bar=False,
-        )
-    except KeyboardInterrupt:
-        print("\nTraining interrupted.")
+    if remaining > 0:
+        try:
+            model.learn(
+                total_timesteps=remaining,
+                callback=callbacks,
+                progress_bar=False,
+                reset_num_timesteps=reset_ts,
+            )
+        except KeyboardInterrupt:
+            print("\nTraining interrupted.")
+    else:
+        print("Checkpoint already at target timesteps — skipping training.")
 
     elapsed = time.time() - t0
     print(f"\nTraining done in {elapsed/60:.1f} min.")
