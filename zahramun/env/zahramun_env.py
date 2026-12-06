@@ -74,6 +74,10 @@ class ZahramunEnv(gym.Env):
         self._degrade_obs       = ablation_mode in ("full", "perception_only")
         self._collapse_kills    = ablation_mode in ("full", "survival_only")
         self._stability_reward  = ablation_mode in ("full", "survival_only")
+        # Quest compass: objective position always in the obs (degraded by the
+        # drought when degradation is on). Makes the base task learnable and
+        # gives a clean goal-perception axis for the memory hypotheses.
+        self._expose_goal       = bool(self.cfg["env"].get("expose_goal", False))
 
         map_cfg = self.cfg["env"]
         self.map_w = map_cfg["map_width"]
@@ -395,7 +399,7 @@ class ZahramunEnv(gym.Env):
             self.mem.freeze_at(self.static_level)
         self.obs_builder = ObservationBuilder(
             self.map_w, self.map_h, self.mem, self._episode_rng,
-            degrade_enabled=self._degrade_obs)
+            degrade_enabled=self._degrade_obs, expose_goal=self._expose_goal)
         self.combat_sys  = JRPGCombat(cfg, self._episode_rng)
 
         state.update_action_mask()

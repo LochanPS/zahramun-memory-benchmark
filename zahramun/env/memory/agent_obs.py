@@ -50,12 +50,23 @@ FOV_RADIUS = 7
 
 class ObservationBuilder:
     def __init__(self, map_w: int, map_h: int, memory_system: MemorySystem,
-                 rng: np.random.Generator, degrade_enabled: bool = True):
+                 rng: np.random.Generator, degrade_enabled: bool = True,
+                 expose_goal: bool = False):
         self.map_w = map_w
         self.map_h = map_h
         self.mem = memory_system
         self.filter = memory_system.filter
         self.rng = rng
+        # "Quest compass": when True the current objective's position is always
+        # present in the observation (not masked to UNKNOWN until first seen).
+        # With degradation enabled the compass still drifts/blurs as memory
+        # stability drains, so it is the clean axis for the memory hypotheses;
+        # with degradation disabled (ablation none/survival) it is exact, which
+        # makes the base navigation task learnable instead of a blind search.
+        self.expose_goal = expose_goal
+        # Age used for a goal the agent has not yet seen, so the compass reads as
+        # a stale-but-present estimate rather than fully unknown.
+        self.unseen_goal_age = 8
         # When False, remembered cells are returned perfectly (no decay/noise/mask);
         # never-seen cells are still UNKNOWN. Isolates perception corruption from the
         # underlying exploration/mapping task (ablation modes survival_only / none).
@@ -83,6 +94,29 @@ class ObservationBuilder:
                 return (UNKNOWN, UNKNOWN)
             return (float(x), float(y))
         return self.filter.apply_to_position(x, y, age, self.mem.stability, level)
+
+    def _goal_pos(self, x: int, y: int, age: int, level) -> tuple[float, float]:
+        """Objective position for the observation.
+
+        Default (expose_goal False): behaves like `_pos` — the objective is
+        UNKNOWN until the agent has seen the cell. With expose_goal True the
+        objective is always reported: exact when degradation is off, otherwise
+        drifted/blurred by the drought (a "stale" age is used before first
+        sight so the compass is present but unreliable under fog).
+        """
+        if not self.expose_goal:
+            return self._pos(x, y, age, level)
+        if not self.degrade_enabled:
+            return (float(x), float(y))
+        if age < 0:
+            age = self.unseen_goal_age
+        ex, ey = self.filter.apply_to_position(x, y, age, self.mem.stability, level)
+        # Even under heavy drought keep a (very noisy) estimate rather than a
+        # hard mask, so the objective never fully vanishes from the compass.
+        if ex == UNKNOWN:
+            drift = 4.0
+            return (x + self.rng.normal(0, drift), y + self.rng.normal(0, drift))
+        return (ex, ey)
 
     def build(self, state: GameState) -> np.ndarray:
         obs = np.zeros(self.obs_size, dtype=np.float32)
@@ -162,8 +196,7 @@ class ObservationBuilder:
             obs[idx] = obs[idx+1] = 1.0
         elif state.artifact_pos:
             ax_p, ay_p = state.artifact_pos
-            age = state.cell_age(ax_p, ay_p)
-            ex, ey = self._pos(ax_p, ay_p, age, level)
+            ex, ey = self._goal_pos(ax_p, ay_p, state.cell_age(ax_p, ay_p), level)
             obs[idx]   = ex / self.map_w if ex != UNKNOWN else UNKNOWN
             obs[idx+1] = ey / self.map_h if ey != UNKNOWN else UNKNOWN
         else:
@@ -175,8 +208,7 @@ class ObservationBuilder:
             obs[idx] = obs[idx+1] = 1.0
         elif state.guardian_id and state.guardian_id in state.entities:
             g = state.entities[state.guardian_id]
-            age = state.cell_age(g.x, g.y)
-            gx, gy = self._pos(g.x, g.y, age, level)
+            gx, gy = self._goal_pos(g.x, g.y, state.cell_age(g.x, g.y), level)
             obs[idx]   = gx / self.map_w if gx != UNKNOWN else UNKNOWN
             obs[idx+1] = gy / self.map_h if gy != UNKNOWN else UNKNOWN
         else:

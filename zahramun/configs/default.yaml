@@ -5,6 +5,11 @@ env:
   map_height: 14
   max_steps: 600
   seed: null
+  # Quest compass: always expose the current objective's position in the
+  # observation (degraded by the Memory Drought when degradation is active).
+  # Makes the base navigation task learnable; under perception_only fog the
+  # compass drifts as stability drains — the clean axis for H1/H2.
+  expose_goal: true
 
 resources:
   hp_max: 100
