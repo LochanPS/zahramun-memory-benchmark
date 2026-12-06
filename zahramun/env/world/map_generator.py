@@ -224,30 +224,43 @@ class MapGenerator:
         used: set[tuple[int, int]] = set()
         shuffled_rooms = self.rng.sample(rooms, len(rooms))
 
-        def pick_from_room(room: Room) -> tuple[int, int]:
-            inner = [c for c in room.inner_cells()
-                     if c not in used and tiles[c[1], c[0]] in {Tile.FLOOR, Tile.SAND, Tile.RUIN}]
+        def pick_from_room(room) -> tuple[int, int]:
+            inner = []
+            if room is not None:
+                inner = [c for c in room.inner_cells()
+                         if c not in used
+                         and tiles[c[1], c[0]] in {Tile.FLOOR, Tile.SAND, Tile.RUIN}]
             if not inner:
                 inner = [c for c in walkable if c not in used]
-            pos = self.rng.choice(inner)
+            if not inner:
+                # All walkable cells already assigned (tiny map) — allow reuse so
+                # spawning never crashes; distinctness is best-effort only.
+                inner = walkable if walkable else [(1, 1)]
+            pos = tuple(self.rng.choice(inner))
             used.add(pos)
             return pos
 
-        agent_pos    = pick_from_room(shuffled_rooms[0])
-        artifact_pos = pick_from_room(shuffled_rooms[-1])
-        guardian_pos = pick_from_room(shuffled_rooms[-2])
+        # Index-safe room accessor: wraps around, tolerates 0 rooms (None → the
+        # pick falls back to any free walkable cell).
+        def room_at(i: int):
+            n = len(shuffled_rooms)
+            return shuffled_rooms[i % n] if n else None
 
-        enemies  = [pick_from_room(shuffled_rooms[i % len(shuffled_rooms)])
+        agent_pos    = pick_from_room(room_at(0))
+        artifact_pos = pick_from_room(room_at(-1))
+        guardian_pos = pick_from_room(room_at(-2))
+
+        enemies  = [pick_from_room(room_at(i))
                     for i in range(1, n_enemies + 1)]
-        hp_items = [pick_from_room(shuffled_rooms[i % len(shuffled_rooms)])
+        hp_items = [pick_from_room(room_at(i))
                     for i in range(n_enemies + 1, n_enemies + n_hp_items + 1)]
-        mem_items = [pick_from_room(shuffled_rooms[i % len(shuffled_rooms)])
+        mem_items = [pick_from_room(room_at(i))
                      for i in range(n_enemies + n_hp_items + 1,
                                     n_enemies + n_hp_items + n_mem_items + 1)]
 
         # Shrines — placed in mid-dungeon rooms (not agent/artifact/guardian rooms)
         total_so_far = n_enemies + n_hp_items + n_mem_items + 1
-        shrines = [pick_from_room(shuffled_rooms[i % len(shuffled_rooms)])
+        shrines = [pick_from_room(room_at(i))
                    for i in range(total_so_far + 1, total_so_far + n_shrines + 1)]
 
         return {
