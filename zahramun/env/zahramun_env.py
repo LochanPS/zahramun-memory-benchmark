@@ -152,6 +152,16 @@ class ZahramunEnv(gym.Env):
         if self._stability_reward:
             reward += self.mem.normalized() * self.cfg["rewards"]["memory_stability_bonus"]
 
+        # ── Potential-based navigation shaping ────────────────────────────────
+        if self._goal_coef:
+            phase, dist = self._goal_phase_and_dist()
+            if phase == self._prev_goal_phase:
+                # Reward for getting closer to the (unchanged) goal this step
+                reward += self._goal_coef * (self._prev_goal_dist - dist)
+            # On a goal switch (artifact collected → head to guardian) skip the
+            # shaping term this step to avoid a spurious jump from the new goal.
+            self._prev_goal_phase, self._prev_goal_dist = phase, dist
+
         state.step += 1
         agent.steps_alive += 1
 
@@ -393,6 +403,33 @@ class ZahramunEnv(gym.Env):
         # Initial FOV
         fov = compute_fov(ax, ay, FOV_RADIUS, tiles, self.map_h, self.map_w)
         state.update_visibility(fov)
+
+        # Navigation shaping: record starting goal phase + distance-to-goal
+        self._goal_coef = float(self.cfg["rewards"].get("goal_progress_bonus", 0.0))
+        self._prev_goal_phase, self._prev_goal_dist = self._goal_phase_and_dist()
+
+    def _goal_phase_and_dist(self):
+        """(goal_phase, Manhattan distance to the current goal).
+
+        goal_phase 0 = heading to the artifact, 1 = heading to the guardian,
+        2 = both done (no goal). Distance uses true positions; the shaping is
+        potential-based so it does not change the optimal policy.
+        """
+        state = self.state
+        agent = state.agent
+        if not agent.artifact_collected:
+            goal = state.artifact_pos
+            phase = 0
+        elif not agent.guardian_defeated:
+            g = state.entities.get(state.guardian_id) if state.guardian_id else None
+            goal = (g.x, g.y) if g is not None else None
+            phase = 1
+        else:
+            goal = None
+            phase = 2
+        if goal is None:
+            return phase, 0
+        return phase, abs(agent.x - goal[0]) + abs(agent.y - goal[1])
 
     # ─── Info / Render ────────────────────────────────────────────────────────
 

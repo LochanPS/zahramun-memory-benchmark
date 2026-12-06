@@ -27,3 +27,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Local safekeeping of obsolete hard-task sweep partials (not for the repo)
+results/partial_hardtask_archive/

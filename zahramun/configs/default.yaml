@@ -1,9 +1,9 @@
 # Zahramun Benchmark — Default Config v2
 
 env:
-  map_width: 40
-  map_height: 25
-  max_steps: 2000
+  map_width: 22
+  map_height: 14
+  max_steps: 600
   seed: null
 
 resources:
@@ -24,12 +24,12 @@ memory_drought:
   hazard_drain:    10.0    # stability lost per step on hazard tile
 
 enemies:
-  scorpion_count_min:     3
-  scorpion_count_max:     7
+  scorpion_count_min:     1
+  scorpion_count_max:     3
   memory_eater_count_min: 1
-  memory_eater_count_max: 3
-  wanderer_count_min:     2
-  wanderer_count_max:     5
+  memory_eater_count_max: 2
+  wanderer_count_min:     1
+  wanderer_count_max:     2
 
 combat:
   scorpion_hp:     20
@@ -39,7 +39,7 @@ combat:
   memory_eater_stability_drain: 15
   wanderer_hp:     25
   wanderer_damage: 10
-  guardian_hp:              80
+  guardian_hp:              40
   guardian_damage:          13
   guardian_stability_drain: 3
 
@@ -52,6 +52,10 @@ rewards:
   memory_collapse_penalty:   -80.0
   step_penalty:               -0.1
   memory_stability_bonus:     0.05
+  # Potential-based navigation shaping: reward for reducing Manhattan distance to
+  # the current goal (artifact, then guardian). Guides exploration on the sparse
+  # terminal-reward task without changing the optimal policy. 0.0 disables it.
+  goal_progress_bonus:         0.3
 
 render:
   window_width:  1280
