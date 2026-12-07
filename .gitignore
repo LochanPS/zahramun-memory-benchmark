@@ -30,3 +30,6 @@ Thumbs.db
 
 # Local safekeeping of obsolete hard-task sweep partials (not for the repo)
 results/partial_hardtask_archive/
+
+# Per-mechanism isolated sweep working dirs (intermediate; canonical results are results/results_<mechanism>.csv, force-added)
+results/sweep_*/
