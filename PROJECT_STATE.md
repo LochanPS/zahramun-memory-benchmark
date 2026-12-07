@@ -5,7 +5,59 @@ then `docs/RESEARCH_DEFENSE.md` and `docs/MORNING_RUNBOOK.md`.** End every sessi
 updating this file (what you did, what's next) and committing. Branch:
 `claude/festive-fermat-rg0ooj` — do not commit elsewhere.
 
-Last updated: 2026-12-06 (night planning session).
+Last updated: 2026-12-07 (PIVOT — see next section).
+
+---
+
+## 2026-12-07 — PIVOT to the minimal probe (decision + evidence)
+
+**The dungeon is retired as the experimental vehicle.** Running the Experiment A
+de-risk gate on a clean slate exposed that the dungeon is not viable here:
+
+- **Gate failed at the baseline.** Memoryless MLP at the *easiest* level
+  (`static90`, exact compass) won only **0.06** (stochastic) / **0.00**
+  (deterministic) after 200k steps; `static15` won 0.10. The learning curve
+  climbs steadily (0→10% over 200k, return −71→−41), so it is *undertraining*,
+  not a bug — config verified (`expose_goal: true` active), clean slate
+  confirmed. **The documented "~85% MLP at 200k" does NOT reproduce.** 200k is
+  far too few for this task.
+- **Compute is infeasible here.** On this Windows laptop RecurrentPPO is
+  ~5 h/cell even at 200k; the full 45-cell sweep is multi-day, and the budget
+  needed to fix the baseline makes it worse. The runbook assumed a cloud box.
+
+**Decision (user-approved): promote the former Track B minimal probe to the
+headline project.** It removes both problems at once — the dungeon's JRPG
+confound (combat/survival) *and* the compute wall — and it adds the thing the
+dungeon can never give: an **analytic Bayes-optimal reference** → an
+**optimality gap** per architecture. That reads as real research for the
+application far better than a hand-patched dungeon.
+
+**Built today:** `zahramun/env/beacon_env.py` (`BeaconTrackingEnv` — low-dim
+static-target localisation POMDP; four isolatable degradation mechanisms
+`clean/noise/mask/decay/drift`, each with a well-defined generative model so the
+optimal filter is exact). Sanity `zahramun/tests/test_beacon_sanity.py` → 5/5
+(scripted oracle 30/30 clean and under heavy noise; every mechanism visibly
+corrupts the signal). `training/train.py` + `scripts/evaluate.py` take
+`--env beacon --mechanism <m>` with `--static` reused as the intensity knob
+(so `run_sweep.py --levels` maps onto intensity).
+
+**Smoke evidence (80k steps/cell, ~minutes — not hours):**
+
+| mechanism | MLP (no memory) | LSTM (memory) | reading |
+|---|---|---|---|
+| mask@0.5 | 0.88 win, 39.0 steps | 0.80 win, 39.8 steps | too easy; no separation |
+| noise@3.0 | 0.76 win, 49.7 steps | **0.86 win, 34.6 steps** | **memory wins + 30% fewer steps** |
+
+Under integrable i.i.d. noise the recurrent agent filters the signal — a clean,
+predicted H1 benefit. mask@0.5 not separating confirms the result is
+intensity/mechanism-dependent, which is exactly what the sweep will map.
+
+**Next (Track-B-now = the project):** (1) extend `run_sweep.py` with
+`--env/--mechanism` axes; (2) run mechanism × intensity × agent
+{mlp, frame-stack k, lstm} × seeds — locate each mechanism's separation band;
+(3) implement the Bayes-optimal filter (Kalman for noise/decay, particle for
+mask/drift) and report the optimality gap; (4) figures + table + report. The
+dungeon stays in the repo as a one-paragraph motivating illustration only.
 
 ---
 

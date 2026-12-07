@@ -36,6 +36,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecFrameStack
 from stable_baselines3.common.monitor import Monitor
 
 from zahramun.env.zahramun_env import ZahramunEnv
+from zahramun.env.beacon_env import BeaconTrackingEnv
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -52,6 +53,12 @@ def parse_args():
     p.add_argument("--model", required=True, help="Path to trained .zip")
     p.add_argument("--algo", default="ppo",
                    choices=["ppo", "recurrent_ppo", "frame_stack_ppo"])
+    p.add_argument("--env", default="zahramun",
+                   choices=["zahramun", "beacon"],
+                   help="Which environment to evaluate on")
+    p.add_argument("--mechanism", default="noise",
+                   choices=["clean", "noise", "mask", "decay", "drift"],
+                   help="Beacon degradation mechanism (--env beacon only)")
     p.add_argument("--agent", default=None,
                    help="Short agent label for the CSV (default: --algo value)")
     p.add_argument("--ablation", default="perception_only",
@@ -82,6 +89,10 @@ def frame_stack_k(algo: str) -> int:
 def make_vec(args):
     """DummyVecEnv(1) optionally frame-stacked. Returns (vec, base_env_accessor)."""
     def _factory():
+        if args.env == "beacon":
+            # --static carries the mechanism intensity for the beacon sweep
+            env = BeaconTrackingEnv(mechanism=args.mechanism, intensity=args.static)
+            return Monitor(env)
         env = ZahramunEnv(ablation_mode=args.ablation, static_level=args.static)
         if args.drain is not None:
             env.cfg["memory_drought"]["passive_drain_per_step"] = args.drain
