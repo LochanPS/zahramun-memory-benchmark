@@ -28,9 +28,32 @@ should be confirmed feasible in its first session.
 
 ---
 
-# TRACK A — Zahramun portfolio (DO FIRST; scholarship deadlines)
+## 2026-12-07 UPDATE — Pivot: the minimal probe is now the primary deliverable
 
-Detailed steps already in `docs/EXECUTION_PLAN.md` and `docs/MORNING_RUNBOOK.md`.
+The dungeon Experiment A (Track A, Sessions A1–A3) is **retired as the headline.**
+Its de-risk gate failed: the memoryless MLP won only **0.06 / 0.00** at the
+*easiest* level (`static90`) after 200k steps and the documented "~85% at 200k"
+does not reproduce from a clean slate; RecurrentPPO is ~5 h/cell here, so the full
+sweep is multi-day. Numbers in `PROJECT_STATE.md` (2026-12-07).
+
+The portfolio deliverable is now the **BeaconTrackingEnv** probe plus its
+**optimality-gap** study — i.e. the program's own spine (degradation knob + memory
+axis + optimal-estimator reference) made the main event instead of a later upgrade.
+It is more feasible (trains in minutes on CPU) and more defensible (an analytic
+Bayes-optimal baseline the dungeon could never provide). The dungeon stays in the
+repo only as a one-paragraph motivating illustration.
+
+**Revised order:** B4 (done) → B6 (optimal filter — the contribution) → B5
+(mechanism × intensity sweep; scoped to CPU here, full grid on cloud) → write-up →
+B7. Tracks C/D unchanged and still reuse the spine.
+
+---
+
+# TRACK A — Zahramun dungeon (RETIRED as headline; kept as motivating illustration)
+
+Sessions A1–A3 are superseded by the 2026-12-07 pivot. A1 (dungeon Experiment A)
+is **not** being run — the gate failed; do not burn the sweep. Original steps
+remain in `docs/EXECUTION_PLAN.md` / `docs/MORNING_RUNBOOK.md` for reference only.
 
 ### Session A1 — Run Experiment A  [CPU-ok, ~5–6 h]
 PROMPT:
@@ -62,8 +85,17 @@ PROMPT:
 
 # TRACK B — Zahramun contribution (the sharp upgrade)
 
-### Session B4 — Build the minimal probe  [CPU-ok, ~2–3 h]
-PROMPT:
+### Session B4 — Build the minimal probe  [DONE 2026-12-07]
+**DONE** (commit `93b88a5`): `zahramun/env/beacon_env.py` (`BeaconTrackingEnv`),
+`zahramun/tests/test_beacon_sanity.py` (5/5), and `train.py`+`evaluate.py` accept
+`--env beacon --mechanism <m>` with `--static` reused as the intensity knob. Smoke
+(80k steps): under noise@3.0 LSTM 0.86 win / 34.6 steps beats MLP 0.76 / 49.7 — the
+predicted memory benefit; mask@0.5 does not separate (too easy).
+**Deviation (deliberate):** the probe uses its own *clean generative* degradation
+(a precise per-mechanism model), NOT the dungeon `DegradationFilter`, so the
+Bayes-optimal filter in B6 is exact. This matches the program spine (the
+degradation knob) better than the original B4 wording.
+ORIGINAL PROMPT (for history):
 > Read `PROJECT_STATE.md` (probe spec) and `docs/EXECUTION_PLAN.md` (Session 4). Build
 > `zahramun/env/beacon_env.py` → `BeaconTrackingEnv`: small grid, exact agent position, a
 > degraded beacon estimate via the existing `DegradationFilter` with a mechanism selector
@@ -72,7 +104,11 @@ PROMPT:
 > an episode runs, a scripted oracle solves it, degradation visibly changes the signal).
 > Make `training/train.py` accept the new env. Smoke-train one MLP run. Commit + update state.
 
-### Session B5 — Mechanism × memory sweep  [CPU-ok, gate-first, ~4–8 h]
+### Session B5 — Mechanism × memory sweep  [scoped-CPU here / full grid = cloud]
+NOTE (2026-12-07): RecurrentPPO is ~30 min/cell even on the probe, so the full grid
+{5 mechanisms × ~5 intensities × 4 agents × 3 seeds} is a multi-day run here. Do it
+scoped on CPU (start with noise, few seeds); push the full grid to the cloud box.
+`run_sweep.py` gains `--env/--mechanism` axes in this session.
 PROMPT:
 > Read `PROJECT_STATE.md`. Do Session 5 (Track B): extend `scripts/run_sweep.py` to sweep
 > mechanism {decay,noise,mask,drift,all} × intensity × agent {MLP, frame-stack k=2,4,8, LSTM}
@@ -198,9 +234,11 @@ PROMPT:
 
 # SEQUENCING, DEPENDENCIES, GUARDRAILS
 
-**Order:** A1 → A2 → (A3 + X1) → B4 → B5 → B6 → B7, then Track C, then Track D. Track A is
-the priority (deadlines). B6 is the single highest-value research session. C and D reuse the
-spine, so do them after B6 so the methodology (incl. the optimal-filter pattern) is settled.
+**Order (revised 2026-12-07 after the pivot):** B4 (done) → B6 (optimal filter — the
+contribution; CPU) → B5 (mechanism × intensity sweep; scoped CPU here, full grid on
+cloud) → write-up → B7, then Track C, then Track D. The retired dungeon sessions
+A1–A3 are skipped. B6 is the single highest-value session. C and D reuse the spine,
+so do them after B6 so the optimal-filter pattern is settled.
 
 **Dependencies:** C and D each need a NEW GitHub repo you create and attach (this session can
 only reach the Zahramun repo). CV/robotics training may exceed this CPU box — each track's
