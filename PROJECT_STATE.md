@@ -59,6 +59,32 @@ intensity/mechanism-dependent, which is exactly what the sweep will map.
 mask/drift) and report the optimality gap; (4) figures + table + report. The
 dungeon stays in the repo as a one-paragraph motivating illustration only.
 
+### Noise sweep results (2026-12-07) — the first real finding
+
+Scoped noise sweep complete (3 agents × intensity {0,1,2,3,4} × 2 seeds × 80k,
+50 eval eps each; `results/results.csv`, fig `results/figures/beacon_noise_winrate.png`,
+note `results/beacon_noise_findings.md`). Win-rate vs intensity, with the
+Bayes-optimal ceiling:
+
+| intensity | MLP | stack4 | LSTM | optimal | gap(best agent) |
+|---|---|---|---|---|---|
+| 0 | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+| 1 | 1.00 | 1.00 | 0.88 | 1.00 | 0.00 |
+| 2 | 0.93 | 1.00 | 0.92 | 0.99 | ~0 (stack4) |
+| 3 | 0.77 | 0.89 | 0.72 | 0.97 | 0.08 (stack4) |
+| 4 | 0.70 | 0.73 | 0.65 | 0.93 | 0.20 |
+
+**Honest reading:** LSTM does NOT beat MLP here — at an equal 80k budget the
+**bounded-window frame-stack (k=4) is the best learned agent**, and the LSTM is
+the *worst* (likely undertrained — RecurrentPPO needs more samples, cf.
+RESEARCH_DEFENSE T2 — and higher-variance; the smoke's LSTM>MLP was partly seed
+luck). The robust, defensible headline is the **optimality gap**: every learned
+agent falls increasingly short of the optimal filter as noise rises (0 → ~0.2–0.3
+at the hard end). Caveats: only 2 seeds; LSTM budget not equalised for its slower
+convergence. Next: (a) re-run LSTM at a larger budget to test the undertraining
+caveat fairly; (b) run mask/decay/drift (where memoryless should break harder);
+(c) write up around the gap, not a memory-wins race.
+
 ---
 
 ## The honest framing (do not overclaim)
