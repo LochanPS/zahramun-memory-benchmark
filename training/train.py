@@ -33,6 +33,7 @@ from stable_baselines3.common.vec_env import VecEnv
 from stable_baselines3.common.monitor import Monitor
 
 from zahramun.env.zahramun_env import ZahramunEnv
+from zahramun.env.beacon_env import BeaconTrackingEnv
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
@@ -47,9 +48,16 @@ os.makedirs(SAVES_DIR, exist_ok=True)
 # ─── Env factory ─────────────────────────────────────────────────────────────
 
 def make_env(rank: int, seed: int, drain_override: float | None = None,
-             ablation_mode: str = "full", static_level: float | None = None):
-    """Returns a callable that creates a monitored ZahramunEnv."""
+             ablation_mode: str = "full", static_level: float | None = None,
+             env_kind: str = "zahramun", mechanism: str = "noise",
+             intensity: float | None = None):
+    """Returns a callable that creates a monitored env (zahramun or beacon)."""
     def _init():
+        if env_kind == "beacon":
+            env = BeaconTrackingEnv(seed=seed + rank,
+                                    mechanism=mechanism,
+                                    intensity=intensity)
+            return Monitor(env)
         env = ZahramunEnv(seed=seed + rank,
                           ablation_mode=ablation_mode,
                           static_level=static_level)
@@ -151,6 +159,12 @@ def parse_args():
     p.add_argument("--algo",       default="ppo",
                    choices=["ppo", "recurrent_ppo", "frame_stack_ppo"],
                    help="Algorithm to train")
+    p.add_argument("--env",        default="zahramun",
+                   choices=["zahramun", "beacon"],
+                   help="Which environment to train on")
+    p.add_argument("--mechanism",  default="noise",
+                   choices=["clean", "noise", "mask", "decay", "drift"],
+                   help="Beacon degradation mechanism (--env beacon only)")
     p.add_argument("--drain",      type=float, default=None,
                    help="Override passive memory drain rate (default from config)")
     p.add_argument("--ablation",   type=str,   default="full",
@@ -274,7 +288,9 @@ def main():
 
     # ── Build vectorised training env ─────────────────────────────────────────
     env_fns = [make_env(i, args.seed, drain,
-                        ablation_mode=args.ablation, static_level=args.static)
+                        ablation_mode=args.ablation, static_level=args.static,
+                        env_kind=args.env, mechanism=args.mechanism,
+                        intensity=args.static)
                for i in range(n_envs)]
 
     # Use DummyVecEnv — SubprocVecEnv unreliable on Windows with complex envs
@@ -288,7 +304,9 @@ def main():
     eval_vec = None
     if not args.no_eval:
         eval_env_fns = [make_env(n_envs + i, args.seed + 1000, drain,
-                                 ablation_mode=args.ablation, static_level=args.static)
+                                 ablation_mode=args.ablation, static_level=args.static,
+                                 env_kind=args.env, mechanism=args.mechanism,
+                                 intensity=args.static)
                         for i in range(2)]
         from stable_baselines3.common.vec_env import DummyVecEnv
         eval_vec = DummyVecEnv(eval_env_fns)
