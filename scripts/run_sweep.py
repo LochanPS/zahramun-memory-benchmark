@@ -49,6 +49,11 @@ def parse_args():
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     p.add_argument("--ablation", default="perception_only",
                    choices=["full", "perception_only", "survival_only", "none"])
+    p.add_argument("--env", default="zahramun", choices=["zahramun", "beacon"],
+                   help="Environment to sweep over")
+    p.add_argument("--mechanism", default="noise",
+                   choices=["clean", "noise", "mask", "decay", "drift"],
+                   help="Beacon degradation mechanism (--env beacon); --levels are its intensities")
     p.add_argument("--timesteps", type=int, default=500_000)
     p.add_argument("--episodes", type=int, default=100)
     p.add_argument("--envs", type=int, default=4)
@@ -62,9 +67,11 @@ def parse_args():
     return p.parse_args()
 
 
-def cell_complete(partial_dir, agent, static, drain, seed, episodes) -> bool:
+def cell_complete(partial_dir, agent, static, drain, seed, episodes,
+                  env="zahramun", mechanism="noise") -> bool:
     """True if this cell's partial CSV exists with header + >= `episodes` data rows."""
-    out = os.path.join(partial_dir, cell_tag(agent, static, drain, seed) + ".csv")
+    out = os.path.join(partial_dir,
+                       cell_tag(agent, static, drain, seed, env, mechanism) + ".csv")
     if not os.path.exists(out):
         return False
     try:
@@ -75,17 +82,22 @@ def cell_complete(partial_dir, agent, static, drain, seed, episodes) -> bool:
     return n_lines >= episodes + 1
 
 
-def cell_tag(agent, static, drain, seed) -> str:
+def cell_tag(agent, static, drain, seed, env="zahramun", mechanism="noise") -> str:
+    if env == "beacon":
+        return f"{agent}_{mechanism}_i{static:g}_s{seed}"
     cond = f"static{static:g}" if static is not None else f"drain{drain:g}"
     return f"{agent}_{cond}_s{seed}"
 
 
-def train(agent, seed, ablation, static, drain, timesteps, envs, tag) -> str | None:
+def train(agent, seed, ablation, static, drain, timesteps, envs, tag,
+          env="zahramun", mechanism="noise") -> str | None:
     """Train one model. Returns the saved .zip path (parsed from train.py stdout)."""
     cmd = [PY, os.path.join(ROOT, "training", "train.py"),
            "--algo", agent, "--seed", str(seed), "--ablation", ablation,
            "--timesteps", str(timesteps), "--envs", str(envs), "--no-eval",
            "--tag", f"sweep_{tag}"]
+    if env == "beacon":
+        cmd += ["--env", "beacon", "--mechanism", mechanism]
     if static is not None:
         cmd += ["--static", str(static)]
     if drain is not None:
@@ -103,11 +115,14 @@ def train(agent, seed, ablation, static, drain, timesteps, envs, tag) -> str | N
     return m.group(1).strip()
 
 
-def evaluate(model_path, agent, seed, ablation, static, drain, episodes, out) -> bool:
+def evaluate(model_path, agent, seed, ablation, static, drain, episodes, out,
+             env="zahramun", mechanism="noise") -> bool:
     cmd = [PY, os.path.join(ROOT, "scripts", "evaluate.py"),
            "--model", model_path, "--algo", agent,
            "--agent", AGENT_LABEL[agent], "--ablation", ablation,
            "--episodes", str(episodes), "--train-seed", str(seed), "--out", out]
+    if env == "beacon":
+        cmd += ["--env", "beacon", "--mechanism", mechanism]
     if static is not None:
         cmd += ["--static", str(static)]
     if drain is not None:
@@ -122,16 +137,16 @@ def evaluate(model_path, agent, seed, ablation, static, drain, episodes, out) ->
 
 
 def run_cell(args, agent, static, drain, seed, partial_dir):
-    tag = cell_tag(agent, static, drain, seed)
+    tag = cell_tag(agent, static, drain, seed, args.env, args.mechanism)
     out = os.path.join(partial_dir, tag + ".csv")
     if os.path.exists(out):
         os.remove(out)                       # fresh — avoid double-append on rerun
     model = train(agent, seed, args.ablation, static, drain,
-                  args.timesteps, args.envs, tag)
+                  args.timesteps, args.envs, tag, args.env, args.mechanism)
     if model is None:
         return (tag, "train-failed")
     ok = evaluate(model, agent, seed, args.ablation, static, drain,
-                  args.episodes, out)
+                  args.episodes, out, args.env, args.mechanism)
     return (tag, "ok" if ok else "eval-failed")
 
 
@@ -175,7 +190,8 @@ def main():
 
     if args.dry_run:
         for i, (agent, static, drain, seed) in enumerate(cells, 1):
-            print(f"  [{i}/{len(cells)}] {cell_tag(agent, static, drain, seed)}")
+            print(f"  [{i}/{len(cells)}] "
+                  f"{cell_tag(agent, static, drain, seed, args.env, args.mechanism)}")
         print("\nDry run complete.")
         return
 
@@ -185,7 +201,8 @@ def main():
     if args.resume:
         total = len(cells)
         cells = [c for c in cells
-                 if not cell_complete(partial_dir, *c, args.episodes)]
+                 if not cell_complete(partial_dir, *c, args.episodes,
+                                      env=args.env, mechanism=args.mechanism)]
         skipped = total - len(cells)
         if skipped:
             print(f"  resume: skipping {skipped}/{total} already-complete cells; "
