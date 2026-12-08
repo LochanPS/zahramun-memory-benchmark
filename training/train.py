@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from stable_baselines3 import PPO
 from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.vec_env import VecFrameStack, SubprocVecEnv
+from zahramun.models.transformer_extractor import WindowTransformerExtractor
 from stable_baselines3.common.callbacks import (
     EvalCallback, CheckpointCallback, BaseCallback
 )
@@ -157,7 +158,7 @@ class ZahramunProgressCallback(BaseCallback):
 def parse_args():
     p = argparse.ArgumentParser(description="Train RL agent on Zahramun")
     p.add_argument("--algo",       default="ppo",
-                   choices=["ppo", "recurrent_ppo", "frame_stack_ppo"],
+                   choices=["ppo", "recurrent_ppo", "frame_stack_ppo", "transformer_ppo"],
                    help="Algorithm to train")
     p.add_argument("--env",        default="zahramun",
                    choices=["zahramun", "beacon"],
@@ -377,6 +378,13 @@ def main():
     net_arch = cfg.get("net_arch", [256, 256])
 
     def build_fresh_model():
+        if args.algo == "transformer_ppo":
+            tcfg = dict(cfg.get("transformer", {}))
+            return PPO(**common_kwargs, policy_kwargs={
+                "net_arch": net_arch,
+                "features_extractor_class": WindowTransformerExtractor,
+                "features_extractor_kwargs": tcfg,
+            })
         if cfg["algorithm"] == "PPO":
             return PPO(**common_kwargs, policy_kwargs={"net_arch": net_arch})
         # RecurrentPPO
