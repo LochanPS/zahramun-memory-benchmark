@@ -45,10 +45,23 @@ Degradation mechanisms (each isolatable, fresh each step)
 - ``drift`` : a latent reported estimate does a biased random walk away from the
               truth, reset to the truth on each stochastic refresh (prob 0.25).
               A memory agent can model the walk and correct it.
+- ``blackout`` : RETENTION-HORIZON axis. The true reading is shown for one step,
+              then withheld (quality 0, grid-centre sentinel) for a CONTIGUOUS
+              block of ``intensity`` steps, repeating. Unlike ``mask`` (whose
+              gaps are i.i.d. and heal in ~1 step), the gap length is the knob,
+              so ``intensity`` = how many steps a fact must be held with no
+              signal. Optimal = remember the last true reading (a static target
+              never moves). A memoryless policy is blind during every gap; a
+              fixed k-frame window is blind once the gap exceeds k; only
+              unbounded recurrence bridges an arbitrary horizon. This isolates
+              *retention length* as the independent variable — the one axis the
+              other four mechanisms (which re-supply a reading every step) never
+              vary.
 
 ``intensity`` is interpreted in each mechanism's natural unit (tiles of std for
-noise/decay, mask probability for mask, per-step drift std for drift). The
-``--levels`` axis of the sweep harness maps directly onto ``intensity``.
+noise/decay, mask probability for mask, per-step drift std for drift, contiguous
+blackout length in steps for blackout). The ``--levels`` axis of the sweep
+harness maps directly onto ``intensity``.
 
 Action
 ------
@@ -68,7 +81,7 @@ import gymnasium as gym
 from gymnasium import spaces
 from typing import Optional
 
-MECHANISMS = ("clean", "noise", "mask", "decay", "drift")
+MECHANISMS = ("clean", "noise", "mask", "decay", "drift", "blackout")
 
 # Natural-unit default intensities per mechanism (used by sanity / smoke tests).
 DEFAULT_INTENSITY = {
@@ -77,6 +90,7 @@ DEFAULT_INTENSITY = {
     "mask": 0.5,    # probability a reading is masked
     "decay": 0.6,   # tiles of std per step of staleness
     "drift": 0.8,   # tiles of std per step of the biased walk
+    "blackout": 8,  # contiguous steps the true reading is withheld (retention horizon)
 }
 
 _REFRESH_PROB = 0.25     # decay / drift: prob of a fresh true reading each step
@@ -198,6 +212,18 @@ class BeaconTrackingEnv(gym.Env):
             if self._rng.random() < self.intensity:
                 return centre, 0.0                 # masked: no usable reading this step
             return true.copy(), 1.0
+
+        if self.mechanism == "blackout":
+            # Retention horizon: reveal truth for 1 step, then withhold it for a
+            # CONTIGUOUS block of `intensity` steps, repeating. The gap length is
+            # the independent variable; the target is static, so the optimal act
+            # is simply to remember the last true reading across the gap.
+            gap = int(round(self.intensity))
+            if gap <= 0:
+                return true.copy(), 1.0            # intensity 0 == clean
+            if self.t % (gap + 1) == 0:
+                return true.copy(), 1.0            # periodic reveal
+            return centre, 0.0                     # inside the blackout window
 
         if self.mechanism == "decay":
             if self._rng.random() < _REFRESH_PROB:
