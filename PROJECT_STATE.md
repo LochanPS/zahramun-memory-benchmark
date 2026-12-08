@@ -5,7 +5,48 @@ then `docs/RESEARCH_DEFENSE.md` and `docs/MORNING_RUNBOOK.md`.** End every sessi
 updating this file (what you did, what's next) and committing. Branch:
 `claude/festive-fermat-rg0ooj` — do not commit elsewhere.
 
-Last updated: 2026-12-07 (PIVOT — see next section).
+Last updated: 2026-12-08 (full grid + Transformer complete — see next section).
+
+---
+
+## 2026-12-08 — Full study complete: filtering vs retention, 4-agent, vs optimal
+
+The cloud run is done. Headline in `results/beacon_SUMMARY.md` (read it first).
+
+**What ran (all committed + pushed on `claude/festive-fermat-rg0ooj`):** the full
+mechanism × memory × intensity grid, 3 seeds, 50 eval episodes/cell, fair
+budgets (MLP/frame-stack @150k, LSTM/Transformer @400k), each vs its Bayes-optimal
+ceiling. Five mechanisms: noise, mask, decay, drift (filtering) + **blackout**
+(new retention-horizon axis). Four agents: MLP, frame-stack k=4, LSTM, and a new
+**Transformer** (`transformer_ppo`, attention over a 16-step window;
+`zahramun/models/transformer_extractor.py`). Transformer run on noise + blackout
+this round.
+
+**Result (lead with the optimality gap; honest):**
+- **Filtering:** frame-stack (bounded window) is the best learned agent at nearly
+  every corrupted level of every mechanism. LSTM never leads; Transformer also
+  fails to beat frame-stack → "extra memory doesn't help when the signal is
+  always available" is NOT an LSTM artifact (two long-memory archs confirm it).
+  Big gaps to optimal remain (learned 0.2–0.6 vs ceiling ~1.0). drift is the only
+  mechanism whose ceiling itself falls (→0.47).
+- **Retention (blackout):** the crossover. ≤ k=4 (H2/H4) frame-stack wins; beyond
+  it (H8/H16) the Transformer's 16-window is the ONLY agent that retains, ~2×
+  others (H8 0.50 vs 0.30/0.19/0.17; H16 0.41 vs ~0.20). LSTM never beats the
+  memoryless MLP at long H — capacity it cannot be trained (under PPO) to use.
+- **Net:** memory matters exactly when the retention horizon exceeds the bounded
+  window, AND only for an architecture trainable to use it (attention yes, PPO+
+  LSTM no). Fair 400k budget did not rescue recurrence.
+
+**Caveats (stated, not hidden):** 3 seeds (H8/H16 crossover wants 5–10 + CIs);
+Transformer is bounded 16-window attention, not full-episode; Transformer clean
+win 0.94 (slightly harder to train to ceiling); single env family.
+
+**Next (Track B → workshop):** (1) bump headline mechanisms to 5–10 seeds + CIs;
+(2) extend Transformer to mask/decay/drift; (3) external validity on an existing
+POMDP benchmark (POPGym); (4) optional Mamba/SSM arm to complete the memory axis;
+(5) adoption packaging (pip + Gymnasium API + one-command benchmark +
+register_agent hook) toward "a memory probe others test on"; (6) workshop draft.
+Then Tracks C (vision) and D (robotics) per `docs/MASTER_PLAN.md`.
 
 ---
 
