@@ -163,7 +163,7 @@ def parse_args():
                    choices=["zahramun", "beacon"],
                    help="Which environment to train on")
     p.add_argument("--mechanism",  default="noise",
-                   choices=["clean", "noise", "mask", "decay", "drift"],
+                   choices=["clean", "noise", "mask", "decay", "drift", "blackout"],
                    help="Beacon degradation mechanism (--env beacon only)")
     p.add_argument("--drain",      type=float, default=None,
                    help="Override passive memory drain rate (default from config)")

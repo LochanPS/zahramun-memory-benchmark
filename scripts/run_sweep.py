@@ -52,7 +52,7 @@ def parse_args():
     p.add_argument("--env", default="zahramun", choices=["zahramun", "beacon"],
                    help="Environment to sweep over")
     p.add_argument("--mechanism", default="noise",
-                   choices=["clean", "noise", "mask", "decay", "drift"],
+                   choices=["clean", "noise", "mask", "decay", "drift", "blackout"],
                    help="Beacon degradation mechanism (--env beacon); --levels are its intensities")
     p.add_argument("--timesteps", type=int, default=500_000)
     p.add_argument("--episodes", type=int, default=100)

@@ -57,7 +57,7 @@ def parse_args():
                    choices=["zahramun", "beacon"],
                    help="Which environment to evaluate on")
     p.add_argument("--mechanism", default="noise",
-                   choices=["clean", "noise", "mask", "decay", "drift"],
+                   choices=["clean", "noise", "mask", "decay", "drift", "blackout"],
                    help="Beacon degradation mechanism (--env beacon only)")
     p.add_argument("--agent", default=None,
                    help="Short agent label for the CSV (default: --algo value)")
