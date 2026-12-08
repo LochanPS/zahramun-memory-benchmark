@@ -1,0 +1,38 @@
+# PPO + Transformer-encoder over a context window (GTrXL-flavoured)
+# Memory axis: attention over the last n_stack frames. Window (16) is set
+# larger than frame-stack k=4 so it can in principle bridge longer blackouts.
+# Tests: at equal/longer access, does attention beat concatenation and recurrence?
+
+algorithm: PPO
+policy: MlpPolicy
+frame_stack: 16        # VecFrameStack window; MUST equal transformer.n_stack
+
+learning_rate: 3.0e-4
+n_steps: 2048
+batch_size: 64
+n_epochs: 10
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.01
+vf_coef: 0.5
+max_grad_norm: 0.5
+
+# Heads built on top of the extractor's features_dim
+net_arch: [128]
+
+# Transformer-encoder feature extractor (zahramun/models/transformer_extractor.py)
+transformer:
+  n_stack: 16
+  d_model: 64
+  nhead: 4
+  num_layers: 2
+  dim_feedforward: 128
+  features_dim: 128
+
+n_envs: 4
+total_timesteps: 1_000_000
+
+log_interval: 10
+eval_freq: 50_000
+eval_episodes: 20

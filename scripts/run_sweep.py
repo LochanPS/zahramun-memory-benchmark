@@ -31,7 +31,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 
-AGENT_LABEL = {"ppo": "mlp", "recurrent_ppo": "lstm", "frame_stack_ppo": "stack4"}
+AGENT_LABEL = {"ppo": "mlp", "recurrent_ppo": "lstm", "frame_stack_ppo": "stack4",
+               "transformer_ppo": "xf"}
 
 DEFAULT_STATIC_LEVELS = [90, 70, 50, 30, 15]     # NONE..CRITICAL
 DEFAULT_DRAINS        = [0.05, 0.10, 0.15, 0.20]
@@ -43,7 +44,7 @@ def parse_args():
                    help="A = static degradation levels, B = dynamic drain rates")
     p.add_argument("--agents", nargs="+",
                    default=["ppo", "recurrent_ppo", "frame_stack_ppo"],
-                   choices=["ppo", "recurrent_ppo", "frame_stack_ppo"])
+                   choices=["ppo", "recurrent_ppo", "frame_stack_ppo", "transformer_ppo"])
     p.add_argument("--levels", nargs="+", type=float, default=None,
                    help="Override static levels (A) or drain rates (B)")
     p.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])

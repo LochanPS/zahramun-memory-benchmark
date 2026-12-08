@@ -33,6 +33,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np
 import yaml
 from stable_baselines3.common.vec_env import DummyVecEnv, VecFrameStack
+# Imported so SB3 can unpickle a transformer_ppo policy's custom features extractor.
+from zahramun.models.transformer_extractor import WindowTransformerExtractor  # noqa: F401
 from stable_baselines3.common.monitor import Monitor
 
 from zahramun.env.zahramun_env import ZahramunEnv
@@ -52,7 +54,7 @@ def parse_args():
     p = argparse.ArgumentParser(description="Batch-evaluate a Zahramun agent")
     p.add_argument("--model", required=True, help="Path to trained .zip")
     p.add_argument("--algo", default="ppo",
-                   choices=["ppo", "recurrent_ppo", "frame_stack_ppo"])
+                   choices=["ppo", "recurrent_ppo", "frame_stack_ppo", "transformer_ppo"])
     p.add_argument("--env", default="zahramun",
                    choices=["zahramun", "beacon"],
                    help="Which environment to evaluate on")
@@ -79,9 +81,10 @@ def parse_args():
 
 
 def frame_stack_k(algo: str) -> int:
-    if algo != "frame_stack_ppo":
+    """Window size for any algo, read from its own config (1 if none)."""
+    cfg_path = os.path.join(ROOT, "training", "configs", f"{algo}.yaml")
+    if not os.path.exists(cfg_path):
         return 1
-    cfg_path = os.path.join(ROOT, "training", "configs", "frame_stack_ppo.yaml")
     with open(cfg_path) as f:
         return int(yaml.safe_load(f).get("frame_stack", 1))
 
