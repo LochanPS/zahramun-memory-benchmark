@@ -29,3 +29,5 @@ popgym-RepeatPreviousHard-v0,mlp,0,500000,-0.5013,0.0559,100
 popgym-RepeatPreviousHard-v0,stack4,0,500000,-0.508,0.0877,100
 popgym-RepeatPreviousHard-v0,stack4,2,500000,-0.512,0.098,100
 popgym-RepeatPreviousHard-v0,stack4,1,500000,-0.5057,0.0951,100
+popgym-RepeatPreviousHard-v0,xf,0,500000,-0.4939,0.1011,100
+popgym-RepeatPreviousHard-v0,xf,1,500000,-0.4933,0.0858,100
