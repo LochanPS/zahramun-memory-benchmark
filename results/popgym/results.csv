@@ -15,3 +15,7 @@ popgym-RepeatPreviousMedium-v0,mlp,0,500000,-0.5056,0.0848,100
 popgym-RepeatPreviousMedium-v0,mlp,1,500000,-0.4828,0.0825,100
 popgym-RepeatPreviousMedium-v0,mlp,2,500000,-0.5025,0.0844,100
 popgym-RepeatPreviousMedium-v0,stack4,0,500000,-0.5078,0.1005,100
+popgym-RepeatPreviousMedium-v0,stack4,2,500000,-0.4878,0.0923,100
+popgym-RepeatPreviousMedium-v0,stack4,1,500000,-0.4983,0.092,100
+popgym-RepeatPreviousMedium-v0,xf,0,500000,-0.4933,0.0885,100
+popgym-RepeatPreviousMedium-v0,xf,1,500000,-0.4897,0.1008,100
