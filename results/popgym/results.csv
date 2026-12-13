@@ -47,3 +47,9 @@ popgym-PositionOnlyCartPoleEasy-v0,xf,2,500000,1.0,0.0,100
 popgym-PositionOnlyCartPoleEasy-v0,lstm,2,300000,1.0,0.0,50
 popgym-PositionOnlyCartPoleEasy-v0,lstm,1,300000,1.0,0.0,50
 popgym-PositionOnlyCartPoleEasy-v0,lstm,0,300000,1.0,0.0,50
+popgym-NoisyPositionOnlyCartPoleEasy-v0,mlp,1,500000,0.2687,0.1571,100
+popgym-NoisyPositionOnlyCartPoleEasy-v0,mlp,0,500000,0.2666,0.1617,100
+popgym-NoisyPositionOnlyCartPoleEasy-v0,mlp,2,500000,0.2518,0.1381,100
+popgym-NoisyPositionOnlyCartPoleEasy-v0,stack4,0,500000,0.5695,0.3163,100
+popgym-NoisyPositionOnlyCartPoleEasy-v0,stack4,1,500000,0.5797,0.3147,100
+popgym-NoisyPositionOnlyCartPoleEasy-v0,stack4,2,500000,0.5652,0.3247,100
