@@ -58,3 +58,4 @@ popgym-NoisyPositionOnlyCartPoleEasy-v0,xf,1,500000,0.4122,0.2599,100
 popgym-NoisyPositionOnlyCartPoleEasy-v0,xf,2,500000,0.4109,0.2589,100
 popgym-NoisyPositionOnlyCartPoleEasy-v0,lstm,0,300000,0.5692,0.2413,50
 popgym-NoisyPositionOnlyCartPoleEasy-v0,lstm,2,300000,0.557,0.321,50
+popgym-NoisyPositionOnlyCartPoleEasy-v0,lstm,1,300000,0.4342,0.2997,50
