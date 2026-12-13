@@ -46,3 +46,4 @@ popgym-PositionOnlyCartPoleEasy-v0,xf,1,500000,1.0,0.0,100
 popgym-PositionOnlyCartPoleEasy-v0,xf,2,500000,1.0,0.0,100
 popgym-PositionOnlyCartPoleEasy-v0,lstm,2,300000,1.0,0.0,50
 popgym-PositionOnlyCartPoleEasy-v0,lstm,1,300000,1.0,0.0,50
+popgym-PositionOnlyCartPoleEasy-v0,lstm,0,300000,1.0,0.0,50
