@@ -1,0 +1,17 @@
+env,agent,seed,timesteps,mean_return,std_return,n_episodes
+popgym-RepeatPreviousEasy-v0,mlp,1,500000,-0.5154,0.1003,100
+popgym-RepeatPreviousEasy-v0,mlp,0,500000,-0.5017,0.1232,100
+popgym-RepeatPreviousEasy-v0,mlp,2,500000,-0.4921,0.0879,100
+popgym-RepeatPreviousEasy-v0,stack4,0,500000,1.0,0.0,100
+popgym-RepeatPreviousEasy-v0,stack4,2,500000,1.0,0.0,100
+popgym-RepeatPreviousEasy-v0,stack4,1,500000,1.0,0.0,100
+popgym-RepeatPreviousEasy-v0,xf,0,500000,0.9358,0.0532,100
+popgym-RepeatPreviousEasy-v0,xf,1,500000,0.9317,0.0535,100
+popgym-RepeatPreviousEasy-v0,xf,2,500000,0.95,0.053,100
+popgym-RepeatPreviousEasy-v0,lstm,0,300000,0.9933,0.0174,50
+popgym-RepeatPreviousEasy-v0,lstm,1,300000,0.9867,0.0306,50
+popgym-RepeatPreviousEasy-v0,lstm,2,300000,0.9575,0.0445,50
+popgym-RepeatPreviousMedium-v0,mlp,0,500000,-0.5056,0.0848,100
+popgym-RepeatPreviousMedium-v0,mlp,1,500000,-0.4828,0.0825,100
+popgym-RepeatPreviousMedium-v0,mlp,2,500000,-0.5025,0.0844,100
+popgym-RepeatPreviousMedium-v0,stack4,0,500000,-0.5078,0.1005,100
