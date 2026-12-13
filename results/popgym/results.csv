@@ -34,3 +34,4 @@ popgym-RepeatPreviousHard-v0,xf,1,500000,-0.4933,0.0858,100
 popgym-RepeatPreviousHard-v0,xf,2,500000,-0.4915,0.0838,100
 popgym-RepeatPreviousHard-v0,lstm,0,300000,-0.5161,0.0755,50
 popgym-RepeatPreviousHard-v0,lstm,1,300000,-0.4978,0.1082,50
+popgym-RepeatPreviousHard-v0,lstm,2,300000,-0.5013,0.1012,50
