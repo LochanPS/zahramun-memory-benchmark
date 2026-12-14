@@ -28,10 +28,11 @@ claim); MLP/frame-stack at 10 on noise+blackout. The retention crossover is
 reported with per-seed 95% t-CIs in `beacon_SUMMARY.md`: Transformer's point
 estimate exceeds LSTM at every H≥8, consistent across all 5 seeds, though
 single-level CIs overlap (directionally robust, not a clean per-horizon
-separation). Remaining optional tightening: LSTM/Transformer are still at 3
-seeds on the **noise** axis — a further 5–10-seed bump there would narrow those
-CIs but is not needed for the qualitative claims. Everything that makes the
-study a story is already present.
+separation). **Both headline axes — noise (filtering) and blackout (retention) —
+are now at 5 seeds for LSTM and Transformer** (MLP/frame-stack at 10), with
+per-seed 95% t-CIs in `beacon_SUMMARY.md`. The only arms still at 3 seeds are
+mask/decay/drift, which are secondary mechanisms not part of the headline
+claims. Everything that makes the study a story is present and seed-backed.
 
 **Track E (RAG under degraded retrieval) — working v1, active frontier.**
 `track_e/` package + `scripts/track_e_real.py` (any OpenAI-compatible endpoint,
@@ -86,10 +87,10 @@ this round.
   window, AND only for an architecture trainable to use it (attention yes, PPO+
   LSTM no). Fair 400k budget did not rescue recurrence.
 
-**Caveats (stated, not hidden):** blackout/retention crossover now at 5 seeds
-with CIs (directionally robust, single-level CIs overlap); noise axis still 3
-seeds for LSTM/Transformer; Transformer is bounded 16-window attention, not
-full-episode; Transformer clean
+**Caveats (stated, not hidden):** both headline axes (noise + blackout) now at
+5 seeds for LSTM/Transformer with CIs (crossover directionally robust, single-
+level CIs overlap); mask/decay/drift still 3 seeds (secondary); Transformer is
+bounded 16-window attention, not full-episode; Transformer clean
 win 0.94 (slightly harder to train to ceiling); single env family.
 
 **Next (Track B → workshop):** (1) bump headline mechanisms to 5–10 seeds + CIs;
