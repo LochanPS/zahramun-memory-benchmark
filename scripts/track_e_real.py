@@ -32,6 +32,7 @@ from track_e.metrics import normalize                    # noqa: E402
 from track_e.report import write_report                  # noqa: E402
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 CA_BUNDLE = "/root/.ccr/ca-bundle.crt"
 SYSTEM = (
     "You answer a question using ONLY the numbered passages provided. "
@@ -77,15 +78,17 @@ class _Cache:
         self._since_save = 0
 
 
-def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0, reasoning=None):
-    """OpenAI-compatible chat endpoint (Gemini's). Key is injected as a Bearer
-    token by the proxy, so the value sent here is a placeholder it replaces.
+def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0,
+                     reasoning=None, base_url=API_URL):
+    """Any OpenAI-compatible chat endpoint (Gemini's, OpenRouter's, OpenAI's).
+    The key is injected as a Bearer token by the proxy for the endpoint's host,
+    so the value sent here is a placeholder it replaces.
 
     `min_interval` paces live calls (seconds between them) to respect free-tier
     rate limits; cached calls are not paced.
     """
     verify = CA_BUNDLE if os.path.exists(CA_BUNDLE) else True
-    key = os.environ.get("GEMINI_API_KEY", "proxy-injects-this")
+    key = os.environ.get("LLM_API_KEY", "proxy-injects-this")
     headers = {"Authorization": f"Bearer {key}", "content-type": "application/json"}
     state = {"last": 0.0}
 
@@ -108,7 +111,7 @@ def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0, 
             if wait > 0:
                 time.sleep(wait)
             try:
-                r = requests.post(API_URL, headers=headers, json=body, verify=verify, timeout=30)
+                r = requests.post(base_url, headers=headers, json=body, verify=verify, timeout=30)
                 state["last"] = time.time()
                 if r.status_code == 200:
                     msg = r.json().get("choices", [{}])[0].get("message", {})
@@ -155,6 +158,8 @@ def main():
     p.add_argument("--min-interval", type=float, default=6.0)
     p.add_argument("--reasoning", default=None,
                    help="reasoning_effort for thinking models (e.g. 'none','low'); omit for lite")
+    p.add_argument("--base-url", default=API_URL,
+                   help=f"OpenAI-compatible endpoint. OpenRouter: {OPENROUTER_URL}")
     p.add_argument("--out", default="results/track_e_real")
     args = p.parse_args()
 
@@ -166,7 +171,7 @@ def main():
     cache = _Cache(os.path.join(args.out, "cache.json"))
     stats = {"calls": 0}
     factory = make_llm_factory(args.model, cache, stats=stats, min_interval=args.min_interval,
-                               reasoning=args.reasoning)
+                               reasoning=args.reasoning, base_url=args.base_url)
 
     def score_one(gen, item, chunks):
         ans = gen.generate(item["question"], chunks)
