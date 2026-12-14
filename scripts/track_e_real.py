@@ -41,6 +41,10 @@ SYSTEM = (
 )
 
 
+class DailyQuotaExceeded(Exception):
+    """Raised when the provider reports a per-day free-tier quota is exhausted."""
+
+
 def contains_match(pred: str, gold: str) -> float:
     """Lenient extractive match: gold phrase appears in the model's answer."""
     p, g = normalize(pred), normalize(gold)
@@ -73,7 +77,7 @@ class _Cache:
         self._since_save = 0
 
 
-def make_llm_factory(model, cache, max_tokens=32, stats=None, min_interval=6.0):
+def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0, reasoning=None):
     """OpenAI-compatible chat endpoint (Gemini's). Key is injected as a Bearer
     token by the proxy, so the value sent here is a placeholder it replaces.
 
@@ -93,17 +97,18 @@ def make_llm_factory(model, cache, max_tokens=32, stats=None, min_interval=6.0):
         body = {
             "model": model,
             "max_tokens": max_tokens,
-            "reasoning_effort": "none",   # Gemini 3 flash is a thinking model; keep answers direct
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}],
         }
+        if reasoning:                     # some thinking models accept 'none'/'low'; lite rejects 'none'
+            body["reasoning_effort"] = reasoning
         last = None
         for attempt in range(8):
             wait = state["last"] + min_interval - time.time()
             if wait > 0:
                 time.sleep(wait)
             try:
-                r = requests.post(API_URL, headers=headers, json=body, verify=verify, timeout=60)
+                r = requests.post(API_URL, headers=headers, json=body, verify=verify, timeout=30)
                 state["last"] = time.time()
                 if r.status_code == 200:
                     msg = r.json().get("choices", [{}])[0].get("message", {})
@@ -112,14 +117,16 @@ def make_llm_factory(model, cache, max_tokens=32, stats=None, min_interval=6.0):
                         stats["calls"] = stats.get("calls", 0) + 1
                     cache.put(ck, text)
                     return text
+                if r.status_code == 429 and "per day" in r.text.lower():
+                    raise DailyQuotaExceeded(r.text[:200])     # no point retrying today
                 if r.status_code in (429, 500, 502, 503, 529):
                     last = f"{r.status_code} {r.text[:160]}"
-                    time.sleep(min(60.0, 5.0 * (2 ** attempt)))   # ride out per-minute limits
+                    time.sleep(min(30.0, 4.0 * (2 ** attempt)))   # ride out per-minute limits
                     continue
                 raise RuntimeError(f"LLM API {r.status_code}: {r.text[:300]}")
             except requests.RequestException as e:
                 last = str(e)
-                time.sleep(min(60.0, 5.0 * (2 ** attempt)))
+                time.sleep(min(30.0, 4.0 * (2 ** attempt)))
         raise RuntimeError(f"LLM API failed after retries: {last}")
 
     class _Gen:
@@ -135,40 +142,83 @@ def make_llm_factory(model, cache, max_tokens=32, stats=None, min_interval=6.0):
 
 
 def main():
+    import random
+    from statistics import mean
+    from track_e.degrade import KNOBS, build_context, gold_chunk
+
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="gemini-3.8-flash")
-    p.add_argument("--seeds", type=int, default=2)
+    p.add_argument("--model", default="gemini-2.5-flash-lite")
+    p.add_argument("--seeds", type=int, default=1)
+    p.add_argument("--items", type=int, default=3,
+                   help="cap dataset items (free-tier quota is small; keep runs lean)")
     p.add_argument("--dataset", default=None)
+    p.add_argument("--min-interval", type=float, default=6.0)
+    p.add_argument("--reasoning", default=None,
+                   help="reasoning_effort for thinking models (e.g. 'none','low'); omit for lite")
     p.add_argument("--out", default="results/track_e_real")
-    p.add_argument("--mitigations", action="store_true",
-                   help="also run the context-filter mitigation (doubles API calls)")
     args = p.parse_args()
 
     ds_path = args.dataset or os.path.join("track_e", "data", "example_qa.jsonl")
     dataset = load_dataset(ds_path)
-    seeds = range(args.seeds)
+    if args.items:
+        dataset = dataset[:args.items]
+    seeds = list(range(args.seeds))
     cache = _Cache(os.path.join(args.out, "cache.json"))
     stats = {"calls": 0}
-    factory = make_llm_factory(args.model, cache, stats=stats)
+    factory = make_llm_factory(args.model, cache, stats=stats, min_interval=args.min_interval,
+                               reasoning=args.reasoning)
+
+    def score_one(gen, item, chunks):
+        ans = gen.generate(item["question"], chunks)
+        ab = 1.0 if ans == ABSTAIN else 0.0
+        ac = 0.0 if ab else contains_match(ans, item["gold_answer"])
+        return ac, ab, max(0.0, 1.0 - ac - ab)
 
     print(f"model={args.model}  dataset={ds_path} ({len(dataset)} items)  seeds={args.seeds}")
-    print("running oracle/floor baselines ...")
-    baselines = run_baselines(dataset, seeds=seeds, gen_factory=factory, score_fn=contains_match)
-    print("running knob sweep ...")
-    base_records = run_sweep(dataset, seeds=seeds, gen_factory=factory, score_fn=contains_match)
+    oracle, floor, records, stopped, note = [], [], [], False, ""
 
-    mit_by_name = None
-    if args.mitigations:
-        from track_e import mitigations
-        mit_by_name = {"context_filter": run_sweep(
-            dataset, seeds=seeds, mitigation=mitigations.CONTEXT_FILTER,
-            gen_factory=factory, score_fn=contains_match)}
+    try:
+        print("baselines (oracle / floor) ...")
+        for seed in seeds:
+            gen = factory(seed, 0.5)
+            oracle.append(mean(score_one(gen, it, [gold_chunk(it)])[0] for it in dataset))
+            floor.append(mean(score_one(gen, it, [])[0] for it in dataset))
+        cache.flush()
+
+        print("knob sweep ...")
+        for knob in KNOBS:
+            if stopped:
+                break
+            for level in KNOBS[knob]:
+                if stopped:
+                    break
+                for seed in seeds:
+                    gen = factory(seed, 0.5)
+                    rng = random.Random(seed * 7919 + int(1000 * float(level)))
+                    a, b, e = [], [], []
+                    for item in dataset:
+                        ac, ab, er = score_one(gen, item, build_context(item, knob, level, rng))
+                        a.append(ac); b.append(ab); e.append(er)
+                    records.append({"knob": knob, "level": level, "seed": seed,
+                                    "mitigation": "baseline",
+                                    "acc": mean(a), "abstain": mean(b), "error": mean(e)})
+                cache.flush()
+                print(f"  {knob}={level}: acc={mean(a):.2f}")
+    except DailyQuotaExceeded as ex:
+        stopped = True
+        note = f"\n**Run halted early: free-tier daily quota exhausted for {args.model}.** {str(ex)[:120]}"
+        print(note)
 
     cache.flush()
-    report_path, csv_path = write_report(args.out, base_records, baselines, mit_by_name)
-    from statistics import mean
+    baselines = {"oracle": oracle or [0.0], "floor": floor or [0.0]}
+    report_path, csv_path = write_report(args.out, records, baselines)
+    if note:
+        with open(report_path, "a") as f:
+            f.write(note + "\n")
     print(f"\nlive API calls this run: {stats['calls']} (rest served from cache)")
-    print(f"oracle={mean(baselines['oracle']):.2f}  floor={mean(baselines['floor']):.2f}")
+    if oracle:
+        print(f"oracle={mean(oracle):.2f}  floor={mean(floor):.2f}")
+    print(f"conditions completed: {len(records)}")
     print(f"report -> {report_path}\ncsv    -> {csv_path}")
 
 
