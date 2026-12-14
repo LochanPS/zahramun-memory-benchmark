@@ -39,7 +39,8 @@ def mean(xs):
 
 def main():
     note = ["# Transformer checkpoint — four-agent comparison\n",
-            "Win-rate (mean over 3 seeds). MLP/stack4 @150k, LSTM/Transformer "
+            "Win-rate (mean over seeds: MLP/frame-stack 10 on noise+blackout, "
+            "LSTM/Transformer 3). MLP/stack4 @150k, LSTM/Transformer "
             "@400k. Bayes-optimal ceiling from the matched filter.\n"]
     for mech, xlabel, base_csv, xf_csv in MECHS:
         b = winmap(os.path.join(ROOT, base_csv))
