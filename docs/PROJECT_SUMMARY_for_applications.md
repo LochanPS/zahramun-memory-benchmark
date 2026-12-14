@@ -38,6 +38,15 @@ methodological backbone most eval work omits.
 - **Reproducible, resume-safe experiment orchestration**: isolated per-condition
   result files, seed control with confidence intervals, and a distributed sweep
   run across parallel cloud containers with checkpointing that survives restarts.
+- **Track E — a RAG robustness harness (v1):** a separate, pip-style package that
+  carries the same methodology to LLM retrieval. It injects six controlled
+  retrieval-degradation knobs (noise, distractors, contradiction, staleness,
+  position, missing-gold), scores answers against an **oracle-retrieval ceiling**,
+  and reports per-seed CIs plus how much of the gap a cheap mitigation recovers.
+  Runs fully offline with a simulated generator (reproduces lost-in-the-middle,
+  dilution, knowledge-conflict and abstain-vs-hallucinate); a real dataset and
+  model plug in via a documented interface. *Honest status: a working skeleton,
+  not yet run against a real model/dataset.*
 
 ## Headline findings (honest)
 1. **Two distinct memory demands, cleanly separated.**
@@ -83,6 +92,9 @@ methodological backbone most eval work omits.
 - Built **reproducible, resume-safe distributed sweeps** across parallel cloud
   containers with seed/CI control and restart recovery; stack: Gymnasium, SB3 /
   sb3-contrib, PyTorch.
+- Extended the methodology to LLMs with a **model- and pipeline-agnostic RAG
+  robustness harness** (six retrieval-degradation knobs, oracle-ceiling gap,
+  mitigation recovery, CIs) that runs offline and accepts any real retriever/model.
 
 ## Paste-ready: one-paragraph (SOP / application)
 I designed and executed a controlled empirical study of how reinforcement-learning
@@ -97,9 +109,12 @@ whereas *retention* across a blackout requires genuine long-range memory — a
 crossover I then reproduced on the public POPGym benchmark (recall capacity tracks
 window length; under observation noise, additional memory can even hurt). I built
 the supporting infrastructure as reproducible, resume-safe distributed sweeps with
-seed-level confidence intervals. The next phase applies the same
+seed-level confidence intervals. I have begun carrying the same
 degradation × memory × optimal-reference methodology to retrieval-augmented
-generation under degraded retrieval, a current and practically important setting.
+generation under degraded retrieval — a current, practically important setting —
+with a working model- and pipeline-agnostic harness (six retrieval-degradation
+knobs scored against an oracle-retrieval ceiling); connecting it to a real dataset
+and model is the immediate next step.
 
 ## Paste-ready: technical abstract (workshop-style)
 We study partially observed control under structured observation degradation. In a
@@ -133,9 +148,14 @@ degrade filtering. We release the benchmark and a resume-safe evaluation harness
   breakthrough, and honest about that.
 
 ## Where it goes next (shows research direction)
-Apply the identical lens — degradation knobs × memory/strategy × an
-optimal/reference ceiling — to **RAG under degraded retrieval**: measure how answer
-quality falls as retrieved evidence is made noisy, contradictory, stale,
-mis-positioned, or missing, against an oracle-retrieval ceiling, and whether a cheap
-mitigation closes the gap. This moves the same methodology from toy RL to a problem
-AI teams care about today. (Design doc: `docs/TRACK_E_rag_degradation.md`.)
+The identical lens — degradation knobs × memory/strategy × an optimal/reference
+ceiling — is already being applied to **RAG under degraded retrieval**. A v1
+harness is built (`track_e/`, design doc `docs/TRACK_E_rag_degradation.md`): it
+measures how answer quality falls as retrieved evidence is made noisy,
+contradictory, stale, mis-positioned, or missing, against an oracle-retrieval
+ceiling, and how much of the gap a cheap mitigation recovers. It currently runs
+offline with a simulated generator. The immediate next steps are: (1) plug in a
+real generator (any LLM API) via the provided interface, (2) load one real QA
+dataset with gold passages (e.g. NaturalQuestions / HotpotQA), and (3) a prior-art
+check (Lost-in-the-Middle, RGB, Self-RAG, CRAG) before any write-up. This moves the
+same methodology from toy RL to a problem AI teams care about today.
