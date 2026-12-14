@@ -10,9 +10,12 @@ Setup: static-target localisation POMDP; agent gets its own exact position plus 
 **degraded** beacon estimate. Four agents on a memory axis — **MLP** (no memory),
 **frame-stack k=4** (bounded window), **LSTM** (recurrence), **Transformer**
 (attention over a 16-step window). Fair budgets: MLP/frame-stack 150k steps,
-LSTM/Transformer 400k. 3 seeds, 50 eval episodes/cell. Ceiling = the matched
-Bayes-optimal filter (Kalman; particle filter for drift). Numbers are mean
-win-rate over seeds; **optimal** is the ceiling; the *gap* is ceiling − agent.
+LSTM/Transformer 400k. Seeds per cell: **MLP and frame-stack = 10 seeds on
+noise + blackout** (3 seeds on mask/decay/drift); **LSTM and Transformer = 3
+seeds** throughout. 50 eval episodes/cell. Ceiling = the matched Bayes-optimal
+filter (Kalman; particle filter for drift). Numbers are mean win-rate over
+seeds; **optimal** is the ceiling; the *gap* is ceiling − agent. Per-mechanism
+win-rate figures carry per-seed error bars.
 
 ---
 
@@ -25,11 +28,11 @@ A short window suffices; nothing rewards holding information for long.
 
 | intensity | MLP | stack4 | LSTM | Transformer | optimal |
 |---|---|---|---|---|---|
-| 0 | 1.00 | 0.99 | 0.97 | 0.94 | 1.00 |
-| 1 | 0.97 | 0.99 | 0.79 | 0.73 | 1.00 |
-| 2 | 0.81 | 0.79 | 0.71 | 0.61 | 0.99 |
-| 3 | 0.61 | 0.76 | 0.46 | 0.58 | 0.97 |
-| 4 | 0.45 | 0.56 | 0.47 | 0.49 | 0.93 |
+| 0 | 1.00 | 1.00 | 0.97 | 0.94 | 1.00 |
+| 1 | 0.98 | 0.99 | 0.79 | 0.73 | 1.00 |
+| 2 | 0.89 | 0.90 | 0.71 | 0.61 | 0.99 |
+| 3 | 0.81 | 0.87 | 0.46 | 0.58 | 0.97 |
+| 4 | 0.71 | 0.75 | 0.47 | 0.49 | 0.93 |
 
 **mask / decay / drift** (3 agents; Transformer run only on the two decision
 mechanisms this round):
@@ -67,17 +70,17 @@ every H**. All the gap is memory capacity.
 
 | horizon H | MLP | stack4 | LSTM | Transformer | optimal |
 |---|---|---|---|---|---|
-| 0 | 1.00 | 0.99 | 0.97 | 0.94 | 1.00 |
-| 2 | 0.43 | **0.81** | 0.65 | 0.71 | 1.00 |
-| 4 | 0.35 | **0.57** | 0.40 | 0.55 | 1.00 |
-| 8 | 0.17 | 0.30 | 0.19 | **0.50** | 1.00 |
-| 16 | 0.18 | 0.21 | 0.19 | **0.41** | 1.00 |
+| 0 | 1.00 | 1.00 | 0.97 | 0.94 | 1.00 |
+| 2 | 0.54 | **0.86** | 0.65 | 0.71 | 1.00 |
+| 4 | 0.29 | **0.69** | 0.40 | 0.55 | 1.00 |
+| 8 | 0.18 | 0.37 | 0.19 | **0.50** | 1.00 |
+| 16 | 0.18 | 0.22 | 0.19 | **0.41** | 1.00 |
 
 **Reading (retention) — the crossover.** Within the frame-stack's reach (H2/H4,
 ≤ k=4) the bounded window is best; no long memory needed. **Beyond its window
 (H8/H16) the Transformer's 16-step attention is the only architecture that
-retains — roughly 2× every other agent** (H8: 0.50 vs stack4 0.30 / LSTM 0.19 /
-MLP 0.17; H16: 0.41 vs ~0.20). The MLP collapses the instant a gap appears. The
+retains — well above every other agent** (H8: 0.50 vs stack4 0.37 / LSTM 0.19 /
+MLP 0.18; H16: 0.41 vs ~0.20). The MLP collapses the instant a gap appears. The
 **LSTM, despite unbounded capacity in principle, never exceeds the memoryless
 MLP at long H** — under PPO it does not learn the long-horizon latch.
 
@@ -102,8 +105,13 @@ MLP at long H** — under PPO it does not learn the long-horizon latch.
 
 ## Methods / honesty notes
 
-- 3 seeds, 50 eval episodes/cell. **The H8/H16 crossover should be confirmed
-  with 5–10 seeds + confidence intervals before any strong claim** (next step).
+- Seeds: MLP/frame-stack **10 seeds** on noise + blackout (3 on mask/decay/
+  drift); LSTM/Transformer **3 seeds** throughout. 50 eval episodes/cell.
+  Win-rate figures show per-seed error bars. The filtering story and the
+  retention crossover are both stable under the 10-seed bump of the fast agents;
+  **the LSTM/Transformer arms remain at 3 seeds and should be widened to 10
+  before the H8/H16 crossover is stated as a strong quantitative claim** (the
+  one remaining statistical gap).
 - Transformer is **bounded attention over a 16-step window**, not unbounded
   full-episode attention (impractical in SB3 PPO). Its clean-task win is 0.94,
   slightly below the others — marginally harder to train to ceiling.
