@@ -1,0 +1,17 @@
+mitigation,knob,level,seed,acc,abstain,error
+baseline,noise_fraction,0.0,0,0.5500,0.0500,0.4000
+baseline,noise_fraction,0.25,0,0.6500,0.1000,0.2500
+baseline,noise_fraction,0.5,0,0.5000,0.0500,0.4500
+baseline,noise_fraction,0.75,0,0.6500,0.0500,0.3000
+baseline,noise_fraction,1.0,0,0.6000,0.0000,0.4000
+baseline,distractor_count,0,0,0.6000,0.0000,0.4000
+baseline,distractor_count,1,0,0.7000,0.0000,0.3000
+baseline,distractor_count,2,0,0.6000,0.0500,0.3500
+baseline,distractor_count,4,0,0.6000,0.0000,0.4000
+baseline,distractor_count,6,0,0.6000,0.0000,0.4000
+baseline,contradiction,0,0,0.6000,0.0500,0.3500
+baseline,contradiction,1,0,0.5000,0.0000,0.5000
+baseline,contradiction,2,0,0.5500,0.0000,0.4500
+baseline,staleness,0,0,0.6000,0.0500,0.3500
+baseline,staleness,1,0,0.0500,0.2500,0.7000
+baseline,position,0,0,0.5000,0.0000,0.5000
