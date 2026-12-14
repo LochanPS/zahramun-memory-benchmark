@@ -40,3 +40,20 @@ When the gold passage is removed, a well-calibrated model should **abstain** rat
 - Numbers are **1 seed, small n** (SQuAD subset). Directional, not powered; the `± 0.00` in per-model reports are placeholders, not confidence intervals.
 - `contradiction`/`staleness` chunks are **synthesized**, inherent to those knob definitions — not a natural distribution.
 
+
+## Multi-seed confirmation (Cohere, the two failure modes)
+
+The headline table above is 1 seed. A focused **3-seed** Cohere run on just the
+two failure modes (`results/track_e_squad_cohere_ci/`) confirms both collapses
+with real confidence intervals:
+
+| condition | mean acc | 95% CI (t, n=3) |
+|---|---|---|
+| staleness=1 | 0.117 | [0.045, 0.188] |
+| missing_gold=1 | 0.000 | [0.000, 0.000] |
+
+The staleness interval sits far below the staleness=0 baseline (0.80), so the
+collapse is structural, not seed noise. Caveat: "seed" reseeds the degradation
+RNG (which distractors/noise are injected), with items and model fixed — a CI
+over degradation randomization, not over item sampling. Larger-n item bootstrap
+is the next step for a population-level interval.
