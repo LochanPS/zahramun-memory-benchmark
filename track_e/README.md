@@ -61,9 +61,28 @@ One JSON object per line:
  "distractor_answer": "...", "distractors": ["..."], "noise_pool": ["..."]}
 ```
 
+## Running against a real model
+
+`scripts/track_e_real.py` drives the sweep against a live LLM (Gemini via its
+OpenAI-compatible endpoint; the key is injected by the environment proxy as a
+Bearer token — never pasted). It caches responses, paces calls for free-tier
+rate limits, and stops gracefully if a per-day quota is hit, writing a partial
+report.
+
+```bash
+PYTHONPATH=. python scripts/track_e_real.py --model gemini-3.5-flash-lite --seeds 1 --items 3
+```
+
+A first real run (Gemini 3.5 Flash-Lite, 3 items) is saved under
+`results/track_e_real/`: the model was robust to noise/distractors/contradiction/
+position on easy factoids and **abstained** (rather than hallucinated) under
+staleness and missing-gold — with honest caveats about sample size in that
+report. See it before trusting the numbers.
+
 ## Status
 
 v1 skeleton: all six knobs, oracle/floor baselines, two mitigations
-(context filter, abstention prompt), CIs, CSV + markdown report. Next steps:
-a real dataset (NaturalQuestions/HotpotQA), a real generator, and a lit check
-against Lost-in-the-Middle / RGB / Self-RAG / CRAG before any write-up.
+(context filter, abstention prompt), CIs, CSV + markdown report, and a real-model
+runner (demonstrated on Gemini). Next steps: a real retrieval dataset
+(NaturalQuestions/HotpotQA), larger item/seed counts (needs paid-tier quota), and
+a lit check against Lost-in-the-Middle / RGB / Self-RAG / CRAG before any write-up.
