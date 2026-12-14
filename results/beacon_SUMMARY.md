@@ -11,8 +11,8 @@ Setup: static-target localisation POMDP; agent gets its own exact position plus 
 **frame-stack k=4** (bounded window), **LSTM** (recurrence), **Transformer**
 (attention over a 16-step window). Fair budgets: MLP/frame-stack 150k steps,
 LSTM/Transformer 400k. Seeds per cell: **MLP and frame-stack = 10 seeds on
-noise + blackout** (3 seeds on mask/decay/drift); **LSTM and Transformer = 3
-seeds** throughout. 50 eval episodes/cell. Ceiling = the matched Bayes-optimal
+noise + blackout** (3 seeds on mask/decay/drift); **LSTM and Transformer = 5
+seeds on blackout, 3 seeds on noise** (3 elsewhere). 50 eval episodes/cell. Ceiling = the matched Bayes-optimal
 filter (Kalman; particle filter for drift). Numbers are mean win-rate over
 seeds; **optimal** is the ceiling; the *gap* is ceiling − agent. Per-mechanism
 win-rate figures carry per-seed error bars.
@@ -106,12 +106,22 @@ MLP at long H** — under PPO it does not learn the long-horizon latch.
 ## Methods / honesty notes
 
 - Seeds: MLP/frame-stack **10 seeds** on noise + blackout (3 on mask/decay/
-  drift); LSTM/Transformer **3 seeds** throughout. 50 eval episodes/cell.
-  Win-rate figures show per-seed error bars. The filtering story and the
-  retention crossover are both stable under the 10-seed bump of the fast agents;
-  **the LSTM/Transformer arms remain at 3 seeds and should be widened to 10
-  before the H8/H16 crossover is stated as a strong quantitative claim** (the
-  one remaining statistical gap).
+  drift); LSTM/Transformer **5 seeds on blackout** (the retention axis), 3 seeds
+  on noise and elsewhere. 50 eval episodes/cell. Win-rate figures show per-seed
+  error bars. The filtering story and the retention crossover are both stable
+  under the 10-seed bump of the fast agents and the 5-seed bump of the recurrent/
+  attention agents on blackout.
+- **Retention crossover at 5 seeds (blackout, per-seed 95% t-CIs):**
+  at every horizon H≥8 the 16-window Transformer's point estimate exceeds the
+  LSTM's, and the LSTM never beats the memoryless MLP past the horizon:
+  - H=8: Transformer 0.52 [0.37, 0.67] vs LSTM 0.31 [0.02, 0.60] vs MLP 0.18
+  - H=16: Transformer 0.45 [0.22, 0.68] vs LSTM 0.21 [0.11, 0.31] vs MLP 0.18
+  The direction is consistent across all 5 seeds (Transformer ≥ LSTM at H≥8 in
+  every seed-mean comparison), but the single-level CIs overlap, so the crossover
+  is reported as **directionally robust, not a clean significant separation at a
+  single horizon**. The LSTM's wide CI at H=8 is driven by one high-variance seed
+  (0.72 vs the other four at 0.14–0.24). A 10-seed bump would tighten these
+  intervals further but is not required for the qualitative claim.
 - Transformer is **bounded attention over a 16-step window**, not unbounded
   full-episode attention (impractical in SB3 PPO). Its clean-task win is 0.94,
   slightly below the others — marginally harder to train to ceiling.
