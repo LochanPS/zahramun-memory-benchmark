@@ -5,7 +5,52 @@ then `docs/RESEARCH_DEFENSE.md` and `docs/MORNING_RUNBOOK.md`.** End every sessi
 updating this file (what you did, what's next) and committing. Branch:
 `claude/festive-fermat-rg0ooj` — do not commit elsewhere.
 
-Last updated: 2026-12-08 (full grid + Transformer complete — see next section).
+Last updated: 2026-12-14 (seed bump + POPGym + Track E real-LLM runs — see next section).
+
+---
+
+## 2026-12-14 — Track B consolidated; Track E (RAG) real-LLM frontier
+
+**Track B (beacon probe) is substantively complete and is the headline study.**
+On `claude/festive-fermat-rg0ooj`, pushed:
+- Full mechanism × intensity × agent grid vs Bayes-optimal (the 2026-12-08 run).
+- **Seed bump:** MLP and frame-stack are now at **10 seeds** on the two headline
+  mechanisms (noise, blackout) — `results/results_{noise,blackout}.csv`,
+  `train_seed` column. `beacon_SUMMARY.md` updated to the 10-seed numbers with
+  per-seed error bars on the win-rate figures.
+- **External validity:** POPGym replication reproduces the two-axis story on a
+  public benchmark — `results/popgym_findings.md` (+ `results/popgym/results.csv`).
+  RepeatPrevious recall tracks window length; position-only CartPole = filtering.
+
+**The ONE open item on Track B (statistical, not structural):** LSTM and
+Transformer are still at **3 seeds** everywhere; MLP/frame-stack at 10 on
+noise+blackout. The crossover claim rests on 3-seed long-memory arms. This is a
+"tighten the CIs" job (re-run LSTM/Transformer at 10 seeds on noise+blackout),
+documented as the caveat in `beacon_SUMMARY.md`. Everything that makes the study
+a story is already present.
+
+**Track E (RAG under degraded retrieval) — working v1, active frontier.**
+`track_e/` package + `scripts/track_e_real.py` (any OpenAI-compatible endpoint,
+proxy-injected Bearer, on-disk cache, graceful per-day-quota stop). Three real
+models run on a SQuAD subset (`track_e/data/squad_subset.jsonl`):
+- Gemini 3.5 Flash-Lite (12 items), Cohere command-a (20 items), Groq
+  gpt-oss-20b (partial, quota-cut at 16/21).
+- Cross-model table: `results/track_e_model_comparison.md`.
+- **Findings (consistent across models):** staleness collapses *universally*
+  (~0.05–0.10, even on the weakest model); missing-gold calibration *diverges*
+  (Gemini abstains 100%, Cohere fabricates 100%); noise/distractor/contradiction/
+  position are tolerated.
+- **Caveat:** n≤20, **1 seed** → the ± are placeholders, not CIs.
+
+**Next on Track E (highest value, quota-permitting):** free-tier API quota is the
+bottleneck (Gemini ~20/day, Groq quota-cut, several paid keys dead). Do NOT add
+more models or more knobs — spend the scarce quota on **depth**: a focused
+multi-seed run on the two knobs that matter (`--knobs staleness,missing_gold`,
+added to `track_e_real.py`) on Cohere (most generous free tier), to turn the
+placeholder ± into real CIs. Cloudflare/Kilo keys declined as scope creep.
+
+**Tracks C (vision) / D (robotics):** scaffolded in MASTER_PLAN only, NOT started.
+Not required for the application.
 
 ---
 

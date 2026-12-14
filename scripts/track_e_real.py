@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Run the Track E harness against a REAL LLM (Anthropic Messages API).
+"""Run the Track E harness against a REAL LLM via any OpenAI-compatible endpoint.
 
 The generator reads only chunk.text (never the simulation-only chunk.claim), so
 this measures a genuine model's robustness to degraded retrieval. Responses are
 cached on disk (keyed by model+prompt) so the run is resumable and reruns are
 free.
 
-Auth/network: requests go through the agent HTTPS proxy. The API key is injected
-by the proxy for api.anthropic.com (configured via request_credential), so the
-x-api-key value sent here is a placeholder the proxy replaces.
+Auth/network: requests go through the agent HTTPS proxy, which injects the API
+key as an `Authorization: Bearer` token for the endpoint's host (configured via
+request_credential). The Bearer value sent here is a placeholder the proxy
+replaces. Works with Gemini's, Cohere's, Groq's and OpenRouter's OpenAI-compatible
+chat endpoints (pass --base-url).
+
+Use --knobs to spend limited free-tier quota on specific degradation knobs only
+(e.g. --knobs staleness,missing_gold) instead of the full sweep.
 
 Usage:
-    PYTHONPATH=. python scripts/track_e_real.py --model claude-haiku-5-5 --seeds 2
+    PYTHONPATH=. python scripts/track_e_real.py --model <id> --base-url <url> --seeds 3
 """
 from __future__ import annotations
 
@@ -161,12 +166,24 @@ def main():
     p.add_argument("--base-url", default=API_URL,
                    help=f"OpenAI-compatible endpoint. OpenRouter: {OPENROUTER_URL}")
     p.add_argument("--out", default="results/track_e_real")
+    p.add_argument("--knobs", default=None,
+                   help="comma-separated subset of knobs to sweep (default: all). "
+                        "e.g. staleness,missing_gold to focus scarce quota on the "
+                        "two known failure modes")
     args = p.parse_args()
 
     ds_path = args.dataset or os.path.join("track_e", "data", "example_qa.jsonl")
     dataset = load_dataset(ds_path)
     if args.items:
         dataset = dataset[:args.items]
+
+    knobs = list(KNOBS)
+    if args.knobs:
+        want = [k.strip() for k in args.knobs.split(",") if k.strip()]
+        unknown = [k for k in want if k not in KNOBS]
+        if unknown:
+            raise SystemExit(f"unknown knob(s) {unknown}; valid: {list(KNOBS)}")
+        knobs = want
     seeds = list(range(args.seeds))
     cache = _Cache(os.path.join(args.out, "cache.json"))
     stats = {"calls": 0}
@@ -190,8 +207,8 @@ def main():
             floor.append(mean(score_one(gen, it, [])[0] for it in dataset))
         cache.flush()
 
-        print("knob sweep ...")
-        for knob in KNOBS:
+        print(f"knob sweep ({', '.join(knobs)}) ...")
+        for knob in knobs:
             if stopped:
                 break
             for level in KNOBS[knob]:
