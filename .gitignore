@@ -33,3 +33,6 @@ results/partial_hardtask_archive/
 
 # Per-mechanism isolated sweep working dirs (intermediate; canonical results are results/results_<mechanism>.csv, force-added)
 results/sweep_*/
+
+# Track E LLM response caches (transient/regenerable; reports + results.csv are committed)
+results/*/cache.json
