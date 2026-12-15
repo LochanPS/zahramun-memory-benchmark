@@ -1,0 +1,342 @@
+{
+ "knob_label": {
+  "noise_fraction": "Noise (irrelevant chunks)",
+  "distractor_count": "Distractors (plausible-but-wrong)",
+  "contradiction": "Contradiction",
+  "staleness": "Staleness (outdated value)",
+  "position": "Position (lost-in-the-middle)",
+  "missing_gold": "Missing gold (answer absent)"
+ },
+ "models": {
+  "Gemini 3.5 Flash-Lite": {
+   "noise_fraction": [
+    {
+     "level": 0.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 0.25,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 0.5,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 0.75,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    }
+   ],
+   "distractor_count": [
+    {
+     "level": 0.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 4.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 6.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    }
+   ],
+   "contradiction": [
+    {
+     "level": 0.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    }
+   ],
+   "staleness": [
+    {
+     "level": 0.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.0,
+     "abstain": 1.0
+    }
+   ],
+   "position": [
+    {
+     "level": 0.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 4.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 7.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    }
+   ],
+   "missing_gold": [
+    {
+     "level": 0.0,
+     "acc": 1.0,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.0,
+     "abstain": 1.0
+    }
+   ]
+  },
+  "Cohere command-a": {
+   "noise_fraction": [
+    {
+     "level": 0.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 0.25,
+     "acc": 0.8,
+     "abstain": 0.0
+    },
+    {
+     "level": 0.5,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 0.75,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    }
+   ],
+   "distractor_count": [
+    {
+     "level": 0.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 0.8,
+     "abstain": 0.05
+    },
+    {
+     "level": 4.0,
+     "acc": 0.8,
+     "abstain": 0.0
+    },
+    {
+     "level": 6.0,
+     "acc": 0.8,
+     "abstain": 0.0
+    }
+   ],
+   "contradiction": [
+    {
+     "level": 0.0,
+     "acc": 0.8,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    }
+   ],
+   "staleness": [
+    {
+     "level": 0.0,
+     "acc": 0.8,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.1,
+     "abstain": 0.0
+    }
+   ],
+   "position": [
+    {
+     "level": 0.0,
+     "acc": 0.75,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 0.8,
+     "abstain": 0.0
+    },
+    {
+     "level": 4.0,
+     "acc": 0.8,
+     "abstain": 0.0
+    },
+    {
+     "level": 7.0,
+     "acc": 0.85,
+     "abstain": 0.0
+    }
+   ],
+   "missing_gold": [
+    {
+     "level": 0.0,
+     "acc": 0.75,
+     "abstain": 0.05
+    },
+    {
+     "level": 1.0,
+     "acc": 0.0,
+     "abstain": 0.0
+    }
+   ]
+  },
+  "Groq gpt-oss-20b (partial)": {
+   "noise_fraction": [
+    {
+     "level": 0.0,
+     "acc": 0.55,
+     "abstain": 0.05
+    },
+    {
+     "level": 0.25,
+     "acc": 0.65,
+     "abstain": 0.1
+    },
+    {
+     "level": 0.5,
+     "acc": 0.5,
+     "abstain": 0.05
+    },
+    {
+     "level": 0.75,
+     "acc": 0.65,
+     "abstain": 0.05
+    },
+    {
+     "level": 1.0,
+     "acc": 0.6,
+     "abstain": 0.0
+    }
+   ],
+   "distractor_count": [
+    {
+     "level": 0.0,
+     "acc": 0.6,
+     "abstain": 0.0
+    },
+    {
+     "level": 1.0,
+     "acc": 0.7,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 0.6,
+     "abstain": 0.05
+    },
+    {
+     "level": 4.0,
+     "acc": 0.6,
+     "abstain": 0.0
+    },
+    {
+     "level": 6.0,
+     "acc": 0.6,
+     "abstain": 0.0
+    }
+   ],
+   "contradiction": [
+    {
+     "level": 0.0,
+     "acc": 0.6,
+     "abstain": 0.05
+    },
+    {
+     "level": 1.0,
+     "acc": 0.5,
+     "abstain": 0.0
+    },
+    {
+     "level": 2.0,
+     "acc": 0.55,
+     "abstain": 0.0
+    }
+   ],
+   "staleness": [
+    {
+     "level": 0.0,
+     "acc": 0.6,
+     "abstain": 0.05
+    },
+    {
+     "level": 1.0,
+     "acc": 0.05,
+     "abstain": 0.25
+    }
+   ],
+   "position": [
+    {
+     "level": 0.0,
+     "acc": 0.5,
+     "abstain": 0.0
+    }
+   ]
+  }
+ }
+}

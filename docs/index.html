@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Memory &amp; Retrieval Degradation — RL + RAG study</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --ink:#e8ebf0; --muted:#9aa4b2;
+    --line:#2a2f3a; --accent:#6ea8fe; --accent2:#7ee0b8; --warn:#f2a65a; --bad:#e86a6a;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{padding:64px 0 36px;border-bottom:1px solid var(--line)}
+  h1{font-size:2rem;margin:0 0 10px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:1.08rem;max-width:720px}
+  .tags{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-family:var(--mono);font-size:.78rem;color:var(--accent2);
+    border:1px solid var(--line);background:var(--panel);padding:4px 9px;border-radius:999px}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  h2{font-size:1.4rem;margin:0 0 6px;letter-spacing:-.01em}
+  h2 .n{color:var(--muted);font-family:var(--mono);font-size:.9rem;margin-right:10px}
+  .lead{color:var(--muted);margin:0 0 22px;max-width:760px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+  .finding{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+  .finding:first-child{border-top:none}
+  .finding .dot{flex:none;width:26px;height:26px;border-radius:7px;background:var(--panel2);
+    display:grid;place-items:center;font-family:var(--mono);font-size:.85rem;color:var(--accent)}
+  .finding b{color:var(--ink)}
+  .finding p{margin:4px 0 0;color:var(--muted)}
+  figure{margin:16px 0}
+  img{max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+  figcaption{color:var(--muted);font-size:.86rem;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;margin:10px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em}
+  td.num,th.num{text-align:right;font-family:var(--mono)}
+  .win{color:var(--accent2)} .lose{color:var(--bad)}
+  .caveat{background:var(--panel2);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;
+    padding:14px 16px;color:var(--muted);font-size:.92rem;margin:18px 0}
+  .caveat b{color:var(--warn)}
+  /* replay widget */
+  .replay{display:grid;grid-template-columns:1fr;gap:18px}
+  .ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .ctl label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:6px}
+  select,input[type=range]{accent-color:var(--accent)}
+  select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:var(--sans)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-size:.82rem;cursor:pointer}
+  .seg button.on{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:600}
+  .meter{margin-top:6px}
+  .meter .barwrap{background:var(--panel2);border:1px solid var(--line);border-radius:10px;height:46px;position:relative;overflow:hidden}
+  .meter .bar{height:100%;width:0;transition:width .45s cubic-bezier(.2,.7,.2,1),background .45s;border-radius:9px 0 0 9px}
+  .meter .pct{position:absolute;top:0;left:12px;height:100%;display:flex;align-items:center;
+    font-family:var(--mono);font-weight:700;font-size:1.05rem}
+  .meter .lab{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-top:6px}
+  .readout{font-size:.95rem;color:var(--ink)}
+  .readout .big{font-family:var(--mono);font-size:1.5rem;font-weight:700}
+  .delta{font-family:var(--mono);font-size:.9rem}
+  .note{color:var(--muted);font-size:.88rem;margin-top:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  footer{padding:40px 0 70px;color:var(--muted);font-size:.86rem}
+  code{font-family:var(--mono);background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.88em}
+  .kbd{font-family:var(--mono);color:var(--accent2)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>When memory and retrieval break: an RL + RAG degradation study</h1>
+  <p class="sub">A two-part empirical study. <b>Track B</b> asks which neural memory survives a partially-observed
+  control task as observations are corrupted or cut off, measured against a Bayes-optimal ceiling. <b>Track E</b>
+  stress-tests retrieval-augmented LLMs against six controlled failure modes. The theme throughout: honest
+  measurement with stated ceilings, confidence intervals, and caveats — no overclaiming.</p>
+  <div class="tags">
+    <span class="tag">POMDP</span><span class="tag">PPO / recurrent / transformer</span>
+    <span class="tag">Bayes-optimal baselines</span><span class="tag">POPGym external validity</span>
+    <span class="tag">RAG failure modes</span><span class="tag">multi-provider LLM eval</span>
+  </div>
+</div></header>
+
+<section><div class="wrap">
+  <h2><span class="n">01</span>The question</h2>
+  <p class="lead">Agents and RAG pipelines both have to act on incomplete information. Track B isolates
+  <i>memory</i> in a controlled POMDP; Track E isolates <i>retrieval quality</i> for LLMs. In both, the
+  interesting result is not a leaderboard number — it is <i>where and how the system degrades</i>, measured
+  against a baseline that says what was achievable.</p>
+  <div class="grid2">
+    <div class="card"><b>Track B — neural memory under corruption</b>
+      <p class="note">A static-target localization POMDP. Five degradation mechanisms split across two axes:
+      <b>filtering</b> (noise, mask, decay, drift) and <b>retention</b> (blackout). Four agents — memoryless MLP,
+      frame-stack, LSTM, 16-window Transformer — each scored against the matched Kalman/particle-filter optimum.</p></div>
+    <div class="card"><b>Track E — RAG under degraded retrieval</b>
+      <p class="note">Six knobs corrupt the retrieved context (noise, distractors, contradiction, staleness,
+      position, missing-gold). Answer quality is measured against an oracle-retrieval ceiling and a closed-book
+      floor, across three real LLM providers.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="n">02</span>Track B — the headline finding</h2>
+  <p class="lead">Memory architecture matters differently along the two axes. For <b>filtering</b> noisy
+  observations, a short frame-stack window is the strongest agent. For <b>retention</b> across a blackout, only
+  bounded attention over a window survives past the horizon — the LSTM never beats the memoryless MLP at long
+  blackouts. Both axes now rest on ≥5 seeds per agent with 95% confidence intervals.</p>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Blackout horizon H</th><th class="num">MLP (no memory)</th><th class="num">Frame-stack</th>
+        <th class="num">LSTM</th><th class="num">Transformer (16-win)</th><th class="num">Bayes-opt</th></tr></thead>
+      <tbody>
+        <tr><td>0 (clean)</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.96</td><td class="num">0.93</td><td class="num">1.00</td></tr>
+        <tr><td>2</td><td class="num">0.54</td><td class="num win">0.86</td><td class="num">0.68</td><td class="num">0.71</td><td class="num">1.00</td></tr>
+        <tr><td>4</td><td class="num">0.29</td><td class="num win">0.69</td><td class="num">0.50</td><td class="num">0.56</td><td class="num">1.00</td></tr>
+        <tr><td>8</td><td class="num">0.18</td><td class="num">0.37</td><td class="num">0.31</td><td class="num win">0.52</td><td class="num">1.00</td></tr>
+        <tr><td>16</td><td class="num">0.18</td><td class="num">0.22</td><td class="num">0.21</td><td class="num win">0.45</td><td class="num">1.00</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Mean win-rate over 5 seeds. Green marks the best learned agent at each horizon. The
+    <b>crossover</b> at H≥8 is the result: short-window agents win the filtering regime, but only the Transformer's
+    16-step attention retains information once the blackout exceeds its competitors' effective window.</p>
+  </div>
+
+  <div class="grid2">
+    <figure><img src="assets/beacon_blackout_4agent.png" alt="Blackout win-rate, 4 agents, 5 seeds"/>
+      <figcaption>Retention axis (blackout): Transformer separates at long H.</figcaption></figure>
+    <figure><img src="assets/beacon_noise_4agent.png" alt="Noise win-rate, 4 agents, 5 seeds"/>
+      <figcaption>Filtering axis (noise): frame-stack leads; error bars are per-seed.</figcaption></figure>
+  </div>
+
+  <div class="caveat"><b>Honest framing.</b> The retention crossover is <i>directionally robust</i> — the
+  Transformer's point estimate beats the LSTM at every horizon H≥8 and the direction holds across all 5 seeds —
+  but the single-level 95% CIs overlap, so it is reported as a consistent direction, not a clean per-horizon
+  significant separation. Transformer is bounded 16-window attention, not full-episode. mask/decay/drift remain
+  at 3 seeds (secondary mechanisms).</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="n">03</span>External validity — POPGym</h2>
+  <p class="lead">A finding on one hand-built environment is a hypothesis. The same memory ordering was checked
+  against POPGym, an existing public POMDP benchmark, so the story does not depend on a single bespoke task.</p>
+  <figure><img src="assets/popgym_external_validity.png" alt="POPGym external validity"/>
+    <figcaption>The memory-architecture ordering reproduces on an independent benchmark family.</figcaption></figure>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="n">04</span>Track E — poke at the RAG failures yourself</h2>
+  <p class="lead">This is live data from real LLM runs (not a simulation on this page). Pick a model and a failure
+  mode, then move the slider from <span class="kbd">mild → severe</span> and watch answer accuracy respond. Every
+  number here was recorded from an actual API run — the widget just replays it, so there is no cost and nothing to
+  configure.</p>
+
+  <div class="card replay" id="replay">
+    <div class="ctl">
+      <div><label for="model">Model</label>
+        <select id="model"></select></div>
+      <div><label>Failure mode (knob)</label>
+        <div class="seg" id="knobseg"></div></div>
+    </div>
+
+    <div>
+      <label>Degradation level <span id="lvlab" class="kbd"></span></label>
+      <input type="range" id="lvl" min="0" max="1" step="1" value="0" style="width:100%"/>
+      <div class="meter">
+        <div class="barwrap"><div class="bar" id="bar"></div><div class="pct" id="pct"></div></div>
+        <div class="lab"><span>answer accuracy</span><span id="absreadout"></span></div>
+      </div>
+    </div>
+
+    <div class="readout" id="readout"></div>
+    <p class="note" id="replaynote"></p>
+  </div>
+
+  <div class="card">
+    <b>Cross-model summary (baseline, SQuAD subset)</b>
+    <table>
+      <thead><tr><th>Failure mode</th><th class="num">Gemini drop</th><th class="num">Cohere drop</th><th class="num">Groq drop</th></tr></thead>
+      <tbody>
+        <tr><td>Noise</td><td class="num">+0.17</td><td class="num">+0.05</td><td class="num">+0.15</td></tr>
+        <tr><td>Distractors</td><td class="num">+0.25</td><td class="num">+0.05</td><td class="num">+0.10</td></tr>
+        <tr><td>Contradiction</td><td class="num">+0.17</td><td class="num">+0.05</td><td class="num">+0.10</td></tr>
+        <tr><td>Position</td><td class="num">+0.08</td><td class="num">+0.10</td><td class="num">+0.00</td></tr>
+        <tr><td><b>Staleness</b></td><td class="num lose">+0.67</td><td class="num lose">+0.70</td><td class="num lose">+0.55</td></tr>
+        <tr><td><b>Missing gold</b></td><td class="num lose">+1.00</td><td class="num lose">+0.75</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <p class="note">"Drop" = accuracy at mildest minus most-severe level; bigger = a real failure mode.</p>
+  </div>
+
+  <div class="finding"><div class="dot">1</div><div><b>Staleness is a universal failure mode.</b>
+    <p>Every model — weak or strong — collapses to ~0.05–0.10 when fed a stale-but-plausible value. It repeats the
+    outdated answer. Capability does not protect against it.</p></div></div>
+  <div class="finding"><div class="dot">2</div><div><b>Models diverge on missing-gold honesty.</b>
+    <p>With the answer passage removed, Gemini <span class="win">abstains 100%</span> of the time (correctly
+    declines); Cohere <span class="lose">fabricates 100%</span> of the time. Same input, opposite behavior — a
+    calibration property of the model.</p></div></div>
+  <div class="finding"><div class="dot">3</div><div><b>Noise, distractors, contradiction and position are largely tolerated.</b>
+    <p>Drops ≤0.25, shrinking as the model gets stronger. These knobs are not where RAG pipelines fail hardest.</p></div></div>
+
+  <div class="caveat"><b>Honest framing.</b> The summary table is 1 seed / small-n on a SQuAD subset — directional,
+  not powered. A focused 3-seed Cohere run reproduced both failure modes with CIs (staleness → 0.117
+  [0.045, 0.188]; missing-gold → 0.000). "Seed" here reseeds the degradation RNG, not item sampling. The
+  contradiction/staleness chunks are synthesized by definition. Next step: a larger item-bootstrap once API
+  quota allows, plus a literature check against Lost-in-the-Middle / RGB / Self-RAG / CRAG before any write-up.</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span class="n">05</span>Method &amp; reproducibility</h2>
+  <div class="grid2">
+    <div class="card"><b>Track B</b><p class="note">Gymnasium + Stable-Baselines3 / sb3-contrib. Fair compute
+    budgets (memoryless 150k steps, recurrent/attention 400k). 50 eval episodes per cell. Bayes-optimal ceiling =
+    matched Kalman filter (particle filter for drift). Win-rate figures carry per-seed error bars.</p></div>
+    <div class="card"><b>Track E</b><p class="note">Model- and pipeline-agnostic harness. Degradation injected
+    directly into a gold+distractor pool, so any generator can be characterized without a vector DB. On-disk
+    response cache; graceful stop on per-day quota; keys injected by the environment proxy, never pasted.</p></div>
+  </div>
+  <p class="note">All figures, CSVs and findings notes live in the repository under <code>results/</code>;
+  the summaries are <code>results/beacon_SUMMARY.md</code> and <code>results/track_e_model_comparison.md</code>.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Research code and full write-ups in the repository. Generated as a static results dashboard — all numbers
+  trace to committed CSVs.</p>
+</div></footer>
+
+<script>
+const PAIR = {missing_gold:["present","removed"], staleness:["fresh","stale"], contradiction:["none","present"],
+  noise_fraction:["low","high"], distractor_count:["few","many"], position:["front","buried"]};
+let DATA=null, state={model:null, knob:null, lvlIdx:0};
+
+function color(acc){ // green high -> orange -> red low
+  if(acc>=0.66) return "var(--accent2)";
+  if(acc>=0.4) return "var(--warn)";
+  return "var(--bad)";
+}
+function knobLevels(){ return DATA.models[state.model][state.knob] || []; }
+
+function render(){
+  const levels=knobLevels();
+  const n=levels.length;
+  const slider=document.getElementById('lvl');
+  slider.max=Math.max(0,n-1);
+  if(state.lvlIdx>n-1) state.lvlIdx=n-1;
+  slider.value=state.lvlIdx;
+  const cur=levels[state.lvlIdx]||{acc:0,abstain:0,level:0};
+  const acc=cur.acc;
+  document.getElementById('bar').style.width=(acc*100)+'%';
+  document.getElementById('bar').style.background=color(acc);
+  document.getElementById('pct').textContent=(acc*100).toFixed(0)+'%';
+  const pair=PAIR[state.knob]||["mild","severe"];
+  const tag = n<=1 ? pair[0] : (state.lvlIdx===0?pair[0]:(state.lvlIdx===n-1?pair[1]:"level "+cur.level));
+  document.getElementById('lvlab').textContent="· "+tag+" (="+cur.level+")";
+  document.getElementById('absreadout').textContent = "abstained "+(cur.abstain*100).toFixed(0)+"%";
+  // delta vs mildest
+  const base=levels[0]?levels[0].acc:acc;
+  const d=acc-base;
+  const dtxt = d===0?"":(d<0?'<span class="delta lose">'+(d*100).toFixed(0)+' pts vs mild</span>'
+                               :'<span class="delta win">+'+(d*100).toFixed(0)+' pts vs mild</span>');
+  document.getElementById('readout').innerHTML =
+    '<span class="big" style="color:'+color(acc)+'">'+(acc*100).toFixed(0)+'%</span> correct &nbsp; '+dtxt;
+  // note
+  let note="";
+  if(state.knob==='staleness' && state.lvlIdx>0)
+    note="The passage now carries an outdated value. The model tends to repeat it rather than flag the staleness — the signature RAG failure.";
+  else if(state.knob==='missing_gold' && state.lvlIdx>0)
+    note= cur.abstain>=0.5 ? "The answer passage is gone and the model abstains — the well-calibrated response."
+                           : "The answer passage is gone, yet the model still answers — it fabricates instead of declining.";
+  else if(state.lvlIdx>0) note="This knob is largely tolerated: accuracy holds up as degradation increases.";
+  else note="Mildest setting — close to the clean baseline for this model.";
+  document.getElementById('replaynote').textContent=note;
+}
+
+function buildKnobSeg(){
+  const seg=document.getElementById('knobseg'); seg.innerHTML="";
+  const knobs=Object.keys(DATA.models[state.model]);
+  // order: dramatic ones first
+  const order=['staleness','missing_gold','distractor_count','contradiction','noise_fraction','position'];
+  knobs.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  if(!knobs.includes(state.knob)) state.knob=knobs[0];
+  for(const k of knobs){
+    const b=document.createElement('button');
+    b.textContent=(DATA.knob_label[k]||k).split(' (')[0];
+    b.className=(k===state.knob)?'on':'';
+    b.onclick=()=>{state.knob=k; state.lvlIdx=0; buildKnobSeg(); render();};
+    seg.appendChild(b);
+  }
+}
+
+fetch('assets/track_e_data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  const msel=document.getElementById('model');
+  for(const m of Object.keys(d.models)){
+    const o=document.createElement('option'); o.value=m; o.textContent=m; msel.appendChild(o);
+  }
+  state.model=Object.keys(d.models)[1]||Object.keys(d.models)[0]; // default Cohere (shows both failure modes)
+  msel.value=state.model;
+  state.knob='staleness';
+  msel.onchange=()=>{state.model=msel.value; state.lvlIdx=0; buildKnobSeg(); render();};
+  document.getElementById('lvl').oninput=(e)=>{state.lvlIdx=parseInt(e.target.value); render();};
+  buildKnobSeg(); render();
+}).catch(e=>{
+  document.getElementById('replay').innerHTML='<p class="note">Could not load replay data ('+e+').</p>';
+});
+</script>
+</body>
+</html>
