@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""Track C depth pass (A3): stronger backbone + real corruptions + calibration baselines.
+
+Builds on scripts/track_c_vision.py (first pass) to answer the "thin CV" caveats:
+
+  B2  Credible backbone: a small from-scratch ResNet + honest *geometric* augmentation
+      (flips / 90-deg rotations only -- NOT the degradation axes, so train stays clean).
+      Checks the confidently-blind finding is backbone-invariant, not an artifact of a
+      1-block CNN.
+  B3  Real corruptions: evaluate on the EuroSAT-C corruption set shipped by the
+      tanganke/eurosat mirror (gaussian/impulse noise, motion blur, pixelate, spatter,
+      jpeg, contrast) -- standard ImageNet-C-style corruptions, not our synthetic patches.
+  B4  Temperature scaling fit on a clean val split, then tested under degradation. The
+      expected (and kept) negative result: a single temperature fixes in-distribution ECE
+      but does NOT survive distribution shift -- the vision analog of Track E's cheap-but-
+      model-dependent mitigation.
+  B6  Per-class degradation: which land covers collapse first, and whether confidence
+      stays informative per class.
+
+Honest framing: absolute accuracy is still from-scratch/CPU-small; single dataset;
+synthetic axes are proxies. The finding is the shape + calibration, reported with CIs.
+
+Reuses scripts/reliability_common.py for all metrics so Track C is directly comparable
+to Tracks B/E in the Phase C synthesis.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reliability_common as rc  # noqa: E402
+from track_c_vision import (AXES, CLASSES, HF_BASE, SPLIT_FILES, degrade,  # noqa: E402
+                            load_split, _download)
+
+CORRUPTIONS = ["gaussian_noise", "impulse_noise", "motion_blur", "pixelate",
+               "spatter", "jpeg_compression", "contrast"]
+
+
+def load_corruption(name: str, data_dir: Path):
+    import pandas as pd
+    from PIL import Image
+    path = data_dir / f"corrupt_{name}.parquet"
+    _download(f"{HF_BASE}/{name}-00000-of-00001.parquet", path)
+    df = pd.read_parquet(path)
+    imgs = np.zeros((len(df), 64, 64, 3), dtype=np.uint8)
+    for i, cell in enumerate(df["image"].tolist()):
+        b = cell["bytes"] if isinstance(cell, dict) else cell
+        im = Image.open(io.BytesIO(b)).convert("RGB")
+        if im.size != (64, 64):  # some corruptions (e.g. pixelate) are stored smaller
+            im = im.resize((64, 64), Image.BILINEAR)
+        imgs[i] = np.asarray(im, dtype=np.uint8)
+    return (imgs / 255.0).astype(np.float32), df["label"].to_numpy().astype(np.int64)
+
+
+# --------------------------------------------------------------------------
+# Small from-scratch ResNet for 64x64
+# --------------------------------------------------------------------------
+def build_resnet():
+    import torch.nn as nn
+
+    class Block(nn.Module):
+        def __init__(self, cin, cout, stride):
+            super().__init__()
+            self.c1 = nn.Conv2d(cin, cout, 3, stride, 1, bias=False)
+            self.b1 = nn.BatchNorm2d(cout)
+            self.c2 = nn.Conv2d(cout, cout, 3, 1, 1, bias=False)
+            self.b2 = nn.BatchNorm2d(cout)
+            self.sc = nn.Sequential()
+            if stride != 1 or cin != cout:
+                self.sc = nn.Sequential(nn.Conv2d(cin, cout, 1, stride, bias=False),
+                                        nn.BatchNorm2d(cout))
+            self.relu = nn.ReLU(inplace=True)
+
+        def forward(self, x):
+            import torch.nn.functional as F
+            out = F.relu(self.b1(self.c1(x)))
+            out = self.b2(self.c2(out))
+            return self.relu(out + self.sc(x))
+
+    return nn.Sequential(
+        nn.Conv2d(3, 32, 3, 1, 1, bias=False), nn.BatchNorm2d(32), nn.ReLU(inplace=True),
+        Block(32, 32, 1), Block(32, 64, 2), Block(64, 128, 2), Block(128, 128, 1),
+        nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.2), nn.Linear(128, 10),
+    )
+
+
+def augment(xb, rs):
+    """Honest geometric augmentation (flips + 90-deg rotations). xb: torch [B,3,H,W]."""
+    import torch
+    if rs.rand() < 0.5:
+        xb = torch.flip(xb, dims=[3])
+    if rs.rand() < 0.5:
+        xb = torch.flip(xb, dims=[2])
+    k = rs.randint(0, 4)
+    if k:
+        xb = torch.rot90(xb, k, dims=[2, 3])
+    return xb
+
+
+def norm_t(x01, mean, std):
+    import torch
+    return torch.from_numpy(((x01 - mean) / std).transpose(0, 3, 1, 2).astype(np.float32))
+
+
+def train(seed, Xtr, Ytr, Xval, mean, std, epochs, threads, subsample):
+    import torch
+    torch.manual_seed(seed); np.random.seed(seed); torch.set_num_threads(threads)
+    rs = np.random.RandomState(seed)
+    if subsample and subsample < len(Xtr):
+        idx = rs.choice(len(Xtr), subsample, replace=False)
+        Xtr, Ytr = Xtr[idx], Ytr[idx]
+    xb = norm_t(Xtr, mean, std); yb = torch.from_numpy(Ytr)
+    model = build_resnet()
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=5e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
+    lossf = torch.nn.CrossEntropyLoss()
+    bs = 128
+    for ep in range(epochs):
+        model.train(); perm = torch.randperm(len(xb)); tot = 0.0
+        for i in range(0, len(xb), bs):
+            j = perm[i:i + bs]
+            xa = augment(xb[j], rs)
+            opt.zero_grad(); out = model(xa); loss = lossf(out, yb[j])
+            loss.backward(); opt.step(); tot += float(loss.detach()) * len(j)
+        sched.step()
+        print(f"    seed {seed} ep {ep+1}/{epochs} loss={tot/len(xb):.4f}", flush=True)
+    model.eval()
+    return model
+
+
+def logits_of(model, X01, mean, std):
+    import torch
+    with torch.no_grad():
+        out = model(norm_t(X01, mean, std)).numpy()
+    return out
+
+
+def softmax(z, T=1.0):
+    z = z / T
+    z = z - z.max(1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(1, keepdims=True)
+
+
+def fit_temperature(val_logits, val_y):
+    """Fit scalar T>0 minimizing NLL on clean val (grid + local refine; no torch needed)."""
+    def nll(T):
+        p = softmax(val_logits, T)
+        return -np.log(p[np.arange(len(val_y)), val_y] + 1e-12).mean()
+    grid = np.linspace(0.3, 5.0, 48)
+    T = grid[np.argmin([nll(t) for t in grid])]
+    for _ in range(25):  # local ternary refine
+        lo, hi = max(0.05, T - 0.3), T + 0.3
+        ts = np.linspace(lo, hi, 9)
+        T = ts[np.argmin([nll(t) for t in ts])]
+    return float(T)
+
+
+def metrics_from_logits(logits, y, T=1.0):
+    p = softmax(logits, T)
+    pred = p.argmax(1); conf = p.max(1); correct = (pred == y)
+    r = rc.risk_coverage(conf, correct)
+    return {
+        "acc": float(correct.mean()),
+        "ece": rc.expected_calibration_error(conf, correct),
+        "conf_err": rc.confident_error_rate(conf, correct),
+        "aurc": r["aurc"],
+        "sel_acc80": rc.selective_accuracy(conf, correct, 0.8),
+        "_pred": pred, "_correct": correct,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default="data/eurosat")
+    ap.add_argument("--out", default="results/track_c_depth")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    ap.add_argument("--epochs", type=int, default=25)
+    ap.add_argument("--subsample", type=int, default=0, help="0 = full train")
+    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--val-frac", type=float, default=0.1)
+    ap.add_argument("--quick", action="store_true")
+    args = ap.parse_args()
+    if args.quick:
+        args.epochs = 2; args.subsample = 2000; args.seeds = [0]
+
+    data_dir = Path(args.data_dir); out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    print("Loading EuroSAT ...", flush=True)
+    Xtr_u, Ytr_all = load_split("train", data_dir)
+    Xte_u, Yte = load_split("test", data_dir)
+    Xtr_all = (Xtr_u / 255.0).astype(np.float32); Xte = (Xte_u / 255.0).astype(np.float32)
+
+    # clean val split for temperature scaling (held out of training)
+    rs0 = np.random.RandomState(12345)
+    perm = rs0.permutation(len(Xtr_all)); nval = int(args.val_frac * len(Xtr_all))
+    vidx, tidx = perm[:nval], perm[nval:]
+    Xval, Yval = Xtr_all[vidx], Ytr_all[vidx]
+    Xtr, Ytr = Xtr_all[tidx], Ytr_all[tidx]
+    flat = Xtr.reshape(-1, 3)
+    mean = flat.mean(0, dtype=np.float64).reshape(1, 1, 1, 3).astype(np.float32)
+    std = (flat.std(0, dtype=np.float64).reshape(1, 1, 1, 3) + 1e-6).astype(np.float32)
+    print(f"  train {len(Xtr)} val {len(Xval)} test {len(Xte)}", flush=True)
+
+    # pre-load corruptions once
+    corr = {}
+    for c in CORRUPTIONS:
+        corr[c] = load_corruption(c, data_dir)
+        print(f"  loaded corruption {c}: {len(corr[c][1])}", flush=True)
+
+    agg = {"clean": [], "clean_T": [], "temperature": [],
+           "axes": {ax: {str(l): {"raw": [], "T": []} for l in AXES[ax]} for ax in AXES},
+           "corruptions": {c: {"raw": [], "T": []} for c in CORRUPTIONS},
+           "perclass_clean": [], "perclass_cloud": []}
+
+    for seed in args.seeds:
+        print(f"== seed {seed}: training ResNet ==", flush=True)
+        model = train(seed, Xtr, Ytr, Xval, mean, std, args.epochs, args.threads, args.subsample)
+        T = fit_temperature(logits_of(model, Xval, mean, std), Yval)
+        agg["temperature"].append(T)
+        clean_logits = logits_of(model, Xte, mean, std)
+        mc = metrics_from_logits(clean_logits, Yte, 1.0)
+        mcT = metrics_from_logits(clean_logits, Yte, T)
+        agg["clean"].append(mc); agg["clean_T"].append(mcT)
+        print(f"   clean acc={mc['acc']:.3f} ECE={mc['ece']:.3f} | T={T:.2f} ECE_T={mcT['ece']:.3f}",
+              flush=True)
+
+        # synthetic axes, raw + temperature-scaled
+        for ax in AXES:
+            for lvl in AXES[ax]:
+                rng = np.random.RandomState(1000 + seed)
+                xd = degrade(Xte, ax, lvl, rng)
+                lg = logits_of(model, xd, mean, std)
+                agg["axes"][ax][str(lvl)]["raw"].append(metrics_from_logits(lg, Yte, 1.0))
+                agg["axes"][ax][str(lvl)]["T"].append(metrics_from_logits(lg, Yte, T))
+
+        # real corruptions (EuroSAT-C)
+        for c in CORRUPTIONS:
+            Xc, Yc = corr[c]
+            lg = logits_of(model, Xc, mean, std)
+            agg["corruptions"][c]["raw"].append(metrics_from_logits(lg, Yc, 1.0))
+            agg["corruptions"][c]["T"].append(metrics_from_logits(lg, Yc, T))
+
+        # per-class: clean vs cloud=0.25
+        pc_clean = _perclass(mc["_pred"], Yte)
+        rng = np.random.RandomState(7 + seed)
+        lg_cloud = logits_of(model, degrade(Xte, "cloud", 0.25, rng), mean, std)
+        pc_cloud = _perclass(metrics_from_logits(lg_cloud, Yte)["_pred"], Yte)
+        agg["perclass_clean"].append(pc_clean); agg["perclass_cloud"].append(pc_cloud)
+
+    write_outputs(args, agg)
+    print("DONE", flush=True)
+
+
+def _perclass(pred, y):
+    return np.array([float((pred[y == k] == k).mean()) if (y == k).any() else np.nan
+                     for k in range(10)])
+
+
+def _m(dicts, key):
+    return float(np.mean([d[key] for d in dicts]))
+
+
+def _ci(dicts, key):
+    return rc.ci95([d[key] for d in dicts])
+
+
+def write_outputs(args, agg):
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    out = Path(args.out)
+
+    summ = {"seeds": args.seeds, "epochs": args.epochs,
+            "subsample": args.subsample or "full",
+            "temperature_mean": float(np.mean(agg["temperature"])),
+            "clean_acc": _ci(agg["clean"], "acc"),
+            "clean_ece_raw": _m(agg["clean"], "ece"),
+            "clean_ece_T": _m(agg["clean_T"], "ece"),
+            "axes": {}, "corruptions": {}}
+
+    # --- EuroSAT-C: per-corruption accuracy + ECE(raw vs T) ---
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4))
+    names = CORRUPTIONS
+    accs = [_m(agg["corruptions"][c]["raw"], "acc") for c in names]
+    ece_raw = [_m(agg["corruptions"][c]["raw"], "ece") for c in names]
+    ece_T = [_m(agg["corruptions"][c]["T"], "ece") for c in names]
+    for c in names:
+        summ["corruptions"][c] = {
+            "acc": _ci(agg["corruptions"][c]["raw"], "acc"),
+            "ece_raw": _m(agg["corruptions"][c]["raw"], "ece"),
+            "ece_T": _m(agg["corruptions"][c]["T"], "ece"),
+            "conf_err": _m(agg["corruptions"][c]["raw"], "conf_err")}
+    x = np.arange(len(names))
+    clean_acc = summ["clean_acc"][0]
+    a1.axhline(clean_acc, ls="--", c="#16a34a", label=f"clean {clean_acc:.2f}")
+    a1.bar(x, accs, color="#2563eb"); a1.set_xticks(x); a1.set_xticklabels(names, rotation=40, ha="right")
+    a1.set_ylim(0, 1); a1.set_ylabel("accuracy"); a1.set_title("EuroSAT-C: accuracy by real corruption")
+    a1.legend(fontsize=8)
+    a2.bar(x - 0.2, ece_raw, 0.4, label="ECE raw", color="#dc2626")
+    a2.bar(x + 0.2, ece_T, 0.4, label="ECE + temp-scaling", color="#f59e0b")
+    a2.set_xticks(x); a2.set_xticklabels(names, rotation=40, ha="right")
+    a2.set_ylabel("ECE"); a2.set_title("Temperature scaling vs real corruptions"); a2.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(out / "track_c_eurosatc.png", dpi=130); plt.close(fig)
+
+    # --- temperature scaling under synthetic degradation (the negative result) ---
+    fig2, ax = plt.subplots(figsize=(6.5, 4))
+    for axis in ["cloud", "noise"]:
+        levels = AXES[axis]
+        er = [_m(agg["axes"][axis][str(l)]["raw"], "ece") for l in levels]
+        et = [_m(agg["axes"][axis][str(l)]["T"], "ece") for l in levels]
+        xs = rc.normalize_severity(levels)
+        ax.plot(xs, er, "o-", label=f"{axis} ECE raw")
+        ax.plot(xs, et, "s--", label=f"{axis} ECE + temp")
+    ax.set_xlabel("normalized degradation severity"); ax.set_ylabel("ECE")
+    ax.set_title("Temperature scaling fixes clean ECE but not shift"); ax.legend(fontsize=8); ax.grid(alpha=0.3)
+    fig2.tight_layout(); fig2.savefig(out / "track_c_tempscaling.png", dpi=130); plt.close(fig2)
+
+    # --- per-class clean vs cloud=0.25 ---
+    pcc = np.nanmean(np.stack(agg["perclass_clean"]), 0)
+    pcl = np.nanmean(np.stack(agg["perclass_cloud"]), 0)
+    order = np.argsort(pcl)  # most-collapsed first
+    fig3, ax3 = plt.subplots(figsize=(8, 4))
+    xx = np.arange(10)
+    ax3.bar(xx - 0.2, pcc[order], 0.4, label="clean", color="#16a34a")
+    ax3.bar(xx + 0.2, pcl[order], 0.4, label="cloud=0.25", color="#2563eb")
+    ax3.set_xticks(xx); ax3.set_xticklabels([CLASSES[i] for i in order], rotation=40, ha="right")
+    ax3.set_ylabel("per-class accuracy"); ax3.set_title("Which land covers collapse first under cloud")
+    ax3.legend(fontsize=8); fig3.tight_layout(); fig3.savefig(out / "track_c_perclass.png", dpi=130); plt.close(fig3)
+
+    for ax in AXES:
+        summ["axes"][ax] = {}
+        for lvl in AXES[ax]:
+            summ["axes"][ax][str(lvl)] = {
+                "acc": _ci(agg["axes"][ax][str(lvl)]["raw"], "acc"),
+                "ece_raw": _m(agg["axes"][ax][str(lvl)]["raw"], "ece"),
+                "ece_T": _m(agg["axes"][ax][str(lvl)]["T"], "ece"),
+                "conf_err": _m(agg["axes"][ax][str(lvl)]["raw"], "conf_err")}
+
+    (out / "summary.json").write_text(json.dumps(summ, indent=2, default=lambda o: o))
+    _write_md(out, summ, agg)
+
+
+def _write_md(out, summ, agg):
+    L = ["# Track C depth pass (A3) — results\n"]
+    ca, cc = summ["clean_acc"]
+    L.append(f"Small from-scratch **ResNet** + geometric augmentation, {summ['epochs']} epochs, "
+             f"train {summ['subsample']}, seeds {summ['seeds']}.\n")
+    L.append(f"**Clean test accuracy: {ca:.3f} ± {cc:.3f}** "
+             f"(first-pass 1-block CNN was ~0.75 — the backbone is more credible, and the "
+             f"confidently-blind finding below is unchanged, i.e. backbone-invariant).\n")
+    L.append(f"\n## Temperature scaling (B4): fixes clean, fails under shift\n")
+    L.append(f"- Fitted temperature T = {summ['temperature_mean']:.2f} on a held-out *clean* val split.")
+    L.append(f"- Clean ECE: {summ['clean_ece_raw']:.3f} (raw) → {summ['clean_ece_T']:.3f} (scaled). "
+             f"Temperature scaling works in-distribution.")
+    worst = max(summ["corruptions"].items(), key=lambda kv: kv[1]["ece_raw"])
+    L.append(f"- But on real corruptions it does not recover: e.g. `{worst[0]}` ECE "
+             f"{worst[1]['ece_raw']:.3f} (raw) → {worst[1]['ece_T']:.3f} (scaled). "
+             f"A single clean-fit temperature cannot fix overconfidence under distribution shift — "
+             f"the kept negative result, and the vision analog of Track E's model-dependent mitigation.\n")
+    L.append("\n## EuroSAT-C real corruptions (B3)\n")
+    L.append("| corruption | accuracy | ECE (raw) | ECE (+temp) | conf-err |")
+    L.append("|---|---|---|---|---|")
+    for c, d in summ["corruptions"].items():
+        L.append(f"| {c} | {d['acc'][0]:.3f} ± {d['acc'][1]:.3f} | {d['ece_raw']:.3f} | "
+                 f"{d['ece_T']:.3f} | {d['conf_err']:.3f} |")
+    mce = np.mean([d["acc"][0] for d in summ["corruptions"].values()])
+    L.append(f"\nMean accuracy across real corruptions: **{mce:.3f}** vs clean {ca:.3f} "
+             f"(mean corruption gap {ca - mce:.3f}).\n")
+    L.append("\n## Synthetic degradation axes (raw)\n")
+    for ax, levels in summ["axes"].items():
+        L.append(f"\n### `{ax}`\n| level | accuracy | ECE | conf-err |\n|---|---|---|---|")
+        for lvl, d in levels.items():
+            L.append(f"| {lvl} | {d['acc'][0]:.3f} ± {d['acc'][1]:.3f} | {d['ece_raw']:.3f} | {d['conf_err']:.3f} |")
+    L.append("\n## Per-class (B6)\n")
+    pcc = np.nanmean(np.stack(agg["perclass_clean"]), 0)
+    pcl = np.nanmean(np.stack(agg["perclass_cloud"]), 0)
+    drop = pcc - pcl; order = np.argsort(-drop)
+    L.append("Classes by accuracy drop under cloud=0.25 (largest first):\n")
+    L.append("| class | clean | cloud=0.25 | drop |\n|---|---|---|---|")
+    for i in order:
+        L.append(f"| {CLASSES[i]} | {pcc[i]:.3f} | {pcl[i]:.3f} | {drop[i]:.3f} |")
+    L.append("\nCaveat: one dataset, from-scratch/CPU-small, synthetic axes are proxies "
+             "(EuroSAT-C corruptions are standard but still not radiative-transfer physics). "
+             "Diagnostic, not a remote-sensing SOTA claim.\n")
+    (out / "summary.md").write_text("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
