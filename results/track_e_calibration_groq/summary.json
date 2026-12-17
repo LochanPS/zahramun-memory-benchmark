@@ -1,0 +1,26 @@
+{
+ "label": "openai/gpt-oss-20b",
+ "n_items": 20,
+ "n_seeds": 3,
+ "real": true,
+ "complete": false,
+ "quota_note": "Run halted early: free-tier daily quota exhausted for openai/gpt-oss-20b. {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m9sj7s0yebt81rx14xbpran4` service tier `on_dem",
+ "cells": {
+  "standard/answerable": {
+   "acc": 0.5333333333333333,
+   "abstain": 0.016666666666666666,
+   "wrong": 0.45,
+   "acc_boot": [
+    0.5333333333333333,
+    0.35,
+    0.7166666666666667
+   ],
+   "abstain_boot": [
+    0.016666666666666666,
+    0.0,
+    0.05
+   ]
+  }
+ },
+ "calibration": {}
+}

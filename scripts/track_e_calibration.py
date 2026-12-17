@@ -330,6 +330,22 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real, quota_note
                   "numbers shown are from the conditions that completed before the limit."]
     open(os.path.join(out, "report.md"), "w").write("\n".join(lines) + "\n")
 
+    # machine-readable summary for cross-model comparison
+    import json as _json
+    summary = {"label": label, "n_items": n_items, "n_seeds": n_seeds, "real": real,
+               "complete": complete, "quota_note": quota_note, "cells": {}, "calibration": {}}
+    for r in REGIMES:
+        for c in CONDITIONS:
+            if has(r, c):
+                cell = results[r][c]
+                summary["cells"][f"{r}/{c}"] = {
+                    "acc": cell["acc"][0], "abstain": cell["abstain"][0], "wrong": cell["wrong"][0],
+                    "acc_boot": cell["acc_boot"], "abstain_boot": cell["abstain_boot"]}
+        m = calib(r)
+        if m:
+            summary["calibration"][r] = m
+    _json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=1)
+
 
 if __name__ == "__main__":
     main()
