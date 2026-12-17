@@ -84,13 +84,14 @@ class _Cache:
 
 
 def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0,
-                     reasoning=None, base_url=API_URL):
+                     reasoning=None, base_url=API_URL, system=SYSTEM):
     """Any OpenAI-compatible chat endpoint (Gemini's, OpenRouter's, OpenAI's).
     The key is injected as a Bearer token by the proxy for the endpoint's host,
     so the value sent here is a placeholder it replaces.
 
     `min_interval` paces live calls (seconds between them) to respect free-tier
-    rate limits; cached calls are not paced.
+    rate limits; cached calls are not paced. `system` is the system prompt
+    (the cache key includes it, so swapping prompts never collides in cache).
     """
     verify = CA_BUNDLE if os.path.exists(CA_BUNDLE) else True
     key = os.environ.get("LLM_API_KEY", "proxy-injects-this")
@@ -142,7 +143,7 @@ def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0,
             passages = "\n\n".join(f"[{i}] {c.text}" for i, c in enumerate(chunks))
             user = (f"Passages:\n{passages}\n\nQuestion: {question}\nAnswer:"
                     if chunks else f"Question: {question}\nAnswer:")
-            out = call(SYSTEM, user)
+            out = call(system, user)
             return ABSTAIN if "not_supported" in normalize(out) else out
 
     # factory(seed, abstain_prob) -> generator (a real model ignores both)
