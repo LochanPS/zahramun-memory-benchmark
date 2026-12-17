@@ -11,8 +11,9 @@ Setup: static-target localisation POMDP; agent gets its own exact position plus 
 **frame-stack k=4** (bounded window), **LSTM** (recurrence), **Transformer**
 (attention over a 16-step window). Fair budgets: MLP/frame-stack 150k steps,
 LSTM/Transformer 400k. Seeds per cell: **MLP and frame-stack = 10 seeds on
-noise + blackout** (3 seeds on mask/decay/drift); **LSTM and Transformer = 5
-seeds on noise + blackout** (3 on mask/decay/drift). 50 eval episodes/cell. Ceiling = the matched Bayes-optimal
+noise + blackout, 5 seeds on mask/decay/drift**; **LSTM = 5 seeds on noise,
+blackout and mask, 3 on decay/drift**; **Transformer = 5 seeds on noise +
+blackout, 3 on mask/decay/drift**. 50 eval episodes/cell. Ceiling = the matched Bayes-optimal
 filter (Kalman; particle filter for drift). Numbers are mean win-rate over
 seeds; **optimal** is the ceiling; the *gap* is ceiling − agent. Per-mechanism
 win-rate figures carry per-seed error bars.
@@ -105,13 +106,19 @@ MLP at long H** — under PPO it does not learn the long-horizon latch.
 
 ## Methods / honesty notes
 
-- Seeds: MLP/frame-stack **10 seeds** on noise + blackout (3 on mask/decay/
-  drift); LSTM/Transformer **5 seeds on both noise and blackout** (3 on mask/
-  decay/drift). 50 eval episodes/cell. Win-rate figures show per-seed error bars.
+- Seeds: MLP/frame-stack **10 seeds** on noise + blackout, **5 seeds** on mask/
+  decay/drift; LSTM **5 seeds** on noise, blackout and mask, 3 on decay/drift;
+  Transformer **5 seeds** on noise + blackout, 3 on mask/decay/drift. 50 eval
+  episodes/cell. Win-rate figures show per-seed error bars.
   Both headline axes (filtering and retention) now rest on ≥5 seeds for every
   agent, with per-seed 95% t-CIs reported below. The filtering story and the retention crossover are both stable
   under the 10-seed bump of the fast agents and the 5-seed bump of the recurrent/
   attention agents on blackout.
+- **Secondary-mechanism seed counts are a deliberate prioritization choice.** The
+  recurrent/attention arms are held at 3 seeds on decay/drift (LSTM) and on
+  mask/decay/drift (Transformer): both *headline* axes already rest on ≥5 seeds,
+  so remaining compute is directed to higher-value cross-modal depth work rather
+  than secondary-axis completeness. These remain documented gaps, not claims.
 - **Retention crossover at 5 seeds (blackout, per-seed 95% t-CIs):**
   at every horizon H≥8 the 16-window Transformer's point estimate exceeds the
   LSTM's, and the LSTM never beats the memoryless MLP past the horizon:
