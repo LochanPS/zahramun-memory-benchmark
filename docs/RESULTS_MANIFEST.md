@@ -1,0 +1,86 @@
+# RESULTS MANIFEST
+
+Every committed result artifact, the exact command that produces it, its seed
+count, and the one-line claim it supports. This is the audit trail: if a number
+appears in a figure, a report, or the live site, it traces back to a row here.
+
+Conventions: all commands assume repo root, `PYTHONPATH=.`, and the thread guard
+`OMP/MKL/OPENBLAS/NUMEXPR_NUM_THREADS=4`. `reproduce.sh <pillar>` wraps these.
+Training is CPU-only (no GPU anywhere). No API keys live in the repo.
+
+---
+
+## Pillar B — RL memory under degradation (BeaconTrackingEnv)
+
+Thesis: against an analytic Bayes-optimal filter, extra memory capacity buys
+nothing while the signal is continuously available (filtering), and is decisive
+only for retention past a bounded window — and only for an architecture that can
+be trained to use it (attention yes; PPO+LSTM no).
+
+| artifact | produced by | seeds | shows |
+|---|---|---|---|
+| `results/results_noise.csv` | `scripts/run_sweep.py --env beacon --mechanism noise --agents ppo frame_stack_ppo recurrent_ppo transformer_ppo --timesteps 150000/400000 --episodes 50` | MLP/stack4 10; LSTM/xf 5 | filtering: agents fall to 0.2–0.6 while optimal holds ~1.0 |
+| `results/results_mask.csv` | same, `--mechanism mask` | MLP/stack4 5; LSTM 5 | masking: large gap to ceiling; stack4 best learned agent |
+| `results/results_decay.csv` | same, `--mechanism decay` | MLP/stack4 5; LSTM 3 | decay axis (secondary; LSTM held at 3 seeds — documented gap) |
+| `results/results_drift.csv` | same, `--mechanism drift` | MLP/stack4 5; LSTM 3 | drift: the one axis whose optimal ceiling itself falls (1.00→0.47) |
+| `results/results_blackout.csv`, `results/results_blackout_xf.csv` | same, `--mechanism blackout` | MLP/stack4 10; LSTM/xf 5 | **retention crossover**: only xf (16-step attn) retains past the window (H16 0.41 vs ~0.20) |
+| `results/beacon_SUMMARY.md` | hand-curated from the above + `beacon_report.py` | — | the canonical Track B writeup + seed matrix + honesty notes |
+| `results/beacon_<mech>_findings.md`, `results/figures/beacon_<mech>_winrate.png` | `scripts/beacon_report.py --mechanism <mech> --results results/results_<mech>.csv` | matches CSV | per-mechanism win-rate figure (per-seed error bars) + findings |
+
+Note: fast agents (MLP/`ppo`, stack4/`frame_stack_ppo`) train @150k steps;
+long-memory agents (LSTM/`recurrent_ppo`, xf/`transformer_ppo`) @400k (fair-budget
+check — the extra budget did not rescue recurrence). Per-cell partials are
+resume-safe; see `scripts/seed_bump_local.sh` and `docs/MORNING_RUNBOOK.md`.
+Secondary-axis seed counts (LSTM decay/drift=3, xf mask/decay/drift=3) are a
+deliberate prioritization: both headline axes rest on ≥5 seeds.
+
+## Pillar C — Vision reliability (EuroSAT land-cover)
+
+Thesis: a classifier stays confident as inputs degrade while accuracy collapses
+("confidently blind"); a single clean-fit temperature fixes in-distribution ECE
+but not distribution shift. Backbone-invariant (holds for a stronger ResNet).
+
+| artifact | produced by | seeds | shows |
+|---|---|---|---|
+| `results/track_c_depth/summary.{json,md}` | `scripts/track_c_depth.py --seeds 0 1 2 --epochs 25 --subsample 0` | 3 | clean acc **0.973 ± 0.003**; worst-case ECE 0.013→0.911, conf-err 0.913 |
+| `results/track_c_depth/track_c_eurosatc.png` | same | 3 | EuroSAT-C real corruptions: mean acc 0.410 vs 0.973 clean |
+| `results/track_c_depth/track_c_tempscaling.png` | same | 3 | temp-scaling fails under shift (gaussian_noise ECE 0.748→0.756) |
+| `results/track_c_depth/track_c_perclass.png` | same | 3 | per-class collapse under cloud (Residential/Forest hardest; Industrial/SeaLake robust) |
+| `results/track_c/summary.{json,md}`, `*.png` | `scripts/track_c_vision.py` | 3 | first-pass 1-block CNN (clean ~0.75) — shows the pattern is not a backbone artifact |
+
+Resume cache `results/track_c_depth/_seed*.json` is gitignored (intermediate);
+the aggregates + figures above are the committed record. Caveat (stated in the
+summary): one dataset, from-scratch/CPU-small, synthetic axes are proxies.
+
+## Pillar E — RAG calibration & abstention (SQuAD2, real LLMs)
+
+Thesis: models fail to abstain on unanswerable queries (confidently wrong); a
+one-line abstain instruction rescues one model yet over-cautions another —
+mitigation is model-specific.
+
+| artifact | produced by | seeds | shows |
+|---|---|---|---|
+| `results/track_e_calibration/{summary.json,report.md}` | `scripts/track_e_calibration.py --model command-a-03-2025 --base-url <endpoint> --items 20 --seeds 3` | 3 | Cohere: standard wrong=1.00 on unanswerable → abstain-prompt abstain=1.00 (fix works) |
+| `results/track_e_calibration_gemini/…` | same, `--model gemini-3.5-flash-lite` | 3 | Gemini: already abstains by default; abstain-prompt over-cautions answerable (acc 0.82→0.72) |
+| `results/track_e_calibration_groq/…` | same, `--model openai/gpt-oss-20b` | partial | **incomplete** (free-tier quota halt) — excluded from synthesis by `complete` flag |
+| `results/track_e*/report.md`, `results/track_e_model_comparison.md` | Track E diagnostic sweep (`track_e_real.py`, `track_e_compare_models.py`) | — | 6-knob retrieval-degradation diagnostic + oracle/closed-book ceilings |
+
+API keys are read from the environment at run time, never committed. `--min-interval`
+throttles to respect rate limits. Incomplete runs carry `complete:false` + a
+`quota_note` and are filtered out of the synthesis automatically.
+
+## Synthesis — cross-modal (Phase C)
+
+| artifact | produced by | shows |
+|---|---|---|
+| `results/synthesis/reliability_reportcard.md` | `scripts/synthesize_reliability.py --out results/synthesis` | C2: the three pillars in one table + the unifying "cheap fix is insufficient/double-edged" insight |
+| `results/synthesis/cross_modal_reliability.png` | same | C1: the shared degradation shape across B/C/E (normalized to [0,1] for shape only) |
+| `results/synthesis/selective_prediction.png` | same | C3: confidence-vs-correctness failure (vision temp-scaling; RAG confidently-wrong rate) |
+| `scripts/reliability_common.py` | — (imported by C + synthesis) | shared metrics: ECE, confident-error, risk-coverage/AURC, selective accuracy, bootstrap CIs |
+
+Honesty contract (printed into the report-card): these are three different tasks
+with non-comparable absolute metrics; normalization in the figure is for shape
+only; **no single cross-modal scalar is computed or claimed.** Track B numbers in
+the synthesis are curated from `results/beacon_SUMMARY.md` (analytic ceilings
+cannot be recomputed in the post-processing step) with provenance in the script;
+Track C and Track E numbers are read live from their result JSON.
