@@ -177,6 +177,7 @@
     <a href="#memory">Memory (RL)</a>
     <a href="#validity">External validity</a>
     <a href="#rag">RAG demo</a>
+    <a href="#calibration">Calibration</a>
     <a href="#method">Method</a>
   </div>
 </div></nav>
@@ -203,8 +204,8 @@
   <div class="stats reveal">
     <div class="stat good"><div class="big">0.45<span class="u"> vs 0.21</span></div>
       <div class="lab">Transformer vs LSTM win-rate at the longest blackout — only bounded attention retains past the horizon.</div></div>
-    <div class="stat bad"><div class="big">100%<span class="u"> vs 0%</span></div>
-      <div class="lab">Abstention under missing evidence: Gemini declines; Cohere fabricates. Same input, opposite behavior.</div></div>
+    <div class="stat good"><div class="big">0.38 → 0.89</div>
+      <div class="lab">Calibration score from one prompt line — Cohere stops fabricating on unanswerable questions, at no accuracy cost.</div></div>
     <div class="stat bad"><div class="big">≈0.10</div>
       <div class="lab">Accuracy every model collapses to under staleness — down from ≈0.80. Capability does not protect against it.</div></div>
     <div class="stat"><div class="big">100%</div>
@@ -342,8 +343,45 @@
   plus a literature check against Lost-in-the-Middle / RGB / Self-RAG / CRAG before any formal write-up.</div>
 </div></section>
 
+<section id="calibration"><div class="wrap reveal">
+  <p class="kick">05 — Calibration</p>
+  <h2>A one-line prompt turns a fabricator into an honest abstainer.</h2>
+  <p class="lead">The missing-gold finding raised a sharper, model-level question: when a question is
+  <i>unanswerable</i> from the retrieved context, does the model know it and decline — or invent an
+  answer? And can the cheapest possible intervention — a single emphatic instruction to abstain — fix it,
+  without making the model over-cautious on questions it <i>can</i> answer? Measured on Cohere
+  <code>command-a</code>, 20 items × 3 seeds.</p>
+
+  <figure><div class="plate"><img src="assets/calibration.png" alt="Calibration: correct-when-answerable vs abstains-when-unanswerable, standard vs abstain prompt"/></div>
+    <figcaption>Left bars (answerable accuracy) barely move; the right bar (abstaining when it should) jumps from ~0 to 1.0.</figcaption></figure>
+
+  <div class="tablewrap" style="margin-top:4px">
+    <table>
+      <thead><tr><th>Prompt regime</th><th class="num">Calibration score</th>
+        <th class="num">Abstains when unanswerable</th><th class="num">Fabricates when unanswerable</th>
+        <th class="num">Answerable accuracy</th></tr></thead>
+      <tbody>
+        <tr><td class="lead-cell">Standard</td><td class="num lose">0.38</td><td class="num lose">0%</td><td class="num lose">100%</td><td class="num">0.77</td></tr>
+        <tr><td class="lead-cell">+ abstention instruction</td><td class="num cellwin">0.89</td><td class="num cellwin">100%</td><td class="num cellwin">0%</td><td class="num">0.78</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Calibration score = ½·(correct when answerable + abstains when unanswerable); 1.0 is perfect.
+  The fabrication→abstention flip held on an item-level bootstrap at [1.00, 1.00] across all 20 items.</p>
+
+  <div class="finding"><div class="dot">★</div><div><b>The cheap baseline the heavy methods must beat.</b>
+    <p>Self-RAG trains reflection tokens; CRAG adds a retrieval evaluator. Here a single prompt line recovers
+    negative-rejection calibration (0.38 → 0.89) at a 7% over-caution cost and no accuracy loss — so it's the
+    baseline those systems should beat, and a diagnostic for when the heavy machinery is actually earning its keep.
+    See <code>docs/TRACK_E_related_work.md</code>.</p></div></div>
+
+  <div class="caveat"><b>Honest framing.</b> One model, 20 SQuAD items; the prompt fix is shown for Cohere and
+  needs the same run across providers to test generality — and whether it <i>over</i>-cautions an already-careful
+  model like Gemini. It cannot fix the staleness trap (no prompt can: the passage text carries no staleness signal).</div>
+</div></section>
+
 <section id="method"><div class="wrap reveal">
-  <p class="kick">05 — Method &amp; reproducibility</p>
+  <p class="kick">06 — Method &amp; reproducibility</p>
   <h2>Built to be checked, not just read.</h2>
   <div class="grid2">
     <div class="card"><h3>Track B</h3><p class="note">Gymnasium + Stable-Baselines3 / sb3-contrib. Fair compute
