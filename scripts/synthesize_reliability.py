@@ -175,7 +175,7 @@ def write_reportcard(out: Path, C, E):
                     if C.get("clean_ece_raw") is not None and worst.get("ece") is not None
                     else "ECE/conf-err climb")
         ts = ("temperature scaling fixes clean ECE "
-              f"({C.get('clean_ece_raw')}→{C.get('clean_ece_T')}) but NOT distribution shift"
+              f"({C['clean_ece_raw']:.3f}→{C['clean_ece_T']:.3f}) but NOT distribution shift"
               if C.get("clean_ece_T") is not None else "temperature scaling (pending depth run)")
         L.append(f"| **C · Vision** | EuroSAT land-cover, top-1 + ECE | clean acc "
                  f"**{C['clean_acc']:.3f}** / floor = chance 0.10 | ECE + confident-error rate "
