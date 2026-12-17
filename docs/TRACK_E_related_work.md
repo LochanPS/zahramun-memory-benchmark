@@ -85,10 +85,13 @@ text gives no staleness signal), that is where the heavier methods earn their ke
 - **Small-n, synthesized degradations.** 20–30 SQuAD items; contradiction/staleness
   chunks are synthesized by construction. CIs so far are over the degradation RNG
   seed, not over item sampling — a per-item bootstrap is the next step.
-- **One model for the calibration result.** The prompt-fix is shown for Cohere.
-  Whether it generalizes (and whether it *over*-cautions a careful model like
-  Gemini) needs the same run across providers — the harness already supports it;
-  it is a quota question, not a code question.
+- **The calibration fix is model-dependent (now measured across providers).** The
+  abstention prompt's sign flips with the model's baseline calibration: it rescues
+  a miscalibrated fabricator (Cohere `command-a`, 0.38→0.89) but *over-cautions* an
+  already-careful model (Gemini 3.5-flash-lite, 0.91→0.86 — answerable accuracy
+  0.82→0.72 for zero honesty gain). So there is no universal "always abstain"
+  instruction; the intervention must match the model. Groq `gpt-oss-20b` could not
+  complete (free-tier 100 req/day cap). See `results/track_e_calibration_compare/`.
 - **Short contexts.** Our position result does not test the long-context regime
   where Lost-in-the-Middle is strongest.
 - **Not a new method.** Track E is a measurement/diagnostic tool, not an
