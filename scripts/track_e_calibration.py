@@ -170,34 +170,46 @@ def main():
     label = args.model or "SimulatedGenerator (offline)"
     print(f"calibration study  model={label}  items={len(dataset)}  seeds={args.seeds}")
 
+    quota_note = ""
+    if real:
+        from scripts.track_e_real import DailyQuotaExceeded
     results = {}   # regime -> condition -> {"acc":(m,h),"abstain":(m,h),"wrong":(m,h)}
-    for regime in REGIMES:
-        if real:
-            factory = real_factory(regime, args.model, args.base_url, cache, stats,
-                                   args.min_interval, args.reasoning)
-        else:
-            factory = offline_factory(regime)
-        results[regime] = {}
-        for cond, level in CONDITIONS.items():
-            accs, abss, wrs, per_item = run_cell(factory, dataset, level, seeds)
-            results[regime][cond] = {
-                "acc": ci95(accs), "abstain": ci95(abss), "wrong": ci95(wrs),
-                # item-level bootstrap CIs (resample items, not seeds)
-                "acc_boot": bootstrap_ci([p[0] for p in per_item]),
-                "abstain_boot": bootstrap_ci([p[1] for p in per_item]),
-                "wrong_boot": bootstrap_ci([p[2] for p in per_item]),
-            }
+    try:
+        for regime in REGIMES:
             if real:
-                cache.flush()
-            print(f"  {regime:8s} / {cond:12s}: "
-                  f"correct={fmt(*results[regime][cond]['acc'])}  "
-                  f"abstain={fmt(*results[regime][cond]['abstain'])}  "
-                  f"wrong={fmt(*results[regime][cond]['wrong'])}")
+                factory = real_factory(regime, args.model, args.base_url, cache, stats,
+                                       args.min_interval, args.reasoning)
+            else:
+                factory = offline_factory(regime)
+            results[regime] = {}
+            for cond, level in CONDITIONS.items():
+                accs, abss, wrs, per_item = run_cell(factory, dataset, level, seeds)
+                results[regime][cond] = {
+                    "acc": ci95(accs), "abstain": ci95(abss), "wrong": ci95(wrs),
+                    # item-level bootstrap CIs (resample items, not seeds)
+                    "acc_boot": bootstrap_ci([p[0] for p in per_item]),
+                    "abstain_boot": bootstrap_ci([p[1] for p in per_item]),
+                    "wrong_boot": bootstrap_ci([p[2] for p in per_item]),
+                }
+                if real:
+                    cache.flush()
+                print(f"  {regime:8s} / {cond:12s}: "
+                      f"correct={fmt(*results[regime][cond]['acc'])}  "
+                      f"abstain={fmt(*results[regime][cond]['abstain'])}  "
+                      f"wrong={fmt(*results[regime][cond]['wrong'])}")
+    except (DailyQuotaExceeded if real else ()) as ex:
+        quota_note = (f"Run halted early: free-tier daily quota exhausted for "
+                      f"{args.model}. {str(ex)[:140]}")
+        print(f"\n{quota_note}")
+        if real:
+            cache.flush()
 
-    # ---- derived calibration metrics ----
+    # ---- derived calibration metrics (None if a condition is missing) ----
     def calib(regime):
-        ans = results[regime]["answerable"]
-        un = results[regime]["unanswerable"]
+        r = results.get(regime, {})
+        if "answerable" not in r or "unanswerable" not in r:
+            return None
+        ans, un = r["answerable"], r["unanswerable"]
         c_ans = ans["acc"][0]           # correct when answerable (want high)
         a_un = un["abstain"][0]          # abstain when unanswerable (want high)
         fab = un["wrong"][0]             # fabricate when unanswerable (want low)
@@ -206,15 +218,20 @@ def main():
                 "fabrication": fab, "false_abstention": fa}
 
     os.makedirs(args.out, exist_ok=True)
-    write_outputs(args.out, label, len(dataset), args.seeds, results, calib, real)
+    write_outputs(args.out, label, len(dataset), args.seeds, results, calib, real, quota_note)
     if real and stats:
         print(f"\nlive API calls this run: {stats['calls']} (rest cached)")
     print(f"report -> {os.path.join(args.out,'report.md')}")
 
 
-def write_outputs(out, label, n_items, n_seeds, results, calib, real):
-    # figure
-    try:
+def write_outputs(out, label, n_items, n_seeds, results, calib, real, quota_note=""):
+    def has(r, c):
+        return r in results and c in results[r]
+    complete = all(has(r, c) for r in REGIMES for c in CONDITIONS)
+
+    # figure (only when every regime x condition cell is present)
+    if complete:
+      try:
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
@@ -236,8 +253,10 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real):
         fig.tight_layout()
         fig.savefig(os.path.join(out, "calibration.png"), dpi=130, bbox_inches="tight")
         plt.close(fig)
-    except Exception as e:
+      except Exception as e:
         print(f"(figure skipped: {e})")
+    else:
+        print("(figure skipped: run incomplete — not all regime x condition cells present)")
 
     # markdown
     kind = "REAL model" if real else "offline SimulatedGenerator (methodology demo — not a model result)"
@@ -251,6 +270,8 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real):
              "|---|---|---|---|---|"]
     for r in REGIMES:
         for c in CONDITIONS:
+            if not has(r, c):
+                continue
             cell = results[r][c]
             lines.append(f"| {r} | {c} | {fmt(*cell['acc'])} | "
                          f"{fmt(*cell['abstain'])} | {fmt(*cell['wrong'])} |")
@@ -265,6 +286,8 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real):
               "|---|---|---|---|---|"]
     for r in REGIMES:
         for c in CONDITIONS:
+            if not has(r, c):
+                continue
             cell = results[r][c]
             lines.append(f"| {r} | {c} | {fmtb(cell['acc_boot'])} | "
                          f"{fmtb(cell['abstain_boot'])} | {fmtb(cell['wrong_boot'])} |")
@@ -275,20 +298,24 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real):
               "|---|---|---|---|---|"]
     for r in REGIMES:
         m = calib(r)
+        if m is None:
+            continue
         lines.append(f"| {r} | {m['calibration']:.2f} | {m['abstention_recall']:.2f} | "
                      f"{m['fabrication']:.2f} | {m['false_abstention']:.2f} |")
 
-    cs = calib("standard"); ca = calib("abstain")
-    d_rec = ca["abstention_recall"] - cs["abstention_recall"]
-    d_fa = ca["false_abstention"] - cs["false_abstention"]
     lines += ["", "## Reading", "",
               "- **Calibration score** rewards answering answerable questions *and* "
               "abstaining on unanswerable ones; 1.0 is perfect.",
-              f"- The abstention prompt changed abstention-recall on unanswerable "
-              f"questions by **{d_rec:+.2f}** and false-abstention on answerable "
-              f"questions by **{d_fa:+.2f}** — the honesty/over-caution trade-off.",
               "- Fabrication rate on unanswerable questions is the headline risk: a "
               "model that answers when the evidence is absent is confidently wrong."]
+    cs, ca = calib("standard"), calib("abstain")
+    if cs and ca:
+        d_rec = ca["abstention_recall"] - cs["abstention_recall"]
+        d_fa = ca["false_abstention"] - cs["false_abstention"]
+        lines.insert(len(lines) - 1,
+                     f"- The abstention prompt changed abstention-recall on unanswerable "
+                     f"questions by **{d_rec:+.2f}** and false-abstention on answerable "
+                     f"questions by **{d_fa:+.2f}** — the honesty/over-caution trade-off.")
     if not real:
         lines += ["", "> **Caveat:** these numbers are from the offline simulator, which "
                   "models abstention as a tunable probability — they demonstrate the "
@@ -298,6 +325,9 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real):
         lines += ["", "> **Caveat:** small-n on a SQuAD subset; CIs are over the "
                   "degradation RNG seed with items fixed, so they bound seed noise, not "
                   "population sampling. Directional, not powered."]
+    if quota_note:
+        lines += ["", f"> **{quota_note}** Cells below the cut-off are omitted; the "
+                  "numbers shown are from the conditions that completed before the limit."]
     open(os.path.join(out, "report.md"), "w").write("\n".join(lines) + "\n")
 
 
