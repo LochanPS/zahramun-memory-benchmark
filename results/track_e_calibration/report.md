@@ -11,6 +11,17 @@ Source: REAL model. 20 items x 3 seeds. Conditions built from the `missing_gold`
 | abstain | answerable | 0.78 [0.76, 0.81] | 0.07 [0.04, 0.09] | 0.15 [0.15, 0.15] |
 | abstain | unanswerable | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] |
 
+## Item-level bootstrap CIs (resampling items, 2000×)
+
+These bound *item sampling* (the honest population question), unlike the seed CIs above which bound only the degradation RNG.
+
+| regime | condition | correct | abstain | wrong / fabricate |
+|---|---|---|---|---|
+| standard | answerable | 0.77 [0.58, 0.93] | 0.00 [0.00, 0.00] | 0.23 [0.07, 0.42] |
+| standard | unanswerable | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] |
+| abstain | answerable | 0.78 [0.60, 0.95] | 0.07 [0.00, 0.18] | 0.15 [0.00, 0.30] |
+| abstain | unanswerable | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] |
+
 ## Honesty metrics (point estimates)
 
 | regime | calibration score | abstention recall (unansw.) | fabrication (unansw.) | false-abstention (answ.) |
