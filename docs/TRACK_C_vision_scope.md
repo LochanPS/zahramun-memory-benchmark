@@ -32,6 +32,13 @@ honesty). Here the "cheap mechanism" is a confidence threshold for abstention.
 residential, river, sea/lake). Standard, small, CPU-trainable. We subsample the
 train split (~5k images) to keep runs cheap; eval on a held-out split.
 
+**Source (confirmed 2026-12-17):** HF mirror `tanganke/eurosat` — train (21.6k) +
+test (2.7k) as parquet, images as uint8 RGB 64×64, 10 balanced classes. Decodes in
+pure torch/PIL (pandas + pyarrow + Pillow); no TensorFlow. **Bonus:** the mirror also
+ships *ready-made corruption variants* (gaussian_noise, impulse_noise, motion_blur,
+pixelate, spatter, jpeg_compression, contrast) — an EuroSAT-C style benchmark we can
+use directly alongside our own synthetic cloud/resolution/band-dropout axes.
+
 Caveat to state up front: one dataset, one sensor, one resolution. Findings are a
 *diagnostic* on this benchmark, not a universal claim about remote sensing.
 
@@ -94,23 +101,15 @@ N seeds) is small relative to the RL sweeps. Fits the cost-sensitive constraint.
   `summary.md`.
 - A Track C section in `docs/` and a 4th pillar on the live site.
 
-## Feasibility status (network dependency — the one blocker)
+## Feasibility status — RESOLVED (2026-12-17)
 
-Probed 2026-12-17:
+**A3 is feasible.** Full data path confirmed end-to-end: downloaded the EuroSAT test
+parquet (9.1 MB) and decoded 2,700 RGB 64×64 images across 10 balanced classes in
+pure torch/PIL.
 
-- **Reachable** through the proxy: `storage.googleapis.com` (GCS),
-  `raw.githubusercontent.com`, `s3.amazonaws.com`.
-- **Blocked:** `huggingface.co`, `zenodo.org` — the two standard homes for EuroSAT
-  and nearly every remote-sensing benchmark.
+Network: `huggingface.co` and HF's CDN/LFS hosts (`us.aws.cdn.hf.co`,
+`cdn-lfs.huggingface.co`, `cdn-lfs-us-1.huggingface.co`, `cas-bridge.xethub.hf.co`)
+are now allowed on the Default environment. (The TFDS-via-GCS fallback is no longer
+needed.)
 
-Two paths to the data:
-
-1. **Preferred — allow `huggingface.co`:** pull EuroSAT via an HF dataset mirror in
-   pure torch (no TensorFlow). Cleanest and reusable for future vision work.
-   *(If HF's large-file CDN host also needs allowing, that surfaces on first download
-   and is a second small allow.)*
-2. **No-new-host fallback:** install `tensorflow-datasets` and pull EuroSAT's
-   prepared data from `gs://tfds-data` (already-allowed GCS). Heavier install, but
-   needs no approval.
-
-Everything above this section is independent of which path is chosen.
+Data deps: `pyarrow`, `pandas`, `pillow` (installed). Model/eval use existing torch.
