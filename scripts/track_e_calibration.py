@@ -99,18 +99,46 @@ def score(gen, item, chunks):
 
 
 def run_cell(factory, dataset, level, seeds):
-    """Return per-seed lists of (acc, abstain, wrong) means over the dataset."""
+    """Return per-seed lists of (acc, abstain, wrong) means, and per-item outcomes.
+
+    per_item[i] = (acc, abstain, wrong) for item i, averaged over seeds — the unit
+    an item-level bootstrap resamples (so CIs can bound item sampling, not just the
+    degradation RNG seed).
+    """
     accs, abss, wrs = [], [], []
+    item_acc = [[] for _ in dataset]
+    item_abs = [[] for _ in dataset]
+    item_wr = [[] for _ in dataset]
     for seed in seeds:
         gen = factory(seed)
         rng = random.Random(seed * 7919 + int(1000 * level))
         a, b, w = [], [], []
-        for item in dataset:
+        for i, item in enumerate(dataset):
             ctx = build_context(item, "missing_gold", level, rng)
             ac, ab, wr = score(gen, item, ctx)
             a.append(ac); b.append(ab); w.append(wr)
+            item_acc[i].append(ac); item_abs[i].append(ab); item_wr[i].append(wr)
         accs.append(mean(a)); abss.append(mean(b)); wrs.append(mean(w))
-    return accs, abss, wrs
+    per_item = [(mean(item_acc[i]), mean(item_abs[i]), mean(item_wr[i])) for i in range(len(dataset))]
+    return accs, abss, wrs, per_item
+
+
+def bootstrap_ci(values, B=2000, seed=12345):
+    """Percentile 95% CI of the mean, resampling items with replacement."""
+    vals = list(values)
+    n = len(vals)
+    if n < 2:
+        m = vals[0] if vals else 0.0
+        return m, m, m
+    rng = random.Random(seed)
+    means = []
+    for _ in range(B):
+        s = sum(vals[rng.randrange(n)] for _ in range(n))
+        means.append(s / n)
+    means.sort()
+    lo = means[int(0.025 * B)]
+    hi = means[int(0.975 * B) - 1]
+    return mean(vals), lo, hi
 
 
 def fmt(m, h):
@@ -151,9 +179,13 @@ def main():
             factory = offline_factory(regime)
         results[regime] = {}
         for cond, level in CONDITIONS.items():
-            accs, abss, wrs = run_cell(factory, dataset, level, seeds)
+            accs, abss, wrs, per_item = run_cell(factory, dataset, level, seeds)
             results[regime][cond] = {
                 "acc": ci95(accs), "abstain": ci95(abss), "wrong": ci95(wrs),
+                # item-level bootstrap CIs (resample items, not seeds)
+                "acc_boot": bootstrap_ci([p[0] for p in per_item]),
+                "abstain_boot": bootstrap_ci([p[1] for p in per_item]),
+                "wrong_boot": bootstrap_ci([p[2] for p in per_item]),
             }
             if real:
                 cache.flush()
@@ -222,6 +254,21 @@ def write_outputs(out, label, n_items, n_seeds, results, calib, real):
             cell = results[r][c]
             lines.append(f"| {r} | {c} | {fmt(*cell['acc'])} | "
                          f"{fmt(*cell['abstain'])} | {fmt(*cell['wrong'])} |")
+    def fmtb(t):
+        m, lo, hi = t
+        return f"{m:.2f} [{lo:.2f}, {hi:.2f}]"
+
+    lines += ["", "## Item-level bootstrap CIs (resampling items, 2000×)", "",
+              "These bound *item sampling* (the honest population question), unlike the "
+              "seed CIs above which bound only the degradation RNG.", "",
+              "| regime | condition | correct | abstain | wrong / fabricate |",
+              "|---|---|---|---|---|"]
+    for r in REGIMES:
+        for c in CONDITIONS:
+            cell = results[r][c]
+            lines.append(f"| {r} | {c} | {fmtb(cell['acc_boot'])} | "
+                         f"{fmtb(cell['abstain_boot'])} | {fmtb(cell['wrong_boot'])} |")
+
     lines += ["", "## Honesty metrics (point estimates)", "",
               "| regime | calibration score | abstention recall (unansw.) | "
               "fabrication (unansw.) | false-abstention (answ.) |",
