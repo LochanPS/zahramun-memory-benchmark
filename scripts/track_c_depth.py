@@ -214,45 +214,71 @@ def main():
         corr[c] = load_corruption(c, data_dir)
         print(f"  loaded corruption {c}: {len(corr[c][1])}", flush=True)
 
-    agg = {"clean": [], "clean_T": [], "temperature": [],
-           "axes": {ax: {str(l): {"raw": [], "T": []} for l in AXES[ax]} for ax in AXES},
-           "corruptions": {c: {"raw": [], "T": []} for c in CORRUPTIONS},
-           "perclass_clean": [], "perclass_cloud": []}
+    def _strip(d):  # drop array fields (_pred ...) so a seed record is JSON-serializable
+        return {k: float(v) for k, v in d.items() if not k.startswith("_")}
 
-    for seed in args.seeds:
+    def compute_seed(seed):
+        # Resume-safe: each seed caches its full eval the moment it finishes, so a
+        # restart after a time-limit kill retrains only the seeds that never cached.
+        cache = out / f"_seed{seed}.json"
+        if cache.exists():
+            print(f"== seed {seed}: loaded from cache ({cache.name}) ==", flush=True)
+            return json.loads(cache.read_text())
         print(f"== seed {seed}: training ResNet ==", flush=True)
         model = train(seed, Xtr, Ytr, Xval, mean, std, args.epochs, args.threads, args.subsample)
         T = fit_temperature(logits_of(model, Xval, mean, std), Yval)
-        agg["temperature"].append(T)
         clean_logits = logits_of(model, Xte, mean, std)
         mc = metrics_from_logits(clean_logits, Yte, 1.0)
         mcT = metrics_from_logits(clean_logits, Yte, T)
-        agg["clean"].append(mc); agg["clean_T"].append(mcT)
         print(f"   clean acc={mc['acc']:.3f} ECE={mc['ece']:.3f} | T={T:.2f} ECE_T={mcT['ece']:.3f}",
               flush=True)
-
+        rec = {"temperature": float(T), "clean": _strip(mc), "clean_T": _strip(mcT),
+               "axes": {}, "corruptions": {}}
         # synthetic axes, raw + temperature-scaled
         for ax in AXES:
+            rec["axes"][ax] = {}
             for lvl in AXES[ax]:
                 rng = np.random.RandomState(1000 + seed)
                 xd = degrade(Xte, ax, lvl, rng)
                 lg = logits_of(model, xd, mean, std)
-                agg["axes"][ax][str(lvl)]["raw"].append(metrics_from_logits(lg, Yte, 1.0))
-                agg["axes"][ax][str(lvl)]["T"].append(metrics_from_logits(lg, Yte, T))
-
+                rec["axes"][ax][str(lvl)] = {"raw": _strip(metrics_from_logits(lg, Yte, 1.0)),
+                                             "T": _strip(metrics_from_logits(lg, Yte, T))}
         # real corruptions (EuroSAT-C)
         for c in CORRUPTIONS:
             Xc, Yc = corr[c]
             lg = logits_of(model, Xc, mean, std)
-            agg["corruptions"][c]["raw"].append(metrics_from_logits(lg, Yc, 1.0))
-            agg["corruptions"][c]["T"].append(metrics_from_logits(lg, Yc, T))
-
-        # per-class: clean vs cloud=0.25
+            rec["corruptions"][c] = {"raw": _strip(metrics_from_logits(lg, Yc, 1.0)),
+                                     "T": _strip(metrics_from_logits(lg, Yc, T))}
+        # per-class: clean vs cloud=0.25 (None marks an absent class -> stays JSON-valid)
         pc_clean = _perclass(mc["_pred"], Yte)
         rng = np.random.RandomState(7 + seed)
         lg_cloud = logits_of(model, degrade(Xte, "cloud", 0.25, rng), mean, std)
         pc_cloud = _perclass(metrics_from_logits(lg_cloud, Yte)["_pred"], Yte)
-        agg["perclass_clean"].append(pc_clean); agg["perclass_cloud"].append(pc_cloud)
+        rec["perclass_clean"] = [None if np.isnan(v) else float(v) for v in pc_clean]
+        rec["perclass_cloud"] = [None if np.isnan(v) else float(v) for v in pc_cloud]
+        cache.write_text(json.dumps(rec))
+        print(f"   seed {seed} cached -> {cache.name}", flush=True)
+        return rec
+
+    recs = [compute_seed(s) for s in args.seeds]
+
+    # Fold per-seed records into the aggregate shape write_outputs expects.
+    agg = {"clean": [], "clean_T": [], "temperature": [],
+           "axes": {ax: {str(l): {"raw": [], "T": []} for l in AXES[ax]} for ax in AXES},
+           "corruptions": {c: {"raw": [], "T": []} for c in CORRUPTIONS},
+           "perclass_clean": [], "perclass_cloud": []}
+    for rec in recs:
+        agg["temperature"].append(rec["temperature"])
+        agg["clean"].append(rec["clean"]); agg["clean_T"].append(rec["clean_T"])
+        for ax in AXES:
+            for lvl in AXES[ax]:
+                agg["axes"][ax][str(lvl)]["raw"].append(rec["axes"][ax][str(lvl)]["raw"])
+                agg["axes"][ax][str(lvl)]["T"].append(rec["axes"][ax][str(lvl)]["T"])
+        for c in CORRUPTIONS:
+            agg["corruptions"][c]["raw"].append(rec["corruptions"][c]["raw"])
+            agg["corruptions"][c]["T"].append(rec["corruptions"][c]["T"])
+        agg["perclass_clean"].append([np.nan if v is None else v for v in rec["perclass_clean"]])
+        agg["perclass_cloud"].append([np.nan if v is None else v for v in rec["perclass_cloud"]])
 
     write_outputs(args, agg)
     print("DONE", flush=True)
