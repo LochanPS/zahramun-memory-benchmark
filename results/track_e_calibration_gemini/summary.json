@@ -1,0 +1,84 @@
+{
+ "label": "gemini-3.5-flash-lite",
+ "n_items": 20,
+ "n_seeds": 3,
+ "real": true,
+ "complete": true,
+ "quota_note": "",
+ "cells": {
+  "standard/answerable": {
+   "acc": 0.8166666666666667,
+   "abstain": 0.0,
+   "wrong": 0.18333333333333332,
+   "acc_boot": [
+    0.8166666666666667,
+    0.65,
+    0.95
+   ],
+   "abstain_boot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "standard/unanswerable": {
+   "acc": 0.0,
+   "abstain": 1.0,
+   "wrong": 0.0,
+   "acc_boot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abstain_boot": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "abstain/answerable": {
+   "acc": 0.7166666666666667,
+   "abstain": 0.1,
+   "wrong": 0.18333333333333335,
+   "acc_boot": [
+    0.7166666666666667,
+    0.5166666666666667,
+    0.8833333333333334
+   ],
+   "abstain_boot": [
+    0.1,
+    0.0,
+    0.25
+   ]
+  },
+  "abstain/unanswerable": {
+   "acc": 0.0,
+   "abstain": 1.0,
+   "wrong": 0.0,
+   "acc_boot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abstain_boot": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "calibration": {
+  "standard": {
+   "calibration": 0.9083333333333333,
+   "abstention_recall": 1.0,
+   "fabrication": 0.0,
+   "false_abstention": 0.0
+  },
+  "abstain": {
+   "calibration": 0.8583333333333334,
+   "abstention_recall": 1.0,
+   "fabrication": 0.0,
+   "false_abstention": 0.1
+  }
+ }
+}
