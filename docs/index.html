@@ -375,9 +375,33 @@
     baseline those systems should beat, and a diagnostic for when the heavy machinery is actually earning its keep.
     See <code>docs/TRACK_E_related_work.md</code>.</p></div></div>
 
-  <div class="caveat"><b>Honest framing.</b> One model, 20 SQuAD items; the prompt fix is shown for Cohere and
-  needs the same run across providers to test generality — and whether it <i>over</i>-cautions an already-careful
-  model like Gemini. It cannot fix the staleness trap (no prompt can: the passage text carries no staleness signal).</div>
+  <h3 style="margin-top:34px">But the fix is not universal — it depends on the model.</h3>
+  <p class="lead">Running the same test across providers reveals the real nuance: the abstention prompt's effect
+  <i>flips sign</i> with the model's baseline calibration. It rescues a miscalibrated fabricator — and quietly
+  harms an already-careful one.</p>
+
+  <figure><div class="plate"><img src="assets/calibration_compare.png" alt="Calibration score, standard vs abstention prompt, Cohere vs Gemini"/></div>
+    <figcaption>Cohere gains +0.51 from the prompt; Gemini — already well-calibrated — loses 0.05 to over-caution.</figcaption></figure>
+
+  <div class="tablewrap" style="margin-top:4px">
+    <table>
+      <thead><tr><th>Model</th><th class="num">Calibration (standard)</th><th class="num">Calibration (+abstain)</th>
+        <th class="num">Δ</th><th>What the prompt does</th></tr></thead>
+      <tbody>
+        <tr><td class="lead-cell">Cohere command-a</td><td class="num">0.38</td><td class="num">0.89</td><td class="num win">+0.51</td><td>rescues a fabricator</td></tr>
+        <tr><td class="lead-cell">Gemini 3.5-flash-lite</td><td class="num">0.91</td><td class="num">0.86</td><td class="num lose">−0.05</td><td>over-cautions an already-careful model</td></tr>
+        <tr><td class="lead-cell">Groq gpt-oss-20b</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>quota-limited (100 req/day cap)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Gemini was already abstaining 100% on unanswerable questions; the prompt adds nothing there but
+  drops its answerable accuracy 0.82 → 0.72. So a blanket "always abstain" instruction has to be matched to the
+  model — a practical, honest refinement of the negative-rejection problem.</p>
+
+  <div class="caveat"><b>Honest framing.</b> 20 SQuAD items per model; CIs are over the degradation RNG seed (see the
+  per-model item bootstraps in the repo). Groq could not complete its run on the free tier. No prompt can fix the
+  staleness trap — the passage text carries no staleness signal, so that failure needs retrieval-side freshness
+  metadata, not a better model instruction.</div>
 </div></section>
 
 <section id="method"><div class="wrap reveal">
