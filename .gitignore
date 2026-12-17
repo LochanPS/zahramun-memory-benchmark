@@ -36,3 +36,4 @@ results/sweep_*/
 
 # Track E LLM response caches (transient/regenerable; reports + results.csv are committed)
 results/*/cache.json
+data/
