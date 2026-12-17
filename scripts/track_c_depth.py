@@ -352,8 +352,16 @@ def _write_md(out, summ, agg):
     L.append(f"Small from-scratch **ResNet** + geometric augmentation, {summ['epochs']} epochs, "
              f"train {summ['subsample']}, seeds {summ['seeds']}.\n")
     L.append(f"**Clean test accuracy: {ca:.3f} ± {cc:.3f}** "
-             f"(first-pass 1-block CNN was ~0.75 — the backbone is more credible, and the "
-             f"confidently-blind finding below is unchanged, i.e. backbone-invariant).\n")
+             f"(the first-pass 1-block CNN reached ~0.75; this ResNet should be more credible).\n")
+    all_ce = [d["conf_err"] for ax in summ["axes"].values() for d in ax.values()] \
+        + [d["conf_err"] for d in summ["corruptions"].values()]
+    all_ece = [d["ece_raw"] for ax in summ["axes"].values() for d in ax.values()] \
+        + [d["ece_raw"] for d in summ["corruptions"].values()]
+    L.append(f"\n**Confidently-blind check (data-driven):** clean ECE {summ['clean_ece_raw']:.3f}; "
+             f"under the worst degradation, ECE rises to {max(all_ece):.3f} and the confident-error "
+             f"rate (≥0.9) to {max(all_ce):.3f}. High values here mean the confidently-blind pattern "
+             f"observed with the 1-block CNN persists with this stronger backbone (i.e. it is a "
+             f"property of the task+degradation, not the small model).\n")
     L.append(f"\n## Temperature scaling (B4): fixes clean, fails under shift\n")
     L.append(f"- Fitted temperature T = {summ['temperature_mean']:.2f} on a held-out *clean* val split.")
     L.append(f"- Clean ECE: {summ['clean_ece_raw']:.3f} (raw) → {summ['clean_ece_T']:.3f} (scaled). "
