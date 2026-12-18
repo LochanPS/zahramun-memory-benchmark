@@ -40,3 +40,4 @@ data/
 
 # Track C depth per-seed resume caches (intermediate; aggregates live in summary.json/.md + figures)
 results/track_c_depth/_seed*.json
+results/track_c_depth_resisc45/_seed*.json
