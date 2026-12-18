@@ -13,8 +13,9 @@
 
 This document is the narrative synthesis. Every number traces to a committed
 artifact via [`docs/RESULTS_MANIFEST.md`](RESULTS_MANIFEST.md); every result
-regenerates via [`reproduce.sh`](../reproduce.sh). Statistical power and
-limitations are stated explicitly in §5–§6, not buried.
+regenerates via [`reproduce.sh`](../reproduce.sh). The information-theoretic basis
+is §7 ([`docs/THEORY.md`](THEORY.md)); statistical power and limitations are stated
+explicitly in §5 and §8 ([`docs/LIMITATIONS.md`](LIMITATIONS.md)), not buried.
 
 ---
 
@@ -201,7 +202,59 @@ negative/qualified results held together:
 
 ---
 
-## 7. Limitations
+## 7. Theory and an exact toy — why it happens, and the proof one knob can't fix it
+
+The empirical shape above is not a coincidence of three tasks; it follows from
+information theory. The full treatment is in [`docs/THEORY.md`](THEORY.md); the
+spine:
+
+**Degradation is a channel.** Writing the degraded input as $\tilde X = D(X)$ makes
+$Y\to X\to\tilde X$ a Markov chain, so the data-processing inequality gives
+$I(\tilde X;Y)\le I(X;Y)$: degradation can only destroy label information. Fano's
+inequality then makes the achievable-accuracy ceiling **non-increasing** in the
+information loss — the sense in which the loss is real and one-directional.
+
+**Confident blindness is forced, not incidental (Prop. 1).** A top-label-calibrated
+predictor has mean confidence equal to its accuracy, which is bounded by that
+ceiling. So as information drains, a *calibrated* model's confidence **must** fall;
+contrapositively, a model whose confidence stays high while competence collapses is
+**necessarily miscalibrated**. The vision/RAG "stays confident while wrong" is the
+mathematically obligatory signature of a system that keeps committing without
+re-estimating confidence from the degraded input.
+
+**One temperature cannot fix it (Prop. 2, proved).** Post-hoc temperature scaling is
+one scalar. The residual calibration error of the *best possible* global temperature
+is lower-bounded by the $C$-weighted variance of the per-input optimal inverse
+temperature, $\min_T R \ge \tfrac12\,\mathbb E[C]\operatorname{Var}_C(\beta^\*)$,
+which is zero **iff** that optimum is constant (homoscedastic). Information loss makes
+the required correction vary by regime, so one knob provably leaves residual
+miscalibration — the theory behind Pillar C's "temperature scaling does not survive
+shift."
+
+**An exact toy confirms both** ([`scripts/theory_toy.py`](../scripts/theory_toy.py),
+[`results/theory/toy_temperature.md`](../results/theory/toy_temperature.md)). In a
+Gaussian-mixture classifier where $\tilde X\mid Y\sim\mathcal N(\mu_Y,\Sigma+\sigma^2
+I)$ — an exact channel with a computable Bayes ceiling — a clean-trained MLP tracks
+the falling ceiling ($0.99\to0.60$) while its mean confidence barely moves
+($\approx0.97$), so confident-error rises $0.006\to0.38$ (Prop. 1); and a single
+clean-fit temperature ($T{=}1.64$) leaves shift-ECE almost intact while the
+per-regime oracle temperature sweeps $1.77\to15.4$, with residual ECE tracking the
+spread at Pearson $r=0.99$ (Prop. 2).
+
+![exact toy: confident blindness and the temperature-scaling bound](../results/theory/toy_temperature.png)
+
+**The RL parallel.** In a POMDP the sufficient statistic is the belief state; a
+memory of capacity below the belief complexity is an insufficient statistic, and a
+bottleneck/DPI argument lower-bounds the optimality gap by the information deficit —
+the same "capacity below the required information ⟹ lower-bounded gap" structure
+behind Pillar B's retention crossover at H≈8.
+
+---
+
+## 8. Limitations
+
+The full, itemized reviewer critique — each weakness with severity and the concrete
+fix underway — is in [`docs/LIMITATIONS.md`](LIMITATIONS.md). In brief:
 
 - Three single-task instantiations, not three benchmarks. Pillar B is one small
   grid/task family (POPGym-style external validity is the top open follow-up);
@@ -214,7 +267,7 @@ negative/qualified results held together:
   which bounds absolute performance but not the reliability *shape*, which is the
   object of study.
 
-## 8. Reproducibility
+## 9. Reproducibility
 
 `reproduce.sh env|B|C|E|S` regenerates each pillar and the synthesis;
 `docs/RESULTS_MANIFEST.md` maps every committed artifact to its exact command,

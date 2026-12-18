@@ -182,6 +182,7 @@
     <a href="#rag">RAG demo</a>
     <a href="#calibration">Calibration</a>
     <a href="#synthesis">Synthesis</a>
+    <a href="#theory">Theory</a>
     <a href="#method">Method</a>
   </div>
 </div></nav>
@@ -471,14 +472,59 @@
     <figcaption>The shared degradation shape across RL, vision and RAG. Each axis is normalized to [0,1]
     <i>for shape only</i> — the three tasks use non-comparable metrics, and no single cross-modal number is claimed.</figcaption></figure>
 
+  <figure><div class="plate"><img src="assets/crossmodal_law.png" alt="Cross-modal law: Panel A competence falls with information loss; Panel B expressed confidence does not follow competence down"/></div>
+    <figcaption>The law on one shared information-loss axis. <b>Panel A</b>: competence collapses with information
+    loss in every modality (the setup). <b>Panel B — the finding</b>: expressed confidence does not follow
+    competence down. Vision sits in the confidently-blind corner only once a corruption truly destroys signal;
+    a confident fabricator (command-a) moves to the top-right while a hedger (gemini) moves to the bottom-right —
+    the failure is one shape, gated by regime and system. RL enters this panel once
+    <code>scripts/rl_confidence.py</code> is run.</figcaption></figure>
+
   <div class="caveat"><b>What this is and isn't.</b> Three single-task instantiations, not three benchmarks. The
   cross-modal link is a qualitative shared shape, asserted as such. The claims rest only on the large effects in
   each pillar (each clears its own noise floor); fine-grained numbers — especially the small-n RAG accuracies — are
   diagnostic, not rankings. Full detail and every command: see the <a href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/claude/festive-fermat-rg0ooj/docs/REPORT.md">technical report</a>.</div>
 </div></section>
 
+<section id="theory"><div class="wrap reveal">
+  <p class="kick">08 — Theory &amp; proof</p>
+  <h2>Why confidence comes apart from competence — and the proof one knob can't fix it.</h2>
+  <p class="lead">The shared shape isn't a coincidence of three tasks; it follows from information theory.
+  Degrading an input is a channel <code>X→X̃</code>, so the data-processing inequality caps the label
+  information that survives and Fano caps the achievable accuracy. A <i>calibrated</i> model's confidence must
+  fall with that ceiling — so a model that stays confident while it fails is, provably, miscalibrated. And a
+  single global temperature cannot repair that miscalibration once the information loss is heteroscedastic.</p>
+
+  <div class="grid3">
+    <div class="card"><h3>Information can only be lost</h3>
+      <p class="note">Degradation is a channel; the data-processing inequality gives
+      <code>I(X̃;Y) ≤ I(X;Y)</code> and Fano makes the accuracy ceiling fall with it. "Information loss" is a
+      real, one-directional quantity, not a metaphor.</p></div>
+    <div class="card"><h3>Confident blindness is forced</h3>
+      <p class="note">A calibrated predictor's mean confidence equals its accuracy, bounded by that ceiling. So
+      confidence <i>must</i> fall as information drains; staying confident is, by contrapositive, necessary
+      miscalibration — not a bug, a signature.</p></div>
+    <div class="card"><h3>One temperature is provably not enough</h3>
+      <p class="note">The best single global temperature still leaves residual error ≥ the spread of the
+      per-input optimal temperature (a Jensen/variance bound), zero only if the miscalibration is homoscedastic.
+      Information loss makes it heteroscedastic.</p></div>
+  </div>
+
+  <figure><div class="plate"><img src="assets/toy_temperature.png" alt="Exact Gaussian-mixture toy: accuracy falls to the shifted Bayes ceiling while confidence stays high; one global temperature fails while the per-regime optimal temperature sweeps widely"/></div>
+    <figcaption>An exact Gaussian-mixture toy where the Bayes ceiling is computable. The clean-trained model tracks
+    the falling ceiling (0.99→0.60) while its confidence barely moves (≈0.97), so confident-error rises
+    0.006→0.38; a single clean-fit temperature (T=1.64) leaves shift-ECE almost intact while the per-regime
+    oracle temperature sweeps 1.77→15.4 (residual ECE vs spread: Pearson r=0.99). Mechanism, exact.</figcaption></figure>
+
+  <div class="caveat"><b>What's proved and what isn't.</b> The data-processing/Fano bounds and the single-temperature
+  impossibility are theorems (the latter under a local-convex calibration model); the toy confirms them exactly; the
+  three empirical pillars are diagnostics whose <i>shape</i> is secure but whose magnitudes and generality are bounded.
+  Full derivations in <a href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/claude/festive-fermat-rg0ooj/docs/THEORY.md">docs/THEORY.md</a>;
+  the honest critique in <a href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/claude/festive-fermat-rg0ooj/docs/LIMITATIONS.md">docs/LIMITATIONS.md</a>.</div>
+</div></section>
+
 <section id="method"><div class="wrap reveal">
-  <p class="kick">08 — Method &amp; reproducibility</p>
+  <p class="kick">09 — Method &amp; reproducibility</p>
   <h2>Built to be checked, not just read.</h2>
   <div class="grid3">
     <div class="card"><h3>Track B</h3><p class="note">Gymnasium + Stable-Baselines3 / sb3-contrib. Fair compute
