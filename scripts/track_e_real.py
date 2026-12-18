@@ -145,8 +145,13 @@ def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0,
                             stats["providers_used"].get(prov["name"], 0) + 1
                     return text
                 tl = r.text.lower()
-                if r.status_code in (429, 403) and ("per day" in tl or "quota" in tl
-                                                    or "daily" in tl):
+                # Treat hard caps (per-day/-month/trial quotas) as non-retryable so the
+                # run halts gracefully and saves partial cells, rather than exhausting
+                # retries and crashing. Per-minute rate limits fall through to backoff.
+                hard_cap = any(s in tl for s in ("per day", "per month", "/ month",
+                                                 "quota", "daily", "trial key",
+                                                 "api calls"))
+                if r.status_code in (429, 403) and hard_cap:
                     raise DailyQuotaExceeded(f"{prov['name']}: {r.text[:200]}")
                 if r.status_code in (429, 500, 502, 503, 529):
                     last = f"{r.status_code} {r.text[:160]}"
