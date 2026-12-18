@@ -84,59 +84,106 @@ class _Cache:
 
 
 def make_llm_factory(model, cache, max_tokens=64, stats=None, min_interval=6.0,
-                     reasoning=None, base_url=API_URL, system=SYSTEM):
-    """Any OpenAI-compatible chat endpoint (Gemini's, OpenRouter's, OpenAI's).
+                     reasoning=None, base_url=API_URL, system=SYSTEM, providers=None):
+    """Any OpenAI-compatible chat endpoint (Gemini's, OpenRouter's, OpenAI's, ...).
     The key is injected as a Bearer token by the proxy for the endpoint's host,
     so the value sent here is a placeholder it replaces.
 
     `min_interval` paces live calls (seconds between them) to respect free-tier
     rate limits; cached calls are not paced. `system` is the system prompt
     (the cache key includes it, so swapping prompts never collides in cache).
+
+    PROVIDER ROTATION (H4). Pass `providers` = an ordered list of specs
+    [{name, base_url, model, min_interval?, reasoning?, max_tokens?}, ...] to pool
+    daily quota across hosts: when the active provider hits a daily-quota wall
+    (DailyQuotaExceeded), the factory advances to the next provider and keeps going.
+    The pool should serve ONE logical model (see track_e_providers.rotation); the
+    cache key is per actual model, and stats['providers_used'] records who served.
+    Omit `providers` for the classic single-endpoint behaviour.
     """
     verify = CA_BUNDLE if os.path.exists(CA_BUNDLE) else True
     key = os.environ.get("LLM_API_KEY", "proxy-injects-this")
     headers = {"Authorization": f"Bearer {key}", "content-type": "application/json"}
-    state = {"last": 0.0}
 
-    def call(system, user):
-        ck = hashlib.sha256(f"{model}\x00{system}\x00{user}".encode()).hexdigest()
-        hit = cache.get(ck)
-        if hit is not None:
-            return hit
-        body = {
-            "model": model,
-            "max_tokens": max_tokens,
-            "messages": [{"role": "system", "content": system},
-                         {"role": "user", "content": user}],
-        }
-        if reasoning:                     # some thinking models accept 'none'/'low'; lite rejects 'none'
-            body["reasoning_effort"] = reasoning
+    # Normalize to an ordered provider list (single-element for the classic path).
+    if providers:
+        plist = [dict(p) for p in providers]
+    else:
+        plist = [{"name": "primary", "base_url": base_url, "model": model,
+                  "min_interval": min_interval, "reasoning": reasoning,
+                  "max_tokens": max_tokens}]
+    state = {"last": 0.0, "idx": 0, "exhausted": set()}
+    if stats is not None:
+        stats.setdefault("providers_used", {})
+
+    def _post_one(prov, system, user):
+        """One provider attempt loop. Raises DailyQuotaExceeded on a daily wall."""
+        mdl = prov["model"]
+        mi = prov.get("min_interval", min_interval)
+        rs = prov.get("reasoning", reasoning)
+        mt = prov.get("max_tokens", max_tokens)
+        burl = prov["base_url"]
+        body = {"model": mdl, "max_tokens": mt,
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": user}]}
+        if rs:                      # some thinking models accept 'none'/'low'; lite rejects 'none'
+            body["reasoning_effort"] = rs
         last = None
         for attempt in range(8):
-            wait = state["last"] + min_interval - time.time()
+            wait = state["last"] + mi - time.time()
             if wait > 0:
                 time.sleep(wait)
             try:
-                r = requests.post(base_url, headers=headers, json=body, verify=verify, timeout=30)
+                r = requests.post(burl, headers=headers, json=body, verify=verify, timeout=45)
                 state["last"] = time.time()
                 if r.status_code == 200:
                     msg = r.json().get("choices", [{}])[0].get("message", {})
                     text = (msg.get("content") or "").strip()
                     if stats is not None:
                         stats["calls"] = stats.get("calls", 0) + 1
-                    cache.put(ck, text)
+                        stats["providers_used"][prov["name"]] = \
+                            stats["providers_used"].get(prov["name"], 0) + 1
                     return text
-                if r.status_code == 429 and "per day" in r.text.lower():
-                    raise DailyQuotaExceeded(r.text[:200])     # no point retrying today
+                tl = r.text.lower()
+                if r.status_code in (429, 403) and ("per day" in tl or "quota" in tl
+                                                    or "daily" in tl):
+                    raise DailyQuotaExceeded(f"{prov['name']}: {r.text[:200]}")
                 if r.status_code in (429, 500, 502, 503, 529):
                     last = f"{r.status_code} {r.text[:160]}"
                     time.sleep(min(30.0, 4.0 * (2 ** attempt)))   # ride out per-minute limits
                     continue
-                raise RuntimeError(f"LLM API {r.status_code}: {r.text[:300]}")
+                raise RuntimeError(f"LLM API {r.status_code} ({prov['name']}): {r.text[:300]}")
             except requests.RequestException as e:
                 last = str(e)
                 time.sleep(min(30.0, 4.0 * (2 ** attempt)))
-        raise RuntimeError(f"LLM API failed after retries: {last}")
+        raise RuntimeError(f"LLM API failed after retries ({prov['name']}): {last}")
+
+    def call(system, user):
+        # cache key is per ACTIVE provider's model so a mixed pool never collides
+        prov = plist[state["idx"]]
+        ck = hashlib.sha256(f"{prov['model']}\x00{system}\x00{user}".encode()).hexdigest()
+        hit = cache.get(ck)
+        if hit is not None:
+            return hit
+        while state["idx"] < len(plist):
+            prov = plist[state["idx"]]
+            ck = hashlib.sha256(f"{prov['model']}\x00{system}\x00{user}".encode()).hexdigest()
+            hit = cache.get(ck)
+            if hit is not None:
+                return hit
+            try:
+                text = _post_one(prov, system, user)
+                cache.put(ck, text)
+                return text
+            except DailyQuotaExceeded as ex:
+                state["exhausted"].add(prov["name"])
+                if state["idx"] + 1 < len(plist):
+                    print(f"  [rotation] {prov['name']} quota wall -> "
+                          f"{plist[state['idx']+1]['name']}: {str(ex)[:100]}", flush=True)
+                    state["idx"] += 1
+                    continue
+                raise   # all providers exhausted
+        raise DailyQuotaExceeded("all providers in rotation exhausted")
 
     class _Gen:
         def generate(self, question, chunks):
