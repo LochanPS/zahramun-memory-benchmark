@@ -63,6 +63,8 @@ mitigation is model-specific.
 | `results/track_e_calibration/{summary.json,report.md}` | `scripts/track_e_calibration.py --model command-a-03-2025 --base-url <endpoint> --items 20 --seeds 3` | 3 | Cohere: standard wrong=1.00 on unanswerable → abstain-prompt abstain=1.00 (fix works) |
 | `results/track_e_calibration_gemini/…` | same, `--model gemini-3.5-flash-lite` | 3 | Gemini: already abstains by default; abstain-prompt over-cautions answerable (acc 0.82→0.72) |
 | `results/track_e_calibration_groq/…` | same, `--model openai/gpt-oss-20b` | partial | **incomplete** (free-tier quota halt) — excluded from synthesis by `complete` flag |
+| `results/track_e_calibration_gemini_n200/{summary.json,report.md}` | `scripts/track_e_calibration.py --provider gemini --items 200 --seeds 1 --dataset track_e/data/squad_n220.jsonl` | 1 | **n=200** standard regime: gemini hedger confirmed at 10× (unanswerable abstain 1.00); abstain regime quota-halted at 448 calls |
+| `scripts/track_e_providers.py`, `track_e/data/squad_n220.jsonl` | provider registry + 220-item SQuAD set | — | H4 harness: probed endpoints + rotation for n≥200; command-a n=200 blocked by Cohere trial cap (1000/mo) |
 | `results/track_e*/report.md`, `results/track_e_model_comparison.md` | Track E diagnostic sweep (`track_e_real.py`, `track_e_compare_models.py`) | — | 6-knob retrieval-degradation diagnostic + oracle/closed-book ceilings |
 
 API keys are read from the environment at run time, never committed. `--min-interval`
@@ -76,11 +78,22 @@ throttles to respect rate limits. Incomplete runs carry `complete:false` + a
 | `results/synthesis/reliability_reportcard.md` | `scripts/synthesize_reliability.py --out results/synthesis` | C2: the three pillars in one table + the unifying "cheap fix is insufficient/double-edged" insight |
 | `results/synthesis/cross_modal_reliability.png` | same | C1: the shared degradation shape across B/C/E (normalized to [0,1] for shape only) |
 | `results/synthesis/selective_prediction.png` | same | C3: confidence-vs-correctness failure (vision temp-scaling; RAG confidently-wrong rate) |
+| `results/synthesis/crossmodal_law.{md,png}` | `scripts/crossmodal_law.py --out results/synthesis` | the headline law on one λ axis: Panel A competence falls, Panel B confidence does not follow (command-a top-right, gemini n=200 bottom-left) |
+| `results/track_b_ceilings.json` | `scripts/track_b_ceilings.py --episodes 200` | **H5**: Track B win-rates + Bayes ceilings recomputed from raw CSVs + `optimal_filter` (max \|Δ\| vs curated 0.066) |
 | `scripts/reliability_common.py` | — (imported by C + synthesis) | shared metrics: ECE, confident-error, risk-coverage/AURC, selective accuracy, bootstrap CIs |
+
+## Theory & proof
+
+| artifact | produced by | shows |
+|---|---|---|
+| `docs/THEORY.md` | — | DPI/Fano accuracy ceiling; Prop 1 (confident blindness is forced miscalibration); Prop 2 (single global temperature cannot fix heteroscedastic info-loss miscalibration, proved); POMDP parallel |
+| `results/theory/toy_temperature.{md,png,json}` | `scripts/theory_toy.py` | **H2**: exact Gaussian-mixture toy confirming Prop 1 (conf-err 0.006→0.38) and Prop 2 (global T=1.64 fails; oracle T 1.77→15.4; residual ECE vs spread r=0.99) |
+| `results/track_b_confidence/…` | `scripts/rl_confidence.py` | **H3** (ready-to-run): RL policy-entropy U for Panel B; needs torch/sb3 + a checkpoint (see `docs/LIMITATIONS.md` §3) |
+| `docs/LIMITATIONS.md` | — | **H7**: itemized reviewer critique, severity + fix status for each weakness |
 
 Honesty contract (printed into the report-card): these are three different tasks
 with non-comparable absolute metrics; normalization in the figure is for shape
 only; **no single cross-modal scalar is computed or claimed.** Track B numbers in
-the synthesis are curated from `results/beacon_SUMMARY.md` (analytic ceilings
-cannot be recomputed in the post-processing step) with provenance in the script;
-Track C and Track E numbers are read live from their result JSON.
+the synthesis are now **recomputed from raw** (`results/track_b_ceilings.json`, H5)
+with the curated `results/beacon_SUMMARY.md` values kept as a cross-check; Track C
+and Track E numbers are read live from their result JSON.
