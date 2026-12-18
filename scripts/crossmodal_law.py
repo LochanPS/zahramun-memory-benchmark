@@ -49,9 +49,11 @@ from pathlib import Path
 
 import numpy as np
 
-# Track B curated headline (provenance: results/beacon_SUMMARY.md); fraction-of-
-# optimal = best-learned-agent win-rate / Bayes-optimal ceiling at each severity.
-TRACK_B_FILTERING = {
+# Track B: fraction-of-optimal = best-learned-agent win-rate / Bayes-optimal ceiling
+# at each severity. Preferred source is results/track_b_ceilings.json (recomputed
+# from raw by scripts/track_b_ceilings.py); the curated dict below (provenance:
+# results/beacon_SUMMARY.md) is the fallback + cross-check.
+_CURATED_TRACK_B_FILTERING = {
     "noise": [(0.0, 1.00, 1.00), (0.25, 0.99, 1.00), (0.5, 0.90, 0.99),
               (0.75, 0.87, 0.97), (1.0, 0.75, 0.93)],
     "mask":  [(0.0, 1.00, 1.00), (0.29, 1.00, 1.00), (0.59, 0.95, 1.00),
@@ -59,7 +61,21 @@ TRACK_B_FILTERING = {
     "drift": [(0.0, 1.00, 0.98), (0.2, 0.96, 0.95), (0.4, 0.69, 0.88),
               (0.67, 0.55, 0.68), (1.0, 0.46, 0.47)],
 }
-TRACK_B_PROV = "results/beacon_SUMMARY.md (analytic ceilings; curated)"
+
+
+def load_track_b(results_dir):
+    """Prefer the recomputed-from-raw ceilings; fall back to curated. Returns
+    (filtering_dict, provenance_str)."""
+    p = Path(results_dir) / "track_b_ceilings.json"
+    if p.exists():
+        d = json.loads(p.read_text())
+        filt = {m: [tuple(t) for t in pts] for m, pts in d.get("filtering", {}).items()}
+        if filt:
+            disc = d.get("meta", {}).get("discrepancy_vs_curated", {})
+            dmax = max([max(v.values()) for v in disc.values()], default=0.0)
+            return filt, (f"results/track_b_ceilings.json (recomputed from raw CSVs + "
+                          f"optimal_filter; max |Δ| vs curated = {dmax:.3f})")
+    return _CURATED_TRACK_B_FILTERING, "results/beacon_SUMMARY.md (curated; recompute JSON absent)"
 
 VISION = [
     ("EuroSAT", "results/track_c_depth/summary.json", 0.10, "o"),
@@ -134,7 +150,7 @@ def load_rag(results="results"):
     return out
 
 
-def write_md(out: Path, vclean, vpoints, rag):
+def write_md(out: Path, vclean, vpoints, rag, track_b_prov):
     L = ["# Cross-modal reliability: one law on a shared information-loss axis\n"]
     L.append("> **The claim.** Remove task-relevant information from a system's "
              "*input* and its competence falls — but its *expressed confidence does "
@@ -161,7 +177,7 @@ def write_md(out: Path, vclean, vpoints, rag):
     L.append("\n## Panel A — competence collapses with information loss (all three modalities)\n")
     L.append("Imposing information loss drives competence down in every modality. This leg "
              "is expected (degradation hurts performance); it is the *setup*, not the finding. "
-             f"RL provenance: {TRACK_B_PROV}.\n")
+             f"RL provenance: {track_b_prov}.\n")
 
     L.append("\n## Panel B — the finding: confidence does **not** follow competence down\n")
     L.append("Plotted as realized **competence loss (1−C)** on x against **unwarranted "
@@ -217,7 +233,7 @@ def write_md(out: Path, vclean, vpoints, rag):
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 
-def write_fig(out: Path, vclean, vpoints, rag):
+def write_fig(out: Path, vclean, vpoints, rag, track_b_filtering):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -228,7 +244,7 @@ def write_fig(out: Path, vclean, vpoints, rag):
                  fontsize=11)
 
     # Panel A: competence vs imposed lambda
-    for mech, pts in TRACK_B_FILTERING.items():
+    for mech, pts in track_b_filtering.items():
         xs = [p[0] for p in pts]
         ys = [p[1] / p[2] if p[2] else np.nan for p in pts]
         axA.plot(xs, ys, "^-", alpha=0.6, label=f"RL:{mech}")
@@ -305,8 +321,11 @@ def main():
     rag = load_rag(args.results)
     print(f"RAG complete models: {[m['label'] for m in rag]}")
 
-    write_md(out, vclean, vpoints, rag)
-    write_fig(out, vclean, vpoints, rag)
+    track_b_filtering, track_b_prov = load_track_b(args.results)
+    print(f"Track B provenance: {track_b_prov}")
+
+    write_md(out, vclean, vpoints, rag, track_b_prov)
+    write_fig(out, vclean, vpoints, rag, track_b_filtering)
     print(f"Wrote {out}/crossmodal_law.md and crossmodal_law.png")
 
 

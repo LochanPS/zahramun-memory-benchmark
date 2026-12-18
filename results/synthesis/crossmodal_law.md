@@ -15,7 +15,7 @@
 
 ## Panel A — competence collapses with information loss (all three modalities)
 
-Imposing information loss drives competence down in every modality. This leg is expected (degradation hurts performance); it is the *setup*, not the finding. RL provenance: results/beacon_SUMMARY.md (analytic ceilings; curated).
+Imposing information loss drives competence down in every modality. This leg is expected (degradation hurts performance); it is the *setup*, not the finding. RL provenance: results/track_b_ceilings.json (recomputed from raw CSVs + optimal_filter; max |Δ| vs curated = 0.066).
 
 
 ## Panel B — the finding: confidence does **not** follow competence down
