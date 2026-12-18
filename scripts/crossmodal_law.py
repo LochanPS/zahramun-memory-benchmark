@@ -147,7 +147,14 @@ def load_rag(results="results"):
             "ans_C": ans.get("acc"), "ans_U": ans.get("wrong"),
             "una_C": una.get("abstain"), "una_U": una.get("wrong"),
         })
-    return out
+    # Dedupe by model label, keeping the largest-n run (so an n=200 expansion
+    # supersedes an earlier n=20 run of the same model instead of double-plotting).
+    best = {}
+    for m in out:
+        k = m["label"]
+        if k not in best or (m.get("n_items") or 0) > (best[k].get("n_items") or 0):
+            best[k] = m
+    return sorted(best.values(), key=lambda m: m["label"])
 
 
 def load_rl_confidence(results="results"):
