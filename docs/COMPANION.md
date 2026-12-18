@@ -151,12 +151,38 @@ input, or explicit out-of-distribution detectors. Each costs more than one scala
 — which is exactly the point: honesty under shift isn't free.
 
 ### Generality check (Track C on a second dataset)
-> **(This section is finalized once the RESISC45 run completes.)** We re-run the
-> identical pipeline on RESISC45 (45 aerial-scene classes, a different sensor and
-> resolution) with its own RESISC45-C corruptions, to check whether
-> "confidently blind + temperature-scaling-fails" is specific to EuroSAT or a
-> general property. The result and its caveats will be recorded in
-> `results/track_c_depth_resisc45/summary.md`.
+We re-ran the identical pipeline on **RESISC45** (45 aerial-scene classes, a
+different sensor and resolution than EuroSAT's 10) with its own RESISC45-C
+corruptions. Clean accuracy **0.727 ± 0.005** (chance 0.022), clean ECE 0.072.
+The headline shape **reproduces**: under severe degradation the model stays
+confident while it is wrong (worst-case ECE 0.960, confident-error rate 0.988),
+and a clean-fit temperature cannot repair it.
+
+But the real-corruption numbers tell a **sharper** story than "it just
+generalizes," and this is the honest and more useful finding. On the seven real
+RESISC45-C corruptions the behaviour **splits by how much the corruption actually
+destroys the signal**:
+
+- **Mild corruptions** (gaussian_noise 0.707, motion_blur 0.713, jpeg 0.725,
+  spatter 0.674, impulse 0.653) barely dent accuracy — and there calibration
+  *holds* and temperature scaling even *helps* (e.g. motion_blur ECE 0.065 → 0.022).
+- **Severe corruptions** (pixelate 0.154, contrast 0.352) collapse accuracy — and
+  *only there* does confident blindness appear and temperature scaling fail or
+  backfire (pixelate ECE 0.534 → 0.599, confident-error 0.797).
+
+So the phenomenon is **not** "models are confidently blind under any shift"
+(that would just be re-stating Ovadia et al.). It is tighter: **confident
+blindness tracks true information loss — it switches on precisely in the
+high-information-loss regime, and that is exactly the regime standard
+recalibration cannot fix.** That refinement is what motivates Stage 1: a
+label-free detector should fire *only* in that regime, and the mild/severe split
+above is a built-in test for whether it does. Full numbers and caveats:
+`results/track_c_depth_resisc45/summary.md`.
+
+> Caveat: still two datasets, both remote-sensing, both from-scratch CPU-small
+> backbones; *which* corruption counts as "severe" is dataset-dependent (pixelate
+> is catastrophic on RESISC45 but not the worst axis on EuroSAT). A non-EO dataset
+> (Stage 2) is needed before claiming the split is domain-general.
 
 ---
 
