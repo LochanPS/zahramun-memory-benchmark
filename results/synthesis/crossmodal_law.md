@@ -26,13 +26,14 @@ Plotted as realized **competence loss (1−C)** on x against **unwarranted confi
 - **RESISC45 vision** (23 conditions): where a condition destroys competence (loss≥0.5, n=12), mean U = **0.65** — the model stays confidently wrong. Where competence is largely retained (n=11), U stays low. Confident blindness is **severe-regime-gated**, not a property of shift per se.
 - **RAG · command-a-03-2025** (n=20×3 seeds): U rises 0.23 → 1.00 as λ goes 0→1 — **confidently blind**: answers 100%-wrong on unanswerable. Same failure *shape* as vision; its presence is **system-specific**.
 - **RAG · gemini-3.5-flash-lite** (n=20×3 seeds): U falls 0.18 → 0.00 as λ goes 0→1 — **hedges**: abstains on unanswerable instead of committing. Same failure *shape* as vision; its presence is **system-specific**.
+- **RL**: no decoupling point yet — the policy-entropy readout (`scripts/rl_confidence.py`) is committed ready-to-run but needs torch/stable-baselines3 and a trained checkpoint (see docs/LIMITATIONS.md §3).
 
 > **The honest unification.** The failure is one shape — *commit-when-uninformed* — recurring in vision and RAG (and, on the competence side, RL). Its **magnitude is regime- and system-gated**: vision fails only once a corruption truly destroys the signal; command-a fails on unanswerable while gemini hedges. And the cheap per-domain fix is insufficient or double-edged (a clean-fit temperature does not survive corruption; a one-line abstain prompt rescues command-a but over-cautions gemini on *answerable*). Reliability under information loss is not a free lunch from capacity or a universal patch.
 
 
 ## What would turn evidence into a stronger claim
 
-1. **RL's confidence leg.** Log policy entropy / value spread during Track B eval so RL enters Panel B with a real U, not just Panel A.
+1. **RL's confidence leg.** Harness committed (`scripts/rl_confidence.py`): logs policy action-distribution entropy as U so RL enters Panel B, not just Panel A. Needs torch/stable-baselines3 + a trained checkpoint to run (see docs/LIMITATIONS.md §3).
 
 2. **A non-EO vision dataset** (CIFAR-10-C) to show the severe-regime gating holds outside Earth observation.
 

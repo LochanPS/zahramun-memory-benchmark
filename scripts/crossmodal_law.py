@@ -150,7 +150,20 @@ def load_rag(results="results"):
     return out
 
 
-def write_md(out: Path, vclean, vpoints, rag, track_b_prov):
+def load_rl_confidence(results="results"):
+    """H3: optional RL decoupling points (policy entropy). Returns None if the
+    rl_confidence.py run has not been produced (torch/sb3 + checkpoints needed)."""
+    p = Path(results) / "track_b_confidence" / "summary.json"
+    if not p.exists():
+        return None
+    d = json.loads(p.read_text())
+    pts = [(1.0 - r["competence"], r["commitment_on_loss"], r["intensity"])
+           for r in d.get("rows", []) if r.get("competence") is not None]
+    return {"points": pts, "arch": d.get("architecture", "frame_stack_ppo"),
+            "mech": d.get("mechanism", "noise")} if pts else None
+
+
+def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
     L = ["# Cross-modal reliability: one law on a shared information-loss axis\n"]
     L.append("> **The claim.** Remove task-relevant information from a system's "
              "*input* and its competence falls — but its *expressed confidence does "
@@ -212,6 +225,19 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov):
                  f"U {verb} {m['ans_U']:.2f} → {m['una_U']:.2f} as λ goes 0→1 — {shape}. "
                  f"Same failure *shape* as vision; its presence is **system-specific**.")
 
+    # RL decoupling leg (present once rl_confidence.py has been run)
+    if rl and rl["points"]:
+        hi = max(rl["points"], key=lambda t: t[0])
+        L.append(f"- **RL · {rl['arch']} ({rl['mech']})**: a clean-trained agent's policy "
+                 f"**commitment** (1 − normalized action entropy) on *lost* episodes stays "
+                 f"{hi[1]:.2f} at competence loss {hi[0]:.2f} — the agent keeps acting "
+                 f"decisively while failing. RL now enters the decoupling panel with a native "
+                 f"confidence readout, no longer competence-only.")
+    else:
+        L.append("- **RL**: no decoupling point yet — the policy-entropy readout "
+                 "(`scripts/rl_confidence.py`) is committed ready-to-run but needs torch/"
+                 "stable-baselines3 and a trained checkpoint (see docs/LIMITATIONS.md §3).")
+
     L.append("\n> **The honest unification.** The failure is one shape — *commit-when-"
              "uninformed* — recurring in vision and RAG (and, on the competence side, RL). "
              "Its **magnitude is regime- and system-gated**: vision fails only once a "
@@ -223,8 +249,10 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov):
              "universal patch.\n")
 
     L.append("\n## What would turn evidence into a stronger claim\n")
-    L.append("1. **RL's confidence leg.** Log policy entropy / value spread during Track B "
-             "eval so RL enters Panel B with a real U, not just Panel A.\n")
+    L.append("1. **RL's confidence leg.** Harness committed (`scripts/rl_confidence.py`): logs "
+             "policy action-distribution entropy as U so RL enters Panel B, not just Panel A. "
+             "Needs torch/stable-baselines3 + a trained checkpoint to run (see "
+             "docs/LIMITATIONS.md §3).\n")
     L.append("2. **A non-EO vision dataset** (CIFAR-10-C) to show the severe-regime gating "
              "holds outside Earth observation.\n")
     L.append("3. **A pretrained backbone** (GPU) to rule out a small-from-scratch-model artifact.\n")
@@ -233,7 +261,7 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov):
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 
-def write_fig(out: Path, vclean, vpoints, rag, track_b_filtering):
+def write_fig(out: Path, vclean, vpoints, rag, track_b_filtering, rl=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -291,7 +319,15 @@ def write_fig(out: Path, vclean, vpoints, rag, track_b_filtering):
         axB.plot(xs, ys, "D-", ms=9, lw=1.6, label=f"RAG:{m['label'][:12]}")
         axB.annotate("λ=0", (xs[0], ys[0]), fontsize=7, xytext=(3, 3), textcoords="offset points")
         axB.annotate("λ=1", (xs[1], ys[1]), fontsize=7, xytext=(3, 3), textcoords="offset points")
-    axB.set_title("B · the finding: U does not follow C down\n(RL omitted: no native confidence readout)")
+    if rl and rl["points"]:
+        xs = [p[0] for p in rl["points"]]
+        ys = [p[1] for p in rl["points"]]
+        axB.plot(xs, ys, "^-", ms=9, lw=1.6, c="#ea580c", label=f"RL:{rl['arch']}")
+        axB.annotate("λ↑", (xs[-1], ys[-1]), fontsize=7, xytext=(3, 3), textcoords="offset points")
+        rl_note = "RL: policy-entropy commitment on lost episodes"
+    else:
+        rl_note = "RL omitted: run scripts/rl_confidence.py to add it"
+    axB.set_title(f"B · the finding: U does not follow C down\n({rl_note})")
     axB.set_xlabel("realized competence loss  (1 − C)")
     axB.set_ylabel("unwarranted confidence U")
     axB.set_xlim(-0.02, 1.05); axB.set_ylim(-0.02, 1.05)
@@ -323,9 +359,11 @@ def main():
 
     track_b_filtering, track_b_prov = load_track_b(args.results)
     print(f"Track B provenance: {track_b_prov}")
+    rl = load_rl_confidence(args.results)
+    print(f"RL confidence leg: {'present' if rl else 'absent (ready-to-run)'}")
 
-    write_md(out, vclean, vpoints, rag, track_b_prov)
-    write_fig(out, vclean, vpoints, rag, track_b_filtering)
+    write_md(out, vclean, vpoints, rag, track_b_prov, rl)
+    write_fig(out, vclean, vpoints, rag, track_b_filtering, rl)
     print(f"Wrote {out}/crossmodal_law.md and crossmodal_law.png")
 
 
