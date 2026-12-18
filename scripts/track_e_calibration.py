@@ -82,11 +82,13 @@ def offline_factory(regime):
     return factory
 
 
-def real_factory(regime, model, base_url, cache, stats, min_interval, reasoning):
+def real_factory(regime, model, base_url, cache, stats, min_interval, reasoning,
+                 providers=None, max_tokens=64):
     from scripts.track_e_real import make_llm_factory
     system = ABSTAIN_SYSTEM if regime == "abstain" else STANDARD_SYSTEM
     f = make_llm_factory(model, cache, stats=stats, min_interval=min_interval,
-                         reasoning=reasoning, base_url=base_url, system=system)
+                         reasoning=reasoning, base_url=base_url, system=system,
+                         providers=providers, max_tokens=max_tokens)
     return lambda seed: f(seed, 0.5)
 
 
@@ -149,13 +151,47 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--model", default=None, help="omit for offline SimulatedGenerator")
     p.add_argument("--base-url", default=None)
+    p.add_argument("--provider", default=None,
+                   help="named provider from scripts/track_e_providers.py "
+                        "(cohere|gemini|groq|github|...); sets model+base-url+pacing")
+    p.add_argument("--rotation", default=None,
+                   help="comma-separated provider names to pool daily quota across "
+                        "(same model unless --allow-mixed); e.g. groq,github")
+    p.add_argument("--allow-mixed", action="store_true",
+                   help="permit a rotation pool of different (equivalent) model ids")
     p.add_argument("--items", type=int, default=12)
     p.add_argument("--seeds", type=int, default=3)
     p.add_argument("--dataset", default=None)
     p.add_argument("--min-interval", type=float, default=6.0)
     p.add_argument("--reasoning", default=None)
+    p.add_argument("--max-tokens", type=int, default=64)
+    p.add_argument("--regimes", default=",".join(REGIMES),
+                   help=f"comma-separated subset of {list(REGIMES)} to run "
+                        "(standard alone fully powers the cross-modal panel; "
+                        "abstain adds the cheap-fix story)")
     p.add_argument("--out", default="results/track_e_calibration")
     args = p.parse_args()
+
+    # Resolve provider registry shorthands into model/base_url/providers list.
+    providers = None
+    if args.provider or args.rotation:
+        from scripts.track_e_providers import get as _get, rotation as _rot
+        if args.rotation:
+            names = [n.strip() for n in args.rotation.split(",") if n.strip()]
+            providers = _rot(names, allow_mixed=args.allow_mixed)
+        else:
+            providers = [_get(args.provider)]
+        head = providers[0]
+        args.model = args.model or head["model"]
+        args.base_url = args.base_url or head["base_url"]
+        if args.reasoning is None:
+            args.reasoning = head.get("reasoning")
+        args.max_tokens = head.get("max_tokens", args.max_tokens)
+
+    regimes = tuple(r.strip() for r in args.regimes.split(",") if r.strip())
+    bad = [r for r in regimes if r not in REGIMES]
+    if bad:
+        raise SystemExit(f"unknown regime(s) {bad}; valid: {list(REGIMES)}")
 
     ds_path = args.dataset or os.path.join("track_e", "data", "example_qa.jsonl")
     dataset = load_dataset(ds_path)[:args.items]
@@ -175,10 +211,11 @@ def main():
         from scripts.track_e_real import DailyQuotaExceeded
     results = {}   # regime -> condition -> {"acc":(m,h),"abstain":(m,h),"wrong":(m,h)}
     try:
-        for regime in REGIMES:
+        for regime in regimes:
             if real:
                 factory = real_factory(regime, args.model, args.base_url, cache, stats,
-                                       args.min_interval, args.reasoning)
+                                       args.min_interval, args.reasoning,
+                                       providers=providers, max_tokens=args.max_tokens)
             else:
                 factory = offline_factory(regime)
             results[regime] = {}
