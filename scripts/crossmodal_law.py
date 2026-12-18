@@ -134,9 +134,11 @@ def load_rag(results="results"):
         if not sj.exists():
             continue
         d = json.loads(sj.read_text())
-        if not d.get("complete") or len(d.get("cells", {})) < 4:
+        c = d.get("cells", {})
+        # Panel B needs only the two STANDARD cells, so a run whose abstain regime was
+        # quota-halted (complete=False) still qualifies if its standard regime finished.
+        if "standard/answerable" not in c or "standard/unanswerable" not in c:
             continue
-        c = d["cells"]
         ans = c.get("standard/answerable", {})
         una = c.get("standard/unanswerable", {})
         # competence: answerable -> acc ; unanswerable -> abstain (only competent act)
