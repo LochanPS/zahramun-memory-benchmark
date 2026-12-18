@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Memory &amp; Retrieval Degradation — an empirical RL + RAG study</title>
-<meta name="description" content="A two-part empirical study: which neural memory survives a partially-observed control task (measured against a Bayes-optimal ceiling), and how retrieval-augmented LLMs fail under six controlled degradations." />
+<title>Reliability under degradation — an empirical RL + vision + RAG study</title>
+<meta name="description" content="A three-part empirical study of one question: does a system's confidence track its correctness as inputs degrade? Neural memory in a POMDP (vs a Bayes-optimal ceiling), a vision classifier under corruption, and retrieval-augmented LLMs — with the finding that the cheap fix is insufficient or double-edged in every modality." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M6 21 L13 11 L19 17 L26 8' fill='none' stroke='%237c9cff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -83,6 +83,8 @@
   .lead{color:var(--ink2);margin:0 0 26px;max-width:72ch;font-size:1.04rem}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
   @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:720px){.grid3{grid-template-columns:1fr}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--glow)}
   .card h3{font-size:1.05rem;margin:0 0 8px}
   .card .note,.note{color:var(--muted);font-size:.92rem;margin:6px 0 0}
@@ -176,26 +178,31 @@
   <div class="navlinks">
     <a href="#memory">Memory (RL)</a>
     <a href="#validity">External validity</a>
+    <a href="#vision">Vision</a>
     <a href="#rag">RAG demo</a>
     <a href="#calibration">Calibration</a>
+    <a href="#synthesis">Synthesis</a>
     <a href="#method">Method</a>
   </div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <p class="eyebrow">Empirical study · reinforcement learning + retrieval</p>
-  <h1>When <span class="grad">memory and retrieval</span> break — and which designs survive.</h1>
-  <p class="sub">Two controlled experiments on the same theme: acting well under incomplete information.
-  One isolates <b>neural memory</b> in a partially-observed control task and scores every agent against a
-  provable Bayes-optimal ceiling. The other stress-tests <b>retrieval-augmented LLMs</b> against six controlled
-  failure modes across three providers. Every claim ships with a baseline, a confidence interval, and a stated caveat.</p>
+  <p class="eyebrow">Empirical study · reinforcement learning · vision · retrieval</p>
+  <h1>When <span class="grad">memory, perception and retrieval</span> break — and which designs survive.</h1>
+  <p class="sub">Three controlled experiments on one theme: a system's <b>confidence should not outrun its correctness</b>
+  as inputs degrade. One isolates <b>neural memory</b> in a partially-observed control task, scored against a
+  provable Bayes-optimal ceiling. One puts a <b>vision classifier</b> under corruption and asks whether it stays
+  calibrated or goes "confidently blind." One stress-tests <b>retrieval-augmented LLMs</b> on answerable and
+  unanswerable questions. Across all three, the cheap fix is insufficient or double-edged — and we say so, with
+  baselines, confidence intervals, and stated caveats.</p>
   <div class="cta">
     <a class="btn primary" href="#rag">▶ Try the interactive RAG demo</a>
-    <a class="btn ghost" href="#memory">See the headline result</a>
+    <a class="btn ghost" href="#synthesis">See the cross-modal result</a>
   </div>
   <div class="chips">
     <span class="chip">POMDP</span><span class="chip">PPO · recurrent · transformer</span>
     <span class="chip">Bayes-optimal baselines</span><span class="chip">POPGym external validity</span>
+    <span class="chip">EuroSAT + EuroSAT-C</span><span class="chip">calibration · ECE · abstention</span>
     <span class="chip">6 RAG failure modes</span><span class="chip">multi-provider LLM eval</span>
   </div>
 </div></header>
@@ -206,8 +213,8 @@
       <div class="lab">Transformer vs LSTM win-rate at the longest blackout — only bounded attention retains past the horizon.</div></div>
     <div class="stat good"><div class="big">0.38 → 0.89</div>
       <div class="lab">Calibration score from one prompt line — Cohere stops fabricating on unanswerable questions, at no accuracy cost.</div></div>
-    <div class="stat bad"><div class="big">≈0.10</div>
-      <div class="lab">Accuracy every model collapses to under staleness — down from ≈0.80. Capability does not protect against it.</div></div>
+    <div class="stat bad"><div class="big">0.97 → 0.09</div>
+      <div class="lab">Vision accuracy under heavy corruption — while the model keeps ≥0.9 confidence on ~91% of the images it gets wrong. "Confidently blind," and backbone-invariant.</div></div>
     <div class="stat"><div class="big">100%</div>
       <div class="lab">of RL results scored against a matched Bayes-optimal filter — an optimality gap, not a bare score.</div></div>
   </div>
@@ -215,19 +222,24 @@
 
 <section id="overview"><div class="wrap reveal">
   <p class="kick">01 — The question</p>
-  <h2>Two systems, one problem: decide well when the inputs are degraded.</h2>
-  <p class="lead">Agents and RAG pipelines both act on information that is noisy, incomplete, or stale. The point of
-  each experiment is not a leaderboard number — it is <i>where and how a system degrades</i>, measured against a
-  baseline that states what was achievable in the first place.</p>
-  <div class="grid2">
+  <h2>Three systems, one problem: does confidence track correctness as inputs degrade?</h2>
+  <p class="lead">An RL agent, an image classifier, and a RAG pipeline all act on information that is noisy,
+  incomplete, or missing. The point of each experiment is not a leaderboard number — it is <i>where and how a
+  system degrades</i>, measured against a baseline that states what was achievable in the first place, and whether
+  the system's own confidence warns you before it fails.</p>
+  <div class="grid3">
     <div class="card"><h3>Track B — neural memory under corruption</h3>
-      <p class="note">A static-target localization POMDP. Five degradations split across two axes — <b>filtering</b>
+      <p class="note">A static-target localization POMDP. Degradations split across two axes — <b>filtering</b>
       (noise, mask, decay, drift) and <b>retention</b> (blackout). Four agents (memoryless MLP, frame-stack, LSTM,
       16-window Transformer), each scored against the matched Kalman / particle-filter optimum.</p></div>
+    <div class="card"><h3>Track C — vision under corruption</h3>
+      <p class="note">A from-scratch ResNet on EuroSAT land-cover. Synthetic axes (cloud, resolution, band dropout,
+      noise) plus the standard <b>EuroSAT-C</b> real corruptions, with ECE, confident-error rate, and a temperature-
+      scaling baseline fitted on clean data — then tested under shift.</p></div>
     <div class="card"><h3>Track E — RAG under degraded retrieval</h3>
       <p class="note">Six knobs corrupt the retrieved context — noise, distractors, contradiction, staleness,
-      position, missing-gold. Answer quality is measured against an oracle-retrieval ceiling and a closed-book
-      floor, across three real LLM providers.</p></div>
+      position, missing-gold — plus an answerable/unanswerable <b>abstention</b> study. Measured against an
+      oracle-retrieval ceiling and a closed-book floor, across real LLM providers.</p></div>
   </div>
 </div></section>
 
@@ -278,8 +290,40 @@
     <figcaption>Retention favors memory that spans the gap; short windows suffice for filtering — consistent with Track B.</figcaption></figure>
 </div></section>
 
+<section id="vision"><div class="wrap reveal">
+  <p class="kick">04 — Vision</p>
+  <h2>A classifier that stays confident while it goes blind.</h2>
+  <p class="lead">A from-scratch ResNet reaches <b>0.973 ± 0.003</b> accuracy on clean EuroSAT land-cover. Under the
+  standard <b>EuroSAT-C</b> real corruptions its mean accuracy falls to <b>0.41</b>, and under heavy synthetic
+  noise to ≈0.09 — yet it keeps assigning ≥0.9 confidence to most of the images it gets wrong. The failure is not
+  that it fails; it is that <i>its confidence does not warn you.</i> The same pattern held for a much smaller CNN,
+  so it is a property of the task, not the backbone.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Condition</th><th class="num">Accuracy</th><th class="num">ECE</th><th class="num">Confident-error rate (≥0.9)</th></tr></thead>
+      <tbody>
+        <tr><td class="lead-cell">Clean test set</td><td class="num cellwin">0.973</td><td class="num">0.013</td><td class="num">0.003</td></tr>
+        <tr><td class="lead-cell">EuroSAT-C mean (7 real corruptions)</td><td class="num">0.410</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><td class="lead-cell">gaussian_noise (EuroSAT-C)</td><td class="num">0.183</td><td class="num">0.748</td><td class="num">0.810</td></tr>
+        <tr><td class="lead-cell">synthetic noise — worst</td><td class="num">0.086</td><td class="num">0.911</td><td class="num">0.913</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure><div class="plate"><img src="assets/track_c_eurosatc.png" alt="EuroSAT-C accuracy and ECE by real corruption, with and without temperature scaling"/></div>
+    <figcaption>Real EuroSAT-C corruptions: accuracy falls and ECE rises. Temperature scaling (fitted on clean data)
+    fixes in-distribution calibration but does not recover it under corruption.</figcaption></figure>
+
+  <div class="caveat"><b>Honest framing.</b> One dataset, from-scratch and CPU-small by design, so absolute accuracy
+  is modest and the synthetic axes are proxies (EuroSAT-C corruptions are standard but not radiative-transfer
+  physics). The result is the <i>shape</i> — a monotone collapse with confidence that does not track it — and the
+  kept negative result that a single clean-fit temperature does not survive distribution shift
+  (e.g. gaussian_noise ECE 0.748 → 0.756). Diagnostic, not a remote-sensing SOTA claim.</div>
+</div></section>
+
 <section id="rag"><div class="wrap reveal">
-  <p class="kick">04 — Interactive</p>
+  <p class="kick">05 — Interactive</p>
   <h2>Poke at the RAG failures yourself.</h2>
   <p class="lead">This module replays <b>real recorded LLM runs</b>. Choose a model and a failure mode, then move the
   severity slider and watch answer accuracy respond. It makes no API calls — every number traces to a committed
@@ -344,7 +388,7 @@
 </div></section>
 
 <section id="calibration"><div class="wrap reveal">
-  <p class="kick">05 — Calibration</p>
+  <p class="kick">06 — Calibration</p>
   <h2>A one-line prompt turns a fabricator into an honest abstainer.</h2>
   <p class="lead">The missing-gold finding raised a sharper, model-level question: when a question is
   <i>unanswerable</i> from the retrieved context, does the model know it and decline — or invent an
@@ -404,20 +448,54 @@
   metadata, not a better model instruction.</div>
 </div></section>
 
+<section id="synthesis"><div class="wrap reveal">
+  <p class="kick">07 — Synthesis</p>
+  <h2>One shape across three modalities — and no universal fix.</h2>
+  <p class="lead">Hold the lens fixed and the same failure appears in all three studies: performance falls under
+  degradation while the system's own confidence lags behind. More importantly, the obvious cheap fix is, in every
+  modality, insufficient or double-edged. That is the throughline — not a cross-modal score.</p>
+
+  <div class="grid3">
+    <div class="card"><h3>B · more capacity ≠ reliability</h3>
+      <p class="note">Throwing memory capacity at the problem (LSTM) does not help; only a trainable window-using
+      architecture (attention) does, and only on the retention axis. Capacity is not usable memory.</p></div>
+    <div class="card"><h3>C · recalibration ≠ robustness</h3>
+      <p class="note">A single temperature fitted on clean data removes in-distribution miscalibration but does not
+      survive corruption — overconfidence returns under shift.</p></div>
+    <div class="card"><h3>E · one prompt ≠ universal</h3>
+      <p class="note">A one-line abstention instruction rescues a model that was confidently wrong, yet over-cautions
+      a model that was already calibrated. The fix is model-specific.</p></div>
+  </div>
+
+  <figure><div class="plate"><img src="assets/cross_modal_reliability.png" alt="Cross-modal reliability: normalized degradation curves for RL, vision and RAG"/></div>
+    <figcaption>The shared degradation shape across RL, vision and RAG. Each axis is normalized to [0,1]
+    <i>for shape only</i> — the three tasks use non-comparable metrics, and no single cross-modal number is claimed.</figcaption></figure>
+
+  <div class="caveat"><b>What this is and isn't.</b> Three single-task instantiations, not three benchmarks. The
+  cross-modal link is a qualitative shared shape, asserted as such. The claims rest only on the large effects in
+  each pillar (each clears its own noise floor); fine-grained numbers — especially the small-n RAG accuracies — are
+  diagnostic, not rankings. Full detail and every command: see the <a href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/claude/festive-fermat-rg0ooj/docs/REPORT.md">technical report</a>.</div>
+</div></section>
+
 <section id="method"><div class="wrap reveal">
-  <p class="kick">06 — Method &amp; reproducibility</p>
+  <p class="kick">08 — Method &amp; reproducibility</p>
   <h2>Built to be checked, not just read.</h2>
-  <div class="grid2">
+  <div class="grid3">
     <div class="card"><h3>Track B</h3><p class="note">Gymnasium + Stable-Baselines3 / sb3-contrib. Fair compute
     budgets (memoryless 150k steps; recurrent / attention 400k). 50 eval episodes per cell. Bayes-optimal ceiling =
     matched Kalman filter (particle filter for drift). Win-rate figures carry per-seed error bars.</p></div>
+    <div class="card"><h3>Track C</h3><p class="note">PyTorch, CPU-only, from scratch (no pretrained weights).
+    Small ResNet, geometric augmentation only. 3 seeds, full 2,700-image test set. EuroSAT-C real corruptions +
+    synthetic axes; ECE, confident-error, risk-coverage; temperature scaling fitted on a held-out clean split.</p></div>
     <div class="card"><h3>Track E</h3><p class="note">Model- and pipeline-agnostic harness. Degradation injected
     directly into a gold+distractor pool, so any generator is characterized without a vector DB. On-disk response
     cache; graceful stop on per-day quota; API keys injected by the environment proxy, never pasted.</p></div>
   </div>
   <p class="note" style="margin-top:16px">Every figure, CSV and findings note lives in the repository under
-  <code>results/</code>; the summaries are <code>results/beacon_SUMMARY.md</code> and
-  <code>results/track_e_model_comparison.md</code>. The numbers on this page trace directly to those committed files.</p>
+  <code>results/</code>; the summaries are <code>results/beacon_SUMMARY.md</code>,
+  <code>results/track_c_depth/summary.md</code> and <code>results/track_e_model_comparison.md</code>, with the
+  cross-modal write-up in <code>docs/REPORT.md</code>. One entry point — <code>reproduce.sh</code> — and a full
+  <code>docs/RESULTS_MANIFEST.md</code> map every number on this page to the command that produced it.</p>
 </div></section>
 
 <footer><div class="wrap">
