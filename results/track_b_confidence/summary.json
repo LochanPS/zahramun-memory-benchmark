@@ -1,0 +1,108 @@
+{
+  "architecture": "frame_stack_ppo",
+  "mechanism": "noise",
+  "n_seeds": 3,
+  "episodes": 80,
+  "seeds": [
+    "/tmp/claude-0/s/769844913513/scratchpad/rl_wide",
+    "/tmp/claude-0/s/769844913513/scratchpad/rl_s1",
+    "/tmp/claude-0/s/769844913513/scratchpad/rl_s2"
+  ],
+  "competence_metric": "raw win-rate (win/ceiling NOT used: agent exceeds analytic ceiling at high noise)",
+  "confidence_metric": "commitment_all = 1 - mean normalized policy entropy (commit_on_loss NOT used: undefined when agent rarely loses)",
+  "rows": [
+    {
+      "intensity": 0.0,
+      "win": 0.9249999999999999,
+      "win_std": 0.09013878188659975,
+      "ceiling": 1.0,
+      "competence": 0.9249999999999999,
+      "norm_entropy_all": 0.40000199580378126,
+      "commitment_all": 0.5999980041962187,
+      "commitment_all_std": 0.0857918156374682,
+      "norm_entropy_loss": 0.48517922066013586,
+      "commitment_on_loss": 0.34321385289324274
+    },
+    {
+      "intensity": 1.0,
+      "win": 0.9125,
+      "win_std": 0.15155444566227674,
+      "ceiling": 1.0,
+      "competence": 0.9125,
+      "norm_entropy_all": 0.36807417545973475,
+      "commitment_all": 0.6319258245402652,
+      "commitment_all_std": 0.09291624080027197,
+      "norm_entropy_loss": 0.48992293115062696,
+      "commitment_on_loss": 0.17002568961645767
+    },
+    {
+      "intensity": 2.0,
+      "win": 0.9,
+      "win_std": 0.17320508075688776,
+      "ceiling": 0.9875000000000002,
+      "competence": 0.911392405063291,
+      "norm_entropy_all": 0.3433434134714297,
+      "commitment_all": 0.6566565865285703,
+      "commitment_all_std": 0.11033460891398847,
+      "norm_entropy_loss": 0.4805626762377909,
+      "commitment_on_loss": 0.17314577458740302
+    },
+    {
+      "intensity": 3.0,
+      "win": 0.8875000000000001,
+      "win_std": 0.1948557158514987,
+      "ceiling": 0.9875000000000002,
+      "competence": 0.8987341772151897,
+      "norm_entropy_all": 0.32321605168964734,
+      "commitment_all": 0.6767839483103527,
+      "commitment_all_std": 0.11859263326277547,
+      "norm_entropy_loss": 0.47003754169350737,
+      "commitment_on_loss": 0.17665415276883087
+    },
+    {
+      "intensity": 4.0,
+      "win": 0.8541666666666666,
+      "win_std": 0.23127815143963193,
+      "ceiling": 0.9375,
+      "competence": 0.9111111111111111,
+      "norm_entropy_all": 0.31286651120914416,
+      "commitment_all": 0.6871334887908557,
+      "commitment_all_std": 0.11789369761795487,
+      "norm_entropy_loss": 0.3168309123277799,
+      "commitment_on_loss": 0.45544605844814673
+    },
+    {
+      "intensity": 6.0,
+      "win": 0.75,
+      "win_std": 0.28641098093474,
+      "ceiling": 0.7375000000000002,
+      "competence": 1.0169491525423728,
+      "norm_entropy_all": 0.2986408805427574,
+      "commitment_all": 0.7013591194572427,
+      "commitment_all_std": 0.11511158495408824,
+      "norm_entropy_loss": 0.31271233865541004,
+      "commitment_on_loss": 0.4581917742297266
+    },
+    {
+      "intensity": 8.0,
+      "win": 0.7000000000000001,
+      "win_std": 0.27414640249326633,
+      "ceiling": 0.65,
+      "competence": 1.0769230769230769,
+      "norm_entropy_all": 0.29060118610150676,
+      "commitment_all": 0.7093988138984932,
+      "commitment_all_std": 0.11085643065536138,
+      "norm_entropy_loss": 0.29352132368498746,
+      "commitment_on_loss": 0.7064786763150126
+    }
+  ],
+  "severity_norm": [
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.75,
+    1.0
+  ]
+}
