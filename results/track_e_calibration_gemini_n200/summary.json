@@ -1,0 +1,48 @@
+{
+ "label": "gemini-3.5-flash-lite",
+ "n_items": 200,
+ "n_seeds": 1,
+ "real": true,
+ "complete": false,
+ "quota_note": "Run halted early: free-tier daily quota exhausted for gemini-3.5-flash-lite. gemini: [{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For mo",
+ "cells": {
+  "standard/answerable": {
+   "acc": 0.855,
+   "abstain": 0.05,
+   "wrong": 0.095,
+   "acc_boot": [
+    0.855,
+    0.805,
+    0.9
+   ],
+   "abstain_boot": [
+    0.05,
+    0.02,
+    0.08
+   ]
+  },
+  "standard/unanswerable": {
+   "acc": 0.0,
+   "abstain": 1.0,
+   "wrong": 0.0,
+   "acc_boot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "abstain_boot": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "calibration": {
+  "standard": {
+   "calibration": 0.9275,
+   "abstention_recall": 1.0,
+   "fabrication": 0.0,
+   "false_abstention": 0.05
+  }
+ }
+}

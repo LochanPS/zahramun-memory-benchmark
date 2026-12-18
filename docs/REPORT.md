@@ -146,6 +146,21 @@ correctly by default — now **over-cautions answerable** questions (abstention
 rescues one model is net-harmful to another. (A third model, `gpt-oss-20b`, was
 quota-halted mid-run and is excluded from all claims — see §5.)
 
+**n=200 expansion (standard regime).** The table above is the n=20×3 study. To
+address the small-n weakness (the top item in [`docs/LIMITATIONS.md`](LIMITATIONS.md)),
+the harness now scales to n≥200 with provider rotation
+([`scripts/track_e_providers.py`](../scripts/track_e_providers.py)). At **n=200** on
+the standard prompt, **gemini-3.5-flash-lite's hedger behaviour reproduces at 10×
+scale**: it abstains on **100%** of unanswerable items (0% fabrication) while
+answering answerable items at 0.855 accuracy — the confidence-tracks-information
+signature, now on 200 items. The other expansions were quota-bound on free tiers:
+**command-a** could not reach n=200 (the available Cohere key is a *trial* key capped
+at 1000 calls/month, exhausted at 220 — it remains the n=20 fabricator result), and
+gemini's *abstain*-regime cells were cut off by Google's daily free-tier quota at 448
+calls, so the abstain-fix story stays at n=20. These are provider free-tier caps, not
+methodology limits; the committed harness reruns to n=200 on both regimes with
+paid/fresh keys.
+
 ---
 
 ## 5. Statistical power and honesty (what each number can bear)
@@ -170,7 +185,10 @@ weight rather than flatten them:
   robust because they are near-saturated and consistent across seeds. Fine-grained
   accuracy differences (e.g. 0.77 vs 0.82 answerable) have wide bootstrap
   intervals and should **not** be read as model rankings. Pillar E is a
-  *diagnostic*, not a benchmark leaderboard.
+  *diagnostic*, not a benchmark leaderboard. **Update:** gemini's standard-regime
+  hedger result is now confirmed at **n=200** (100% abstention on unanswerable),
+  materially strengthening that leg; command-a's n=200 expansion is blocked only by a
+  Cohere trial-key cap (not methodology) — see §4.
 
 This asymmetry is deliberate: the cross-modal thesis (§6) rests only on the
 *large* effects in each pillar, each of which clears its own noise floor.
