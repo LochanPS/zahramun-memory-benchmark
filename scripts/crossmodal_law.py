@@ -166,10 +166,16 @@ def load_rl_confidence(results="results"):
     if not p.exists():
         return None
     d = json.loads(p.read_text())
-    pts = [(1.0 - r["competence"], r["commitment_on_loss"], r["intensity"])
-           for r in d.get("rows", []) if r.get("competence") is not None]
+    # competence = RAW win-rate (win/ceiling is not a valid upper bound here, see
+    # results/track_b_confidence/summary.md); U = commitment_all (commit_on_loss is
+    # undefined when a strong agent rarely loses).
+    rows = [r for r in d.get("rows", []) if r.get("win") is not None
+            and r.get("commitment_all") is not None]
+    pts = [(1.0 - r["win"], r["commitment_all"], r["intensity"]) for r in rows]
     return {"points": pts, "arch": d.get("architecture", "frame_stack_ppo"),
-            "mech": d.get("mechanism", "noise")} if pts else None
+            "mech": d.get("mechanism", "noise"), "n_seeds": d.get("n_seeds"),
+            "win0": rows[0]["win"], "winN": rows[-1]["win"],
+            "com0": rows[0]["commitment_all"], "comN": rows[-1]["commitment_all"]} if pts else None
 
 
 def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
@@ -193,8 +199,9 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
              "passage present (0) vs removed (1) | observation-degradation severity, normalized |")
     L.append("| **competence C∈[0,1]** | skill `(acc−chance)/(1−chance)` | acc (answerable); "
              "abstain-rate (unanswerable — the only competent act) | win-rate ÷ Bayes-optimal ceiling |")
+    rl_u = ("policy commitment 1−H̄ (run, modest)" if rl else "*no native readout — omitted*")
     L.append("| **unwarranted confidence U∈[0,1]** | confident-error rate (p≥0.9 & wrong) | "
-             "wrong-rate (answered & wrong) | *no native readout — omitted* |")
+             f"wrong-rate (answered & wrong) | {rl_u} |")
 
     L.append("\n## Panel A — competence collapses with information loss (all three modalities)\n")
     L.append("Imposing information loss drives competence down in every modality. This leg "
@@ -236,12 +243,16 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
 
     # RL decoupling leg (present once rl_confidence.py has been run)
     if rl and rl["points"]:
-        hi = max(rl["points"], key=lambda t: t[0])
-        L.append(f"- **RL · {rl['arch']} ({rl['mech']})**: a clean-trained agent's policy "
-                 f"**commitment** (1 − normalized action entropy) on *lost* episodes stays "
-                 f"{hi[1]:.2f} at competence loss {hi[0]:.2f} — the agent keeps acting "
-                 f"decisively while failing. RL now enters the decoupling panel with a native "
-                 f"confidence readout, no longer competence-only.")
+        L.append(f"- **RL · {rl['arch']} ({rl['mech']}, {rl.get('n_seeds','?')} seeds)**: as "
+                 f"observation noise rises the agent's **win-rate falls "
+                 f"{rl['win0']:.2f} → {rl['winN']:.2f}** while its **policy commitment "
+                 f"(1 − normalized action entropy) rises {rl['com0']:.2f} → {rl['comN']:.2f}** — "
+                 f"it keeps acting *more* decisively as it degrades, the same commit-when-"
+                 f"uninformed shape. Modest: single architecture and mechanism, competence does "
+                 f"not reach chance, and raw win-rate is used as C because win÷analytic-ceiling "
+                 f"exceeds 1 at high noise (the ceiling is not a valid upper bound there); the "
+                 f"confidence signal is commitment over *all* episodes, not the degenerate "
+                 f"on-loss-only subset. See `results/track_b_confidence/summary.md`.")
     else:
         L.append("- **RL**: no decoupling point yet — the policy-entropy readout "
                  "(`scripts/rl_confidence.py`) is committed ready-to-run but needs torch/"
@@ -258,10 +269,16 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
              "universal patch.\n")
 
     L.append("\n## What would turn evidence into a stronger claim\n")
-    L.append("1. **RL's confidence leg.** Harness committed (`scripts/rl_confidence.py`): logs "
-             "policy action-distribution entropy as U so RL enters Panel B, not just Panel A. "
-             "Needs torch/stable-baselines3 + a trained checkpoint to run (see "
-             "docs/LIMITATIONS.md §3).\n")
+    rl_item = ("1. **RL's confidence leg — broaden it.** It is now run (3 seeds, frame-stack PPO, "
+               "noise) and in Panel B, but on a single architecture and mechanism, and competence "
+               "does not reach chance. Add mechanisms (dropout/dynamics) and architectures "
+               "(LSTM/Transformer) to show the commit-when-uninformed shape is not a one-off.\n"
+               if rl and rl["points"] else
+               "1. **RL's confidence leg.** Harness committed (`scripts/rl_confidence.py`): logs "
+               "policy action-distribution entropy as U so RL enters Panel B, not just Panel A. "
+               "Needs torch/stable-baselines3 + a trained checkpoint to run (see "
+               "docs/LIMITATIONS.md §3).\n")
+    L.append(rl_item)
     L.append("2. **A non-EO vision dataset** (CIFAR-10-C) to show the severe-regime gating "
              "holds outside Earth observation.\n")
     L.append("3. **A pretrained backbone** (GPU) to rule out a small-from-scratch-model artifact.\n")
@@ -333,7 +350,7 @@ def write_fig(out: Path, vclean, vpoints, rag, track_b_filtering, rl=None):
         ys = [p[1] for p in rl["points"]]
         axB.plot(xs, ys, "^-", ms=9, lw=1.6, c="#ea580c", label=f"RL:{rl['arch']}")
         axB.annotate("λ↑", (xs[-1], ys[-1]), fontsize=7, xytext=(3, 3), textcoords="offset points")
-        rl_note = "RL: policy-entropy commitment on lost episodes"
+        rl_note = "RL: commitment (1−H̄) rises as win-rate falls, 3 seeds"
     else:
         rl_note = "RL omitted: run scripts/rl_confidence.py to add it"
     axB.set_title(f"B · the finding: U does not follow C down\n({rl_note})")
