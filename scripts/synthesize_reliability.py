@@ -71,6 +71,30 @@ TRACK_B = {
 }
 
 
+def apply_recomputed_track_b(results_dir):
+    """H5: override the curated TRACK_B['filtering'] + headline_gap with values
+    recomputed from raw by scripts/track_b_ceilings.py, when the JSON is present.
+    Keeps the curated numbers as the fallback + cross-check (provenance updated)."""
+    p = Path(results_dir) / "track_b_ceilings.json"
+    if not p.exists():
+        return
+    try:
+        d = json.loads(p.read_text())
+    except Exception:
+        return
+    filt = {m: [tuple(t) for t in pts] for m, pts in d.get("filtering", {}).items()}
+    if not filt:
+        return
+    TRACK_B["filtering"] = filt
+    # headline gap = largest (ceiling - best agent) across the filtering panel
+    gap = max((p2[2] - p2[1]) for pts in filt.values() for p2 in pts)
+    TRACK_B["headline_gap"] = round(float(gap), 3)
+    disc = d.get("meta", {}).get("discrepancy_vs_curated", {})
+    dmax = max([max(v.values()) for v in disc.values()], default=0.0)
+    TRACK_B["provenance"] = (f"results/track_b_ceilings.json (recomputed from raw CSVs + "
+                             f"optimal_filter; max |Δ| vs curated {dmax:.3f})")
+
+
 def load_track_c(depth_dir: Path, first_pass_dir: Path):
     """Read Track C summary; tolerate the depth schema and the first-pass schema."""
     path = depth_dir / "summary.json"
@@ -347,6 +371,9 @@ def main():
 
     results = Path(args.results)
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+
+    apply_recomputed_track_b(results)           # H5: prefer recomputed-from-raw ceilings
+    print(f"Track B provenance: {TRACK_B['provenance']}")
 
     C = load_track_c(Path(args.track_c_depth), Path(args.track_c_firstpass))
     E, E_skipped = load_track_e(results)
