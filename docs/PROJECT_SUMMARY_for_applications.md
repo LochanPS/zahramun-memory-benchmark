@@ -45,8 +45,10 @@ methodological backbone most eval work omits.
   and reports per-seed CIs plus how much of the gap a cheap mitigation recovers.
   Runs fully offline with a simulated generator (reproduces lost-in-the-middle,
   dilution, knowledge-conflict and abstain-vs-hallucinate); a real dataset and
-  model plug in via a documented interface. *Honest status: a working skeleton,
-  not yet run against a real model/dataset.*
+  model plug in via a documented interface. *Honest status: now run against real
+  hosted models on SQuAD2 — gemini-3.5-flash-lite at n=200 (hedges: 100%
+  abstention on unanswerable) and command-a at n=20 (confidently blind). The
+  confidently-blind exemplar is still small-n; a larger run is the open item.*
 
 ## Headline findings (honest)
 1. **Two distinct memory demands, cleanly separated.**

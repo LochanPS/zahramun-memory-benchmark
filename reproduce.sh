@@ -95,8 +95,10 @@ run_T() {
   echo ">> [T] Theory — exact Gaussian-mixture toy (confident blindness + temperature bound)"
   echo "   Keyless, <1 min CPU. Confirms docs/THEORY.md Prop 1 + Prop 2."
   $PY scripts/theory_toy.py --out results/theory
-  echo "   (RL confidence leg: scripts/rl_confidence.py — needs torch/sb3 + a checkpoint;"
-  echo "    see docs/LIMITATIONS.md §3. Run: $PY scripts/rl_confidence.py --timesteps 200000)"
+  echo "   (RL confidence leg (H3, run — results/track_b_confidence/ committed): needs torch/sb3"
+  echo "    and the frame-stack-PPO checkpoints under saves/ (gitignored; retrain via the Track B"
+  echo "    noise sweep). Per seed: $PY scripts/rl_confidence.py --from-checkpoint <saves/...>;"
+  echo "    then aggregate: $PY scripts/rl_confidence_aggregate.py)"
 }
 
 run_S() {
