@@ -1,0 +1,10 @@
+{
+ "label": "qwen/qwen3.8-27b",
+ "n_items": 200,
+ "n_seeds": 1,
+ "real": true,
+ "complete": false,
+ "quota_note": "Run halted early: free-tier daily quota exhausted for qwen/qwen3.8-27b. groq: {\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m9sj7s0yebt81rx14xbpran4` service tier `on",
+ "cells": {},
+ "calibration": {}
+}
