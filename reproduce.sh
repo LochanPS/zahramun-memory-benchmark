@@ -6,6 +6,7 @@
 #   B  RL memory under degradation (BeaconTrackingEnv vs Bayes-optimal filter)
 #   C  Vision reliability (EuroSAT land-cover: ResNet + synthetic axes + EuroSAT-C)
 #   E  RAG calibration/abstention (SQuAD2 answerable/unanswerable, real LLMs)
+#   T  Theory (exact Gaussian-mixture toy; keyless, <1 min)
 #   S  Cross-modal synthesis (report-card + figures tying B/C/E together)
 #
 # This script is a MAP, not magic: each pillar is independent and has a very
@@ -79,20 +80,32 @@ run_E() {
     echo "   !! No API key in env (OPENAI_API_KEY / TRACK_E_API_KEY). Track E needs a real"
     echo "      endpoint. Set the key for your provider, then re-run. Never commit keys."
   fi
-  echo "   SQuAD2 fixture (one-time): $PY scripts/track_e_import_squad.py"
-  echo "   Calibration study per model (example — command-a via an OpenAI-compatible base):"
-  echo "     $PY scripts/track_e_calibration.py --model <model-id> --base-url <https endpoint> \\"
-  echo "        --items 20 --seeds 3 --dataset results/squad2_fixture.jsonl \\"
-  echo "        --out results/track_e_calibration"
-  echo "   Reproduced models on disk: command-a-03-2025, gemini-3.5-flash-lite (complete);"
-  echo "   openai/gpt-oss-20b (free-tier quota-halted, excluded from synthesis)."
-  echo "   >> Not auto-run here (needs your API key + respects --min-interval rate limiting)."
+  echo "   SQuAD fixtures: $PY scripts/track_e_import_squad.py --n 220 --out track_e/data/squad_n220.jsonl"
+  echo "   Named providers live in scripts/track_e_providers.py (cohere|gemini|groq|github)."
+  echo "   n>=200 calibration per model (keys injected per host by the proxy):"
+  echo "     $PY scripts/track_e_calibration.py --provider gemini --items 200 --seeds 1 \\"
+  echo "        --dataset track_e/data/squad_n220.jsonl --out results/track_e_calibration_gemini_n200"
+  echo "   Pool quota across hosts for one model with --rotation groq,github (same model)."
+  echo "   On disk: command-a-03-2025 (n=20 complete), gemini-3.5-flash-lite (n=200 standard;"
+  echo "   abstain regime quota-halted). Free-tier caps bound n, not methodology."
+  echo "   >> Not auto-run here (needs API keys + respects --min-interval rate limiting)."
+}
+
+run_T() {
+  echo ">> [T] Theory — exact Gaussian-mixture toy (confident blindness + temperature bound)"
+  echo "   Keyless, <1 min CPU. Confirms docs/THEORY.md Prop 1 + Prop 2."
+  $PY scripts/theory_toy.py --out results/theory
+  echo "   (RL confidence leg: scripts/rl_confidence.py — needs torch/sb3 + a checkpoint;"
+  echo "    see docs/LIMITATIONS.md §3. Run: $PY scripts/rl_confidence.py --timesteps 200000)"
 }
 
 run_S() {
   echo ">> [S] Cross-modal synthesis — report-card + figures (C1/C2/C3)"
-  echo "   Reads Track C summary + Track E calibration JSON live; Track B curated w/ provenance."
+  echo "   First recompute Track B ceilings from raw (so the synthesis is reproducible, not curated):"
+  $PY scripts/track_b_ceilings.py --episodes 200 || echo "   (ceiling recompute needs gymnasium; falls back to curated)"
+  echo "   Reads Track C + Track E JSON live; Track B from results/track_b_ceilings.json (curated fallback)."
   $PY scripts/synthesize_reliability.py --out results/synthesis
+  $PY scripts/crossmodal_law.py --out results/synthesis
 }
 
 [ "$#" -eq 0 ] && { grep -E '^#( | =)' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
@@ -102,7 +115,8 @@ for pillar in "$@"; do
     B)   run_B ;;
     C)   run_C ;;
     E)   run_E ;;
+    T)   run_T ;;
     S)   run_S ;;
-    *) echo "unknown pillar '$pillar' (use: env B C E S)"; exit 2 ;;
+    *) echo "unknown pillar '$pillar' (use: env B C E T S)"; exit 2 ;;
   esac
 done
