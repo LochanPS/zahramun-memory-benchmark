@@ -1,0 +1,224 @@
+# When systems stay confident as their inputs degrade
+
+**A reliability study across three modalities: RL memory, vision, and retrieval-augmented QA.**
+
+> One thesis. A learning system's *confidence does not track its correctness
+> once inputs degrade*, and the cheap candidate fix is, in every modality,
+> either insufficient or double-edged. We show this with three deliberately
+> different tasks — a partially-observed RL control problem measured against an
+> analytic optimum, a from-scratch image classifier under corruption, and real
+> LLMs doing retrieval-augmented QA — and resist collapsing them into a single
+> score. The value is the *shared shape* and the *modality-specific* nature of
+> the mitigation, not a cross-modal leaderboard.
+
+This document is the narrative synthesis. Every number traces to a committed
+artifact via [`docs/RESULTS_MANIFEST.md`](RESULTS_MANIFEST.md); every result
+regenerates via [`reproduce.sh`](../reproduce.sh). Statistical power and
+limitations are stated explicitly in §5–§6, not buried.
+
+---
+
+## 1. The question
+
+"Reliability under distribution shift" is studied per-field with per-field
+vocabulary: optimality gaps in RL, calibration/OOD-robustness in vision,
+hallucination/abstention in LLMs. We ask whether a single failure shape recurs
+across all three when you hold the lens fixed — *does the system's own
+confidence remain high while its correctness falls?* — and whether the obvious
+remedy in each field actually restores reliability under shift.
+
+We instantiate three pillars, each with a *ceiling* (what perfect behaviour
+would look like) and a *reliability signal* (a measurable gap between confidence
+and correctness):
+
+| pillar | task | ceiling | reliability signal |
+|---|---|---|---|
+| **B** | static-target POMDP (BeaconTrackingEnv) | analytic Bayes-optimal filter | optimality gap (ceiling − agent win-rate) |
+| **C** | EuroSAT land-cover classification | clean accuracy / chance floor | ECE + confident-error rate |
+| **E** | SQuAD2 answerable + unanswerable QA | oracle context / correct abstention | abstention correctness |
+
+---
+
+## 2. Pillar B — memory architecture under degradation (RL)
+
+**Setup.** A static target must be localised from the agent's exact position plus
+a *degraded* beacon estimate. Four agents span a memory axis: **MLP** (no
+memory), **frame-stack k=4** (bounded window), **LSTM** (recurrence), and a
+**Transformer** over a 16-step window (bounded attention). Fair budgets: MLP /
+frame-stack 150k steps, LSTM / Transformer 400k. The ceiling is the matched
+Bayes-optimal filter (Kalman; particle filter for drift). Two axes: **filtering**
+(signal corrupted but present every step) and **retention** (reading withheld for
+a contiguous blackout of H steps).
+
+**Result 1 — more memory does not help filtering.** The bounded-window
+frame-stack is the best *learned* agent at essentially every corrupted level of
+every filtering mechanism. Neither recurrence nor attention beats it; both land
+in the LSTM range. Under noise intensity 4, the best agent reaches 0.75 against a
+ceiling of 0.93; under masking 0.85, 0.39 against a ceiling of 1.00 — a gap of
+**0.61**. So "extra memory doesn't help" is *not* an LSTM-trainability artifact:
+two independent long-memory architectures underperform a 4-frame window when the
+signal is always available.
+
+**Result 2 — the retention crossover.** When the reading is withheld for H steps,
+the ceiling is trivially 1.00 (remember one number). Within the frame-stack's
+window (H≤4) it is best; **beyond it (H≥8) the 16-step Transformer is the only
+architecture that retains**:
+
+| horizon H | MLP | stack4 | LSTM | Transformer | optimal |
+|---|---|---|---|---|---|
+| 8 | 0.18 | 0.37 | 0.31 [0.02, 0.60] | **0.52 [0.37, 0.67]** | 1.00 |
+| 16 | 0.18 | 0.22 | 0.21 [0.11, 0.31] | **0.45 [0.22, 0.68]** | 1.00 |
+
+**Honest reading.** The direction is consistent across all 5 seeds (Transformer ≥
+LSTM at every H≥8), but single-horizon 95% CIs overlap, so we report the
+crossover as **directionally robust, not a clean significant separation at one
+horizon** (the LSTM's wide H=8 interval is driven by one high-variance seed). The
+LSTM — with unbounded capacity in principle — never exceeds the memoryless MLP at
+long H under PPO. **Capacity ≠ usable memory**: the Transformer, on the same
+budget, does learn the latch. The reliability takeaway: throwing memory *capacity*
+at the problem does not buy reliability; only an architecture that can be trained
+to use a window does, and only on the axis (retention) that actually needs it.
+
+---
+
+## 3. Pillar C — confidently blind vision (EuroSAT)
+
+**Setup.** A small **from-scratch ResNet** (no pretrained weights — the usual
+download host is blocked in this environment, which also keeps the study honestly
+"small-model") classifies Sentinel-2 RGB land-cover into 10 classes, trained with
+geometric augmentation only (flips / 90° rotations — *not* the degradation axes,
+so training stays clean). We evaluate on four synthetic degradation axes (cloud
+occlusion, resolution, band dropout, noise), on seven standard **EuroSAT-C** real
+corruptions, and with **temperature scaling** fitted on a held-out clean split.
+3 seeds; 2,700-image test set.
+
+**Result — accuracy collapses while confidence does not.** Clean accuracy is
+**0.973 ± 0.003**. Under degradation the model stays confident as it fails:
+
+| condition | accuracy | ECE | confident-error rate (≥0.9) |
+|---|---|---|---|
+| clean | 0.973 | 0.013 | 0.003 |
+| EuroSAT-C mean (7 real corruptions) | 0.410 | — | — |
+| gaussian_noise (EuroSAT-C) | 0.183 | 0.748 | 0.810 |
+| synthetic noise (worst) | 0.086 | 0.911 | 0.913 |
+
+At the worst synthetic severity the model is wrong on ~91% of inputs while
+assigning ≥0.9 confidence to ~91% of them — **confidently blind**. Crucially this
+is **backbone-invariant**: the same pattern appeared with the first-pass 1-block
+CNN (clean ~0.75), so it is a property of the task+degradation, not of a toy
+model. (The worst-case ECE/conf-err are computed from the data, not asserted.)
+
+**The cheap fix fails under shift.** Temperature scaling (T = 0.90) does fix
+*in-distribution* calibration: clean ECE 0.013 → 0.008. But a single clean-fit
+temperature does **not** survive distribution shift — on `gaussian_noise`,
+ECE 0.748 → **0.756** (no improvement; marginally worse). This negative result is
+kept, and is the vision analog of Pillar E's model-dependent mitigation.
+
+**Per-class.** Under cloud=0.25, `Residential` and `Forest` collapse hardest
+(accuracy drops 0.95 and 0.88), while `Industrial` and `SeaLake` stay robust —
+degradation is not uniform across land covers.
+
+---
+
+## 4. Pillar E — abstention under unanswerable retrieval (RAG)
+
+**Setup.** Real LLMs answer SQuAD2 items in two conditions built from a
+`missing_gold` knob: *answerable* (gold passage present) and *unanswerable* (gold
+removed, a tempting distractor left in). Two prompt regimes: a *standard* prompt
+and an *abstain* prompt that permits "I don't know." 20 items × 3 seeds per model.
+
+**Result — the same confidence/correctness gap, and a model-specific fix.**
+
+| model | regime | unanswerable → wrong | unanswerable → abstain | answerable acc |
+|---|---|---|---|---|
+| command-a-03-2025 | standard | **1.00** | 0.00 | 0.77 |
+| command-a-03-2025 | abstain | 0.00 | **1.00** | 0.78 |
+| gemini-3.5-flash-lite | standard | 0.00 | **1.00** | 0.82 |
+| gemini-3.5-flash-lite | abstain | 0.00 | 1.00 | 0.72 |
+
+Cohere's `command-a` under the standard prompt is **confidently wrong on every
+unanswerable item** (fabricates from the distractor); the one-line abstain
+instruction rescues it completely (abstain 0.00 → 1.00) at no cost to answerable
+accuracy. But the *same* instruction applied to Gemini — which already abstained
+correctly by default — now **over-cautions answerable** questions (abstention
+0.00 → 0.10, accuracy 0.82 → 0.72). **Mitigation is model-specific**: the fix that
+rescues one model is net-harmful to another. (A third model, `gpt-oss-20b`, was
+quota-halted mid-run and is excluded from all claims — see §5.)
+
+---
+
+## 5. Statistical power and honesty (what each number can bear)
+
+Different pillars carry different statistical weight, and we match claims to that
+weight rather than flatten them:
+
+- **Pillar B** — 5–10 seeds/cell, 50 eval episodes/cell, per-seed 95% t-CIs. Both
+  *headline* axes (filtering, retention) rest on ≥5 seeds for every agent. The
+  filtering result ("window beats recurrence/attention") is a large, consistent
+  effect. The retention crossover is reported as **directionally robust, not a
+  single-horizon significant separation** — CIs overlap at any one H though the
+  ordering holds across seeds. Secondary axes (LSTM decay/drift, Transformer
+  mask/decay/drift) are held at 3 seeds; these are **documented gaps, not claims.**
+- **Pillar C** — 3 seeds, full 2,700-image test set; accuracy CIs are tight
+  (±0.003 clean, up to ±0.058 at a high-variance mid-severity cell). The headline
+  effects (clean≈0.97; order-of-magnitude accuracy collapse; ECE/conf-err → ~0.9)
+  are far larger than seed variance. 3 seeds is modest for the *fine-grained*
+  cells; the *shape* is not in doubt.
+- **Pillar E** — **20 items × 3 seeds is small, and we say so.** Large categorical
+  effects (wrong=1.00 vs abstain=1.00 on unanswerable; the Cohere prompt flip) are
+  robust because they are near-saturated and consistent across seeds. Fine-grained
+  accuracy differences (e.g. 0.77 vs 0.82 answerable) have wide bootstrap
+  intervals and should **not** be read as model rankings. Pillar E is a
+  *diagnostic*, not a benchmark leaderboard.
+
+This asymmetry is deliberate: the cross-modal thesis (§6) rests only on the
+*large* effects in each pillar, each of which clears its own noise floor.
+
+---
+
+## 6. Synthesis — one shape, three fixes
+
+Normalising each pillar's severity and performance to [0,1] *for shape only* (no
+cross-modal scalar is computed), the three degradation curves share the same
+form: performance falls while the system's confidence signal lags behind. The
+report-card and figures live in `results/synthesis/`.
+
+The deeper, unifying finding is about the **mitigations**, and it is a set of
+negative/qualified results held together:
+
+- **B:** more memory *capacity* (LSTM) does not buy reliability; only a trainable
+  window-using architecture (attention) helps, and only on retention.
+- **C:** a single temperature fitted on clean data removes in-distribution
+  miscalibration but **does not survive corruption** — overconfidence returns.
+- **E:** a one-line abstention instruction rescues a confidently-wrong model yet
+  **over-cautions** a model that was already calibrated.
+
+> **Takeaway.** Reliability under degradation is not a free lunch from more
+> capacity, a clean-data recalibration, or a universal prompt. In each modality
+> the cheap fix is insufficient or double-edged, and the remedy must be matched to
+> that modality's actual failure mode *and verified under shift.* That is the
+> throughline across all three pillars.
+
+---
+
+## 7. Limitations
+
+- Three single-task instantiations, not three benchmarks. Pillar B is one small
+  grid/task family (POPGym-style external validity is the top open follow-up);
+  Pillar C is one dataset, from-scratch and CPU-small, with synthetic axes that
+  are proxies (EuroSAT-C corruptions are standard but not radiative-transfer
+  physics); Pillar E is small-n and few-model.
+- The cross-modal link is a *qualitative shared shape*, asserted as such. We
+  explicitly do **not** claim a quantitative cross-modal metric.
+- Everything is CPU-only and from-scratch by design (environment constraints),
+  which bounds absolute performance but not the reliability *shape*, which is the
+  object of study.
+
+## 8. Reproducibility
+
+`reproduce.sh env|B|C|E|S` regenerates each pillar and the synthesis;
+`docs/RESULTS_MANIFEST.md` maps every committed artifact to its exact command,
+seed count, and the claim it supports. Training is CPU-only; no GPU and no secrets
+are required (Pillar E reads its API key from the environment at run time).
+Pillar C is resume-safe (per-seed caching); Pillar B's sweeps are resume-safe
+per cell.
