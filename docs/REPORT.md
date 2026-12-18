@@ -265,7 +265,14 @@ spread at Pearson $r=0.99$ (Prop. 2).
 memory of capacity below the belief complexity is an insufficient statistic, and a
 bottleneck/DPI argument lower-bounds the optimality gap by the information deficit —
 the same "capacity below the required information ⟹ lower-bounded gap" structure
-behind Pillar B's retention crossover at H≈8.
+behind Pillar B's retention crossover at H≈8. Empirically, a clean-trained
+frame-stack PPO agent shows the same commit-when-uninformed shape on the confidence
+side: across 3 seeds under rising observation noise its win-rate falls 0.92→0.70
+while its policy commitment (1 − normalized action entropy) *rises* 0.60→0.71
+([`results/track_b_confidence/`](../results/track_b_confidence/)). This is modest —
+one architecture and mechanism, competence not driven to chance, and raw win-rate
+used as competence because win÷analytic-ceiling exceeds 1 at high noise — but it puts
+RL in the decoupling panel rather than leaving it competence-only.
 
 ---
 

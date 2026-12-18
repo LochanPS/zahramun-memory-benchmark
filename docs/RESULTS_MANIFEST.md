@@ -88,7 +88,7 @@ throttles to respect rate limits. Incomplete runs carry `complete:false` + a
 |---|---|---|
 | `docs/THEORY.md` | — | DPI/Fano accuracy ceiling; Prop 1 (confident blindness is forced miscalibration); Prop 2 (single global temperature cannot fix heteroscedastic info-loss miscalibration, proved); POMDP parallel |
 | `results/theory/toy_temperature.{md,png,json}` | `scripts/theory_toy.py` | **H2**: exact Gaussian-mixture toy confirming Prop 1 (conf-err 0.006→0.38) and Prop 2 (global T=1.64 fails; oracle T 1.77→15.4; residual ECE vs spread r=0.99) |
-| `results/track_b_confidence/…` | `scripts/rl_confidence.py` | **H3** (ready-to-run): RL policy-entropy U for Panel B; needs torch/sb3 + a checkpoint (see `docs/LIMITATIONS.md` §3) |
+| `results/track_b_confidence/…` | `scripts/rl_confidence.py --from-checkpoint <saves/…>` per seed, then `scripts/rl_confidence_aggregate.py` | **H3** (run, 3 seeds): RL policy-commitment U for Panel B — win-rate 0.92→0.70, commitment 0.60→0.71 under noise. Needs torch/sb3; reproducing the raw eval needs the frame-stack-PPO checkpoints (gitignored `saves/`; retrain via the Track B noise sweep), but the aggregate `summary.json` is committed |
 | `docs/LIMITATIONS.md` | — | **H7**: itemized reviewer critique, severity + fix status for each weakness |
 
 Honesty contract (printed into the report-card): these are three different tasks
