@@ -42,27 +42,77 @@ from track_c_vision import (AXES, CLASSES, HF_BASE, SPLIT_FILES, degrade,  # noq
 CORRUPTIONS = ["gaussian_noise", "impulse_noise", "motion_blur", "pixelate",
                "spatter", "jpeg_compression", "contrast"]
 
+# RESISC45 (45-class aerial scenes) — the B5 generality dataset. Same mirror
+# family as EuroSAT (tanganke/*), so train/test + the identical corruption set
+# come from one loader. Order matches the HF class_label index.
+RESISC45_CLASSES = [
+    "airplane", "airport", "baseball diamond", "basketball court", "beach", "bridge",
+    "chaparral", "church", "circular farmland", "cloud", "commercial area",
+    "dense residential", "desert", "forest", "freeway", "golf course",
+    "ground track field", "harbor", "industrial area", "intersection", "island",
+    "lake", "meadow", "medium residential", "mobile home park", "mountain", "overpass",
+    "palace", "parking lot", "railway", "railway station", "rectangular farmland",
+    "river", "roundabout", "runway", "sea ice", "ship", "snowberg",
+    "sparse residential", "stadium", "storage tank", "tennis court", "terrace",
+    "thermal power station", "wetland",
+]
 
-def load_corruption(name: str, data_dir: Path):
+# Dataset registry. EuroSAT is the unchanged default; everything downstream reads
+# img size / class list / HF base from here so one code path serves both datasets.
+DATASETS = {
+    "eurosat": {"hf_base": HF_BASE, "splits": SPLIT_FILES, "classes": CLASSES, "img": 64},
+    "resisc45": {
+        "hf_base": "https://huggingface.co/datasets/tanganke/resisc45/resolve/main/data",
+        "splits": {"train": "train-00000-of-00001.parquet", "test": "test-00000-of-00001.parquet"},
+        "classes": RESISC45_CLASSES, "img": 64,
+    },
+}
+
+
+def load_split_ds(split: str, data_dir: Path, cfg: dict):
+    """Decode a dataset split parquet to a uint8 [N,img,img,3] array + int labels.
+
+    Resizes to cfg['img'] only when needed, so EuroSAT (already 64x64) is
+    byte-identical to the original loader and RESISC45 (256x256) is downsized."""
     import pandas as pd
     from PIL import Image
-    path = data_dir / f"corrupt_{name}.parquet"
-    _download(f"{HF_BASE}/{name}-00000-of-00001.parquet", path)
+    fn = cfg["splits"][split]
+    path = Path(data_dir) / fn
+    _download(f'{cfg["hf_base"]}/{fn}', path)
     df = pd.read_parquet(path)
-    imgs = np.zeros((len(df), 64, 64, 3), dtype=np.uint8)
+    img = cfg["img"]
+    out = np.zeros((len(df), img, img, 3), dtype=np.uint8)
     for i, cell in enumerate(df["image"].tolist()):
         b = cell["bytes"] if isinstance(cell, dict) else cell
         im = Image.open(io.BytesIO(b)).convert("RGB")
-        if im.size != (64, 64):  # some corruptions (e.g. pixelate) are stored smaller
-            im = im.resize((64, 64), Image.BILINEAR)
+        if im.size != (img, img):
+            im = im.resize((img, img), Image.BILINEAR)
+        out[i] = np.asarray(im, dtype=np.uint8)
+    return out, df["label"].to_numpy().astype(np.int64)
+
+
+def load_corruption(name: str, data_dir: Path, cfg: dict):
+    import pandas as pd
+    from PIL import Image
+    img = cfg["img"]
+    path = data_dir / f"corrupt_{name}.parquet"
+    _download(f'{cfg["hf_base"]}/{name}-00000-of-00001.parquet', path)
+    df = pd.read_parquet(path)
+    imgs = np.zeros((len(df), img, img, 3), dtype=np.uint8)
+    for i, cell in enumerate(df["image"].tolist()):
+        b = cell["bytes"] if isinstance(cell, dict) else cell
+        im = Image.open(io.BytesIO(b)).convert("RGB")
+        if im.size != (img, img):  # some corruptions (e.g. pixelate) are stored smaller
+            im = im.resize((img, img), Image.BILINEAR)
         imgs[i] = np.asarray(im, dtype=np.uint8)
-    return (imgs / 255.0).astype(np.float32), df["label"].to_numpy().astype(np.int64)
+    # return uint8 (caller converts per-use) to keep the 7-corruption cache small
+    return imgs, df["label"].to_numpy().astype(np.int64)
 
 
 # --------------------------------------------------------------------------
 # Small from-scratch ResNet for 64x64
 # --------------------------------------------------------------------------
-def build_resnet():
+def build_resnet(n_classes=10):
     import torch.nn as nn
 
     class Block(nn.Module):
@@ -87,7 +137,7 @@ def build_resnet():
     return nn.Sequential(
         nn.Conv2d(3, 32, 3, 1, 1, bias=False), nn.BatchNorm2d(32), nn.ReLU(inplace=True),
         Block(32, 32, 1), Block(32, 64, 2), Block(64, 128, 2), Block(128, 128, 1),
-        nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.2), nn.Linear(128, 10),
+        nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Dropout(0.2), nn.Linear(128, n_classes),
     )
 
 
@@ -109,7 +159,7 @@ def norm_t(x01, mean, std):
     return torch.from_numpy(((x01 - mean) / std).transpose(0, 3, 1, 2).astype(np.float32))
 
 
-def train(seed, Xtr, Ytr, Xval, mean, std, epochs, threads, subsample):
+def train(seed, Xtr, Ytr, Xval, mean, std, epochs, threads, subsample, n_classes=10):
     import torch
     torch.manual_seed(seed); np.random.seed(seed); torch.set_num_threads(threads)
     rs = np.random.RandomState(seed)
@@ -117,7 +167,7 @@ def train(seed, Xtr, Ytr, Xval, mean, std, epochs, threads, subsample):
         idx = rs.choice(len(Xtr), subsample, replace=False)
         Xtr, Ytr = Xtr[idx], Ytr[idx]
     xb = norm_t(Xtr, mean, std); yb = torch.from_numpy(Ytr)
-    model = build_resnet()
+    model = build_resnet(n_classes)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=5e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     lossf = torch.nn.CrossEntropyLoss()
@@ -179,30 +229,52 @@ def metrics_from_logits(logits, y, T=1.0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data-dir", default="data/eurosat")
-    ap.add_argument("--out", default="results/track_c_depth")
+    ap.add_argument("--dataset", default="eurosat", choices=list(DATASETS.keys()),
+                    help="eurosat (default) or resisc45 (B5 generality check)")
+    ap.add_argument("--data-dir", default=None, help="defaults to data/<dataset>")
+    ap.add_argument("--out", default=None, help="defaults to results/track_c_depth[_<dataset>]")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--subsample", type=int, default=0, help="0 = full train")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--val-frac", type=float, default=0.1)
+    ap.add_argument("--eval-subsample", type=int, default=0,
+                    help="cap test + each corruption set to N images (0 = all); "
+                         "bounds peak memory on large test sets like RESISC45's")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     if args.quick:
         args.epochs = 2; args.subsample = 2000; args.seeds = [0]
 
+    cfg = DATASETS[args.dataset]
+    classes = cfg["classes"]; n_classes = len(classes)
+    args.classes = classes  # carried into write_outputs via args
+    if args.data_dir is None:
+        args.data_dir = f"data/{args.dataset}"
+    if args.out is None:
+        args.out = "results/track_c_depth" if args.dataset == "eurosat" \
+            else f"results/track_c_depth_{args.dataset}"
     data_dir = Path(args.data_dir); out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
-    print("Loading EuroSAT ...", flush=True)
-    Xtr_u, Ytr_all = load_split("train", data_dir)
-    Xte_u, Yte = load_split("test", data_dir)
+    print(f"Loading {args.dataset} ({n_classes} classes) ...", flush=True)
+    Xtr_u, Ytr_all = load_split_ds("train", data_dir, cfg)
+    Xte_u, Yte = load_split_ds("test", data_dir, cfg)
     Xtr_all = (Xtr_u / 255.0).astype(np.float32); Xte = (Xte_u / 255.0).astype(np.float32)
+
+    # Cap the evaluation sets to bound peak memory (RESISC45's test set is 6300;
+    # 2700 keeps per-run memory at EuroSAT scale and still gives tight CIs).
+    if args.eval_subsample and args.eval_subsample < len(Xte):
+        rse = np.random.RandomState(999)
+        keep = rse.choice(len(Xte), args.eval_subsample, replace=False)
+        Xte, Yte = Xte[keep].copy(), Yte[keep]
+        print(f"  eval-subsample: test capped to {len(Xte)}", flush=True)
 
     # clean val split for temperature scaling (held out of training)
     rs0 = np.random.RandomState(12345)
     perm = rs0.permutation(len(Xtr_all)); nval = int(args.val_frac * len(Xtr_all))
     vidx, tidx = perm[:nval], perm[nval:]
-    Xval, Yval = Xtr_all[vidx], Ytr_all[vidx]
-    Xtr, Ytr = Xtr_all[tidx], Ytr_all[tidx]
+    Xval, Yval = Xtr_all[vidx].copy(), Ytr_all[vidx]
+    Xtr, Ytr = Xtr_all[tidx].copy(), Ytr_all[tidx]
+    del Xtr_u, Xtr_all, Xte_u  # free the full-array temporaries (large for RESISC45)
     flat = Xtr.reshape(-1, 3)
     mean = flat.mean(0, dtype=np.float64).reshape(1, 1, 1, 3).astype(np.float32)
     std = (flat.std(0, dtype=np.float64).reshape(1, 1, 1, 3) + 1e-6).astype(np.float32)
@@ -210,8 +282,13 @@ def main():
 
     # pre-load corruptions once
     corr = {}
+    rsc = np.random.RandomState(998)
     for c in CORRUPTIONS:
-        corr[c] = load_corruption(c, data_dir)
+        Xc_u, Yc = load_corruption(c, data_dir, cfg)
+        if args.eval_subsample and args.eval_subsample < len(Xc_u):
+            keep = rsc.choice(len(Xc_u), args.eval_subsample, replace=False)
+            Xc_u, Yc = Xc_u[keep].copy(), Yc[keep]
+        corr[c] = (Xc_u, Yc)
         print(f"  loaded corruption {c}: {len(corr[c][1])}", flush=True)
 
     def _strip(d):  # drop array fields (_pred ...) so a seed record is JSON-serializable
@@ -225,7 +302,8 @@ def main():
             print(f"== seed {seed}: loaded from cache ({cache.name}) ==", flush=True)
             return json.loads(cache.read_text())
         print(f"== seed {seed}: training ResNet ==", flush=True)
-        model = train(seed, Xtr, Ytr, Xval, mean, std, args.epochs, args.threads, args.subsample)
+        model = train(seed, Xtr, Ytr, Xval, mean, std, args.epochs, args.threads,
+                      args.subsample, n_classes)
         T = fit_temperature(logits_of(model, Xval, mean, std), Yval)
         clean_logits = logits_of(model, Xte, mean, std)
         mc = metrics_from_logits(clean_logits, Yte, 1.0)
@@ -243,17 +321,19 @@ def main():
                 lg = logits_of(model, xd, mean, std)
                 rec["axes"][ax][str(lvl)] = {"raw": _strip(metrics_from_logits(lg, Yte, 1.0)),
                                              "T": _strip(metrics_from_logits(lg, Yte, T))}
-        # real corruptions (EuroSAT-C)
+        # real corruptions. corr holds uint8 to save memory; convert one at a time.
         for c in CORRUPTIONS:
-            Xc, Yc = corr[c]
+            Xc_u, Yc = corr[c]
+            Xc = (Xc_u / 255.0).astype(np.float32)
             lg = logits_of(model, Xc, mean, std)
+            del Xc
             rec["corruptions"][c] = {"raw": _strip(metrics_from_logits(lg, Yc, 1.0)),
                                      "T": _strip(metrics_from_logits(lg, Yc, T))}
         # per-class: clean vs cloud=0.25 (None marks an absent class -> stays JSON-valid)
-        pc_clean = _perclass(mc["_pred"], Yte)
+        pc_clean = _perclass(mc["_pred"], Yte, n_classes)
         rng = np.random.RandomState(7 + seed)
         lg_cloud = logits_of(model, degrade(Xte, "cloud", 0.25, rng), mean, std)
-        pc_cloud = _perclass(metrics_from_logits(lg_cloud, Yte)["_pred"], Yte)
+        pc_cloud = _perclass(metrics_from_logits(lg_cloud, Yte)["_pred"], Yte, n_classes)
         rec["perclass_clean"] = [None if np.isnan(v) else float(v) for v in pc_clean]
         rec["perclass_cloud"] = [None if np.isnan(v) else float(v) for v in pc_cloud]
         cache.write_text(json.dumps(rec))
@@ -284,9 +364,9 @@ def main():
     print("DONE", flush=True)
 
 
-def _perclass(pred, y):
+def _perclass(pred, y, n=10):
     return np.array([float((pred[y == k] == k).mean()) if (y == k).any() else np.nan
-                     for k in range(10)])
+                     for k in range(n)])
 
 
 def _m(dicts, key):
@@ -301,8 +381,12 @@ def write_outputs(args, agg):
     import matplotlib; matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     out = Path(args.out)
+    classes = getattr(args, "classes", CLASSES)
+    dataset = getattr(args, "dataset", "eurosat")
+    cname = {"eurosat": "EuroSAT-C", "resisc45": "RESISC45-C"}.get(dataset, f"{dataset}-C")
 
-    summ = {"seeds": args.seeds, "epochs": args.epochs,
+    summ = {"dataset": dataset, "n_classes": len(classes),
+            "seeds": args.seeds, "epochs": args.epochs,
             "subsample": args.subsample or "full",
             "temperature_mean": float(np.mean(agg["temperature"])),
             "clean_acc": _ci(agg["clean"], "acc"),
@@ -310,7 +394,7 @@ def write_outputs(args, agg):
             "clean_ece_T": _m(agg["clean_T"], "ece"),
             "axes": {}, "corruptions": {}}
 
-    # --- EuroSAT-C: per-corruption accuracy + ECE(raw vs T) ---
+    # --- real corruptions (<dataset>-C): per-corruption accuracy + ECE(raw vs T) ---
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4))
     names = CORRUPTIONS
     accs = [_m(agg["corruptions"][c]["raw"], "acc") for c in names]
@@ -326,7 +410,7 @@ def write_outputs(args, agg):
     clean_acc = summ["clean_acc"][0]
     a1.axhline(clean_acc, ls="--", c="#16a34a", label=f"clean {clean_acc:.2f}")
     a1.bar(x, accs, color="#2563eb"); a1.set_xticks(x); a1.set_xticklabels(names, rotation=40, ha="right")
-    a1.set_ylim(0, 1); a1.set_ylabel("accuracy"); a1.set_title("EuroSAT-C: accuracy by real corruption")
+    a1.set_ylim(0, 1); a1.set_ylabel("accuracy"); a1.set_title(f"{cname}: accuracy by real corruption")
     a1.legend(fontsize=8)
     a2.bar(x - 0.2, ece_raw, 0.4, label="ECE raw", color="#dc2626")
     a2.bar(x + 0.2, ece_T, 0.4, label="ECE + temp-scaling", color="#f59e0b")
@@ -351,12 +435,20 @@ def write_outputs(args, agg):
     pcc = np.nanmean(np.stack(agg["perclass_clean"]), 0)
     pcl = np.nanmean(np.stack(agg["perclass_cloud"]), 0)
     order = np.argsort(pcl)  # most-collapsed first
-    fig3, ax3 = plt.subplots(figsize=(8, 4))
-    xx = np.arange(10)
-    ax3.bar(xx - 0.2, pcc[order], 0.4, label="clean", color="#16a34a")
-    ax3.bar(xx + 0.2, pcl[order], 0.4, label="cloud=0.25", color="#2563eb")
-    ax3.set_xticks(xx); ax3.set_xticklabels([CLASSES[i] for i in order], rotation=40, ha="right")
-    ax3.set_ylabel("per-class accuracy"); ax3.set_title("Which land covers collapse first under cloud")
+    # With many classes (e.g. RESISC45's 45) a full bar chart is unreadable; show
+    # the 12 most-collapsed and 12 most-robust so the spread stays legible.
+    if len(order) > 26:
+        sel = np.concatenate([order[:12], order[-12:]])
+    else:
+        sel = order
+    fig3, ax3 = plt.subplots(figsize=(max(8, len(sel) * 0.42), 4))
+    xx = np.arange(len(sel))
+    ax3.bar(xx - 0.2, pcc[sel], 0.4, label="clean", color="#16a34a")
+    ax3.bar(xx + 0.2, pcl[sel], 0.4, label="cloud=0.25", color="#2563eb")
+    ax3.set_xticks(xx); ax3.set_xticklabels([classes[i] for i in sel], rotation=55, ha="right", fontsize=7)
+    ax3.set_ylabel("per-class accuracy")
+    ttl = "Which classes collapse first under cloud"
+    ax3.set_title(ttl + (" (12 most-collapsed + 12 most-robust)" if len(sel) < len(order) else ""))
     ax3.legend(fontsize=8); fig3.tight_layout(); fig3.savefig(out / "track_c_perclass.png", dpi=130); plt.close(fig3)
 
     for ax in AXES:
@@ -369,16 +461,21 @@ def write_outputs(args, agg):
                 "conf_err": _m(agg["axes"][ax][str(lvl)]["raw"], "conf_err")}
 
     (out / "summary.json").write_text(json.dumps(summ, indent=2, default=lambda o: o))
-    _write_md(out, summ, agg)
+    _write_md(out, summ, agg, classes)
 
 
-def _write_md(out, summ, agg):
-    L = ["# Track C depth pass (A3) — results\n"]
+def _write_md(out, summ, agg, classes=CLASSES):
+    ds = summ.get("dataset", "eurosat")
+    cname = {"eurosat": "EuroSAT-C", "resisc45": "RESISC45-C"}.get(ds, f"{ds}-C")
+    L = [f"# Track C depth pass (A3) — results ({ds}, {summ.get('n_classes', len(classes))} classes)\n"]
     ca, cc = summ["clean_acc"]
     L.append(f"Small from-scratch **ResNet** + geometric augmentation, {summ['epochs']} epochs, "
-             f"train {summ['subsample']}, seeds {summ['seeds']}.\n")
-    L.append(f"**Clean test accuracy: {ca:.3f} ± {cc:.3f}** "
-             f"(the first-pass 1-block CNN reached ~0.75; this ResNet should be more credible).\n")
+             f"train {summ['subsample']}, seeds {summ['seeds']}. Dataset: **{ds}**.\n")
+    L.append(f"**Clean test accuracy: {ca:.3f} ± {cc:.3f}**"
+             + (" (the first-pass 1-block CNN reached ~0.75; this ResNet should be more credible)."
+                if ds == "eurosat" else
+                f" (chance floor = {1.0/summ.get('n_classes', len(classes)):.3f} for"
+                f" {summ.get('n_classes', len(classes))} classes).") + "\n")
     all_ce = [d["conf_err"] for ax in summ["axes"].values() for d in ax.values()] \
         + [d["conf_err"] for d in summ["corruptions"].values()]
     all_ece = [d["ece_raw"] for ax in summ["axes"].values() for d in ax.values()] \
@@ -397,7 +494,7 @@ def _write_md(out, summ, agg):
              f"{worst[1]['ece_raw']:.3f} (raw) → {worst[1]['ece_T']:.3f} (scaled). "
              f"A single clean-fit temperature cannot fix overconfidence under distribution shift — "
              f"the kept negative result, and the vision analog of Track E's model-dependent mitigation.\n")
-    L.append("\n## EuroSAT-C real corruptions (B3)\n")
+    L.append(f"\n## {cname} real corruptions (B3)\n")
     L.append("| corruption | accuracy | ECE (raw) | ECE (+temp) | conf-err |")
     L.append("|---|---|---|---|---|")
     for c, d in summ["corruptions"].items():
@@ -418,9 +515,9 @@ def _write_md(out, summ, agg):
     L.append("Classes by accuracy drop under cloud=0.25 (largest first):\n")
     L.append("| class | clean | cloud=0.25 | drop |\n|---|---|---|---|")
     for i in order:
-        L.append(f"| {CLASSES[i]} | {pcc[i]:.3f} | {pcl[i]:.3f} | {drop[i]:.3f} |")
-    L.append("\nCaveat: one dataset, from-scratch/CPU-small, synthetic axes are proxies "
-             "(EuroSAT-C corruptions are standard but still not radiative-transfer physics). "
+        L.append(f"| {classes[i]} | {pcc[i]:.3f} | {pcl[i]:.3f} | {drop[i]:.3f} |")
+    L.append(f"\nCaveat: single dataset ({ds}), from-scratch/CPU-small, synthetic axes are proxies "
+             f"({cname} corruptions are standard but still not radiative-transfer physics). "
              "Diagnostic, not a remote-sensing SOTA claim.\n")
     (out / "summary.md").write_text("\n".join(L))
 
