@@ -168,7 +168,14 @@ def load_track_e(results_dir: Path):
                "ab_unans_abstain": cell("abstain/unanswerable").get("abstain")}
         rec["n_items"] = d.get("n_items"); rec["n_seeds"] = d.get("n_seeds")
         models.append(rec)
-    return models, skipped
+    # Dedupe by model label, keeping the largest-n run (an n=200 expansion supersedes
+    # an earlier n=20 run of the same model rather than listing both).
+    best = {}
+    for m in models:
+        k = m["label"]
+        if k not in best or (m.get("n_items") or 0) > (best[k].get("n_items") or 0):
+            best[k] = m
+    return sorted(best.values(), key=lambda m: m["label"]), skipped
 
 
 # --------------------------------------------------------------------------
