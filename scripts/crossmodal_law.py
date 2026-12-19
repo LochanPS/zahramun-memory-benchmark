@@ -279,11 +279,19 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
                "Needs torch/stable-baselines3 + a trained checkpoint to run (see "
                "docs/LIMITATIONS.md §3).\n")
     L.append(rl_item)
-    L.append("2. **A non-EO vision dataset** (CIFAR-10-C) to show the severe-regime gating "
-             "holds outside Earth observation.\n")
-    L.append("3. **A pretrained backbone** (GPU) to rule out a small-from-scratch-model artifact.\n")
-    L.append("4. **A label-free detector** that fires exactly in the high-U region — the "
-             "instrument that would let one *predict* the confidently-blind regime without labels.\n")
+    L.append("2. **A non-EO vision dataset** — *done* (CIFAR-10, GPU): calibration still breaks "
+             "under shift, but the model goes under-confident rather than confidently wrong, so "
+             "the confidently-*blind* direction is sharper on EO here (results/track_c_gpu). Real "
+             "CIFAR-10-C is the remaining check.\n")
+    L.append("3. **A pretrained backbone** — *done* (ImageNet ResNet-50, GPU): still confidently "
+             "blind on EO (EuroSAT confident-error 0.44), so not a small-model artifact; a stronger "
+             "backbone reduces but does not eliminate it (results/track_c_gpu).\n")
+    L.append("4. **A label-free detector / fix** that fires in the high-U region — *partially "
+             "done*: a K=5 deep-ensemble's disagreement (mutual information) is label-free and "
+             "restores usable uncertainty on moderate corruptions, but it too fails in the most "
+             "severe regime (members share blind spots, MI collapses) — the information bottleneck "
+             "applied to the fix itself. See results/track_c_ensemble/. A cheaper single-model "
+             "OOD/energy detector is the next probe.\n")
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 

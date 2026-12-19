@@ -247,6 +247,25 @@ negative/qualified results held together:
 > that modality's actual failure mode *and verified under shift.* That is the
 > throughline across all three pillars.
 
+**Does an information-tracking fix work? Partially — and the limit is itself the
+theory.** Theory (§7) says the escape from the single-temperature impossibility is a
+correction that *tracks the surviving information*. We tested the canonical one — a
+**deep ensemble** (K=5), whose member **disagreement (mutual information)** is a
+label-free out-of-distribution signal ([`results/track_c_ensemble/summary_eurosat_scratch.md`](../results/track_c_ensemble/summary_eurosat_scratch.md),
+[`notebooks/colab_ensemble_fix.py`](../notebooks/colab_ensemble_fix.py)). On **moderate**
+EuroSAT-C corruptions it genuinely restores usable uncertainty where a clean-fit
+temperature could not (pixelate confident-error 0.31 → 0.19; contrast 0.24 → 0.17).
+But on the **most severe** noise corruptions it barely helps (gaussian/impulse
+confident-error stays ≈0.58, ECE unchanged), because the members — trained on the same
+clean data — make **correlated** errors and stop disagreeing (MI ≈ 0.06). So the fix is
+*partial*: it works where enough signal survives for independently-trained models to
+diverge, and **fails in the regime where the corruption destroys the signal so
+thoroughly that the detector signal itself collapses** — the data-processing/Fano
+account of §7 applied to the fix, not just the failure. There is no free lunch: even
+the right-*shaped* fix is bounded by the surviving information. (A single dataset /
+from-scratch probe; ensembles of same-data models are close to the best case for
+disagreement, so diversity-forcing or direct OOD methods are the natural next test.)
+
 ---
 
 ## 7. Theory and an exact toy — why it happens, and the proof one knob can't fix it

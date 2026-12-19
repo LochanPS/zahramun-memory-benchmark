@@ -35,8 +35,8 @@ Plotted as realized **competence loss (1−C)** on x against **unwarranted confi
 
 1. **RL's confidence leg — broaden it.** It is now run (3 seeds, frame-stack PPO, noise) and in Panel B, but on a single architecture and mechanism, and competence does not reach chance. Add mechanisms (dropout/dynamics) and architectures (LSTM/Transformer) to show the commit-when-uninformed shape is not a one-off.
 
-2. **A non-EO vision dataset** (CIFAR-10-C) to show the severe-regime gating holds outside Earth observation.
+2. **A non-EO vision dataset** — *done* (CIFAR-10, GPU): calibration still breaks under shift, but the model goes under-confident rather than confidently wrong, so the confidently-*blind* direction is sharper on EO here (results/track_c_gpu). Real CIFAR-10-C is the remaining check.
 
-3. **A pretrained backbone** (GPU) to rule out a small-from-scratch-model artifact.
+3. **A pretrained backbone** — *done* (ImageNet ResNet-50, GPU): still confidently blind on EO (EuroSAT confident-error 0.44), so not a small-model artifact; a stronger backbone reduces but does not eliminate it (results/track_c_gpu).
 
-4. **A label-free detector** that fires exactly in the high-U region — the instrument that would let one *predict* the confidently-blind regime without labels.
+4. **A label-free detector / fix** that fires in the high-U region — *partially done*: a K=5 deep-ensemble's disagreement (mutual information) is label-free and restores usable uncertainty on moderate corruptions, but it too fails in the most severe regime (members share blind spots, MI collapses) — the information bottleneck applied to the fix itself. See results/track_c_ensemble/. A cheaper single-model OOD/energy detector is the next probe.
