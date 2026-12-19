@@ -362,12 +362,20 @@ def _verdict(summ):
     d_aurc = np.mean([s["T"]["aurc"] - e["aurc_unc"] for _, s, e in sev])
     d_ce = np.mean([s["T"]["conf_err"] - e["conf_err"] for _, s, e in sev])
     d_ece = np.mean([s["T"]["ece"] - e["ece"] for _, s, e in sev])
+    mi_sev = np.mean([e["mean_mi"] for _, s, e in sev])
     print(f"  [VERDICT over {len(sev)} severe conditions] ensemble vs single+T: "
-          f"ΔAURC={d_aurc:+.3f} ΔconfErr={d_ce:+.3f} ΔECE={d_ece:+.3f}  "
-          f"(positive = ensemble better; AURC is the key selective-prediction metric)")
-    print("  -> " + ("FIX WORKS: ensemble restores usable uncertainty where temperature could not."
-                     if d_aurc > 0.02 else
-                     "HONEST NEGATIVE: ensemble did not clearly beat single+T here — report as-is."))
+          f"ΔAURC={d_aurc:+.3f} ΔconfErr={d_ce:+.3f} ΔECE={d_ece:+.3f}  meanMI={mi_sev:.3f}  "
+          f"(positive Δ = ensemble better; AURC is the key selective-prediction metric)")
+    # Graded + honest: a marginal average can hide "helps on moderate, fails on severe".
+    if d_aurc > 0.10:
+        v = "STRONG: the ensemble clearly restores usable uncertainty under severe shift."
+    elif d_aurc > 0.02:
+        v = ("PARTIAL: the ensemble helps, but modestly — likely clear on moderate corruptions "
+             "and weak on the most severe (check per-row; low meanMI = members share blind spots, "
+             "so the detector signal itself degrades). Report the split, not the average.")
+    else:
+        v = "NEGLIGIBLE/NEGATIVE: ensemble did not beat single+T here — report as-is."
+    print(f"  -> {v}")
 
 
 def _fig(summ):
