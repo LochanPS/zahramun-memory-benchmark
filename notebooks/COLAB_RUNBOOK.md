@@ -1,0 +1,126 @@
+# Colab / Kaggle run kit — the two compute jobs this container can't do
+
+This container has no GPU and can't install torch (the CPU-wheel host is proxy-blocked),
+so two high-value pieces are blocked here but trivial on a free Colab/Kaggle GPU (both
+ship torch). Running these closes the three biggest remaining objections in
+[`docs/LIMITATIONS.md`](../docs/LIMITATIONS.md).
+
+| job | what it delivers | kills which limitation | runtime |
+|---|---|---|---|
+| **A · RL confidence leg** | the 3rd modality in the headline Panel B (policy entropy as the RL "confidence") | §3 "RL is a half-leg" | ~5–10 min (CPU-fine) |
+| **B · pretrained vision** | confident-blindness on a pretrained ResNet-50 **and** on CIFAR-10 (non-EO) | §5 "small from-scratch model" + §6 "EO-only" | ~20–40 min (T4 GPU) |
+
+Branch for everything: **`claude/festive-fermat-rg0ooj`**. Repo:
+`github.com/LochanPS/zahramun-memory-benchmark`.
+
+---
+
+## 0 · Setup cell (run first, on Colab or Kaggle)
+
+On **Colab**: Runtime → Change runtime type → **GPU** (T4). On **Kaggle**: Session
+options → Accelerator **GPU T4 ×1**, Internet **On**.
+
+```bash
+# If the repo is private, put a GitHub token in the URL:
+#   https://<YOUR_PAT>@github.com/LochanPS/zahramun-memory-benchmark.git
+!git clone --branch claude/festive-fermat-rg0ooj --depth 1 \
+    https://github.com/LochanPS/zahramun-memory-benchmark.git
+%cd zahramun-memory-benchmark
+!pip -q install gymnasium "stable-baselines3>=2.3" "sb3-contrib>=2.3" timm
+```
+
+---
+
+## A · RL confidence leg  (completes the headline Panel B)
+
+This trains one frame-stack PPO agent on the **clean** beacon, then evaluates it under
+rising observation noise, logging the policy's action-distribution entropy as the RL
+confidence signal. torch is already present on Colab/Kaggle, which is the only reason
+it can't run in the research container.
+
+```bash
+!PYTHONPATH=. python scripts/rl_confidence.py --timesteps 200000 --episodes 100
+```
+
+**Outputs** → `results/track_b_confidence/summary.json`, `confidence.png`, `summary.md`.
+
+**What "going well" looks like** (watch the printed lines, one per noise level):
+- `intensity=0.0` **win ≳ 0.85** — the agent actually learned (if it's near 0.2, the
+  training didn't take; re-run with `--timesteps 400000`).
+- As intensity rises, **win / competence fall** (expected — the input is degrading).
+- The telling column is **commitment**: if `commit_on_loss` stays high (≈0.6–1.0) while
+  competence falls, that's the RL face of confident blindness (keeps acting decisively
+  while failing). If commitment drops as competence falls, the policy hedges. **Either
+  result is real and publishable** — we report what it does.
+
+---
+
+## B · pretrained vision  (kills the small-model + EO-only objections)
+
+```bash
+!PYTHONPATH=. python notebooks/kaggle_pretrained_vision.py
+```
+
+Config knobs are at the top of that file (`DATASETS`, `BACKBONES`, `SEEDS`, `EPOCHS`,
+`SUBSAMPLE`). Defaults = `{eurosat, resisc45, cifar10} × {scratch, resnet50}`, tuned to
+finish in one free GPU session. To go faster for a first look, edit the top to
+`DATASETS=["cifar10"]`, `BACKBONES=["resnet50"]`, `SEEDS=[0]`.
+
+**Outputs** → `summary_<dataset>_<backbone>.json` (+ a couple of PNGs) in
+`/kaggle/working` (Kaggle) or the repo dir (Colab).
+
+**What "going well" looks like:**
+- **Clean accuracy high** on the pretrained net: EuroSAT/RESISC45 resnet50 **> 0.95**,
+  CIFAR-10 resnet50 **> 0.85**. (If clean acc is near chance, something's off — tell me.)
+- Under **severe** corruption, accuracy collapses **but** ECE and the confident-error
+  rate climb toward ~0.8–0.9 — i.e. the pretrained, non-EO model is *also* confidently
+  blind. That's the objection-killer.
+- **Temperature scaling** (`ece_T` vs `ece_raw`): fixes clean ECE, barely helps (or
+  worsens) under severe shift — same negative result as the CPU run.
+
+If even one `(dataset, backbone)` shows that shape, the small-model / EO-only objections
+are answered. If the pretrained model does NOT go confidently blind, that's an important
+honest negative — send it either way.
+
+---
+
+## How to get the results back to me, and how I track them
+
+Pick whichever is easier — **both let me verify and fold the numbers into the report,
+site, and the cross-modal law figure:**
+
+**Option 1 — download & drop in chat (simplest, no tokens).**
+On Kaggle: right panel → **Output** → download the `summary_*.json`, `*.png`, and
+`results/track_b_confidence/*`. On Colab: the files browser (left) → download the same.
+Then just attach them in this chat. I'll sanity-check the numbers, regenerate the
+figures, and commit them to the branch.
+
+**Option 2 — push from the notebook (I pull & verify myself).**
+Add a final cell (needs a fine-grained GitHub PAT with *Contents: read/write* on this
+repo; delete it after):
+
+```bash
+!git config user.email "you@example.com" && git config user.name "colab"
+!git add -f results/track_b_confidence notebooks/summary_*.json *.png 2>/dev/null; \
+ git commit -m "GPU results: RL confidence leg + pretrained vision" && \
+ git push https://<YOUR_PAT>@github.com/LochanPS/zahramun-memory-benchmark.git \
+   HEAD:claude/festive-fermat-rg0ooj
+```
+Then tell me "pushed" and I'll pull, verify, and integrate.
+
+**On monitoring, honestly:** I can't watch your Colab/Kaggle session live — I only see
+this repo and this chat. So the scripts are built to *self-report health* (the
+"what-going-well-looks-like" lines above) for you to eyeball live, and they assert on
+obviously-broken states. When the results reach me (Option 1 or 2), I verify them
+against what the theory predicts (e.g. severe-regime confident blindness, temperature
+failing under shift), flag anything that looks wrong, and integrate the good ones. If
+you push intermediate results mid-way, I can pull and check those too.
+
+---
+
+## Not a Colab/Kaggle job (for completeness)
+
+**command-a n=200** (the headline fabricator) is an *API* run, not GPU — it's blocked
+only because the proxy's Cohere key is a trial key capped at 1000/month, exhausted at
+220 calls. If you add a fresh Cohere key here (I'll open the secure form), I finish it
+in this container in ~15 min; Colab won't help with it.
