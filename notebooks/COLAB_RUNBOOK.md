@@ -88,6 +88,30 @@ honest negative — send it either way.
 
 ---
 
+## C · the "fix that works" — deep ensemble (the capstone)
+
+This is the one that turns the project from *"here's a problem + why the easy fix fails"*
+into *"...and here's a fix that works."* It trains K=5 models and uses their
+**disagreement** (mutual information) as a label-free uncertainty signal, then checks
+whether that restores usable uncertainty under corruption where a single temperature
+could not.
+
+```bash
+!PYTHONPATH=. python notebooks/colab_ensemble_fix.py
+```
+
+Defaults: EuroSAT, from-scratch backbone, K=5 (~15–30 min on a T4). Config at the top
+(`DATASETS`, `BACKBONE`, `K`). **Outputs** → `results/track_c_ensemble/summary_*.json`
++ `ensemble_*.png`.
+
+**What "going well" looks like:** the script prints a `[VERDICT ...]` line over the
+severe corruptions — positive `ΔAURC`/`ΔconfErr`/`ΔECE` means the ensemble beats
+single+temperature, and it declares **FIX WORKS** if ΔAURC > 0.02. Watch for the
+ensemble's **MI rising with severity** (it knows it's out-of-distribution) while the
+single model's confidence stays flat. An **honest negative** (ensemble doesn't beat
+single+T — e.g. if the members make correlated errors) is a real result too; send it
+either way.
+
 ## How to get the results back to me, and how I track them
 
 Pick whichever is easier — **both let me verify and fold the numbers into the report,
