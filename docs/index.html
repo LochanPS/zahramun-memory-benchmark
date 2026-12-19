@@ -298,7 +298,7 @@
   standard <b>EuroSAT-C</b> real corruptions its mean accuracy falls to <b>0.41</b>, and under heavy synthetic
   noise to ≈0.09 — yet it keeps assigning ≥0.9 confidence to most of the images it gets wrong. The failure is not
   that it fails; it is that <i>its confidence does not warn you.</i> The same pattern held for a much smaller CNN,
-  so it is a property of the task, not the backbone.</p>
+  so it is a property of the task, not the backbone — and a GPU run of an ImageNet-pretrained ResNet-50 confirms it.</p>
 
   <div class="tablewrap">
     <table>
@@ -316,11 +316,26 @@
     <figcaption>Real EuroSAT-C corruptions: accuracy falls and ECE rises. Temperature scaling (fitted on clean data)
     fixes in-distribution calibration but does not recover it under corruption.</figcaption></figure>
 
-  <div class="caveat"><b>Honest framing.</b> One dataset, from-scratch and CPU-small by design, so absolute accuracy
-  is modest and the synthetic axes are proxies (EuroSAT-C corruptions are standard but not radiative-transfer
-  physics). The result is the <i>shape</i> — a monotone collapse with confidence that does not track it — and the
-  kept negative result that a single clean-fit temperature does not survive distribution shift
-  (e.g. gaussian_noise ECE 0.748 → 0.756). Diagnostic, not a remote-sensing SOTA claim.</div>
+  <div class="card reveal" style="margin-top:14px">
+    <h3>GPU replication — pretrained backbone + a non-EO dataset</h3>
+    <p class="note">To rule out "small-from-scratch-model artifact" and "EO-only," the same pipeline was run on a free
+    GPU with an <b>ImageNet-pretrained ResNet-50</b> across EuroSAT, RESISC45 and <b>CIFAR-10</b> (natural images),
+    3 seeds. Two honest conclusions:</p>
+    <ul class="note" style="margin:10px 0 0 18px; line-height:1.7">
+      <li><b>Small-model objection answered.</b> The strong pretrained model (clean acc 0.975 EuroSAT) is <i>still</i>
+      confidently blind under severe corruption (confident-error <b>0.44</b>; temperature scaling still fails) —
+      though less than the from-scratch model (0.90 → 0.44): a better backbone <i>reduces but does not eliminate</i> it.</li>
+      <li><b>Honest generality twist.</b> On non-EO CIFAR-10, calibration still breaks under shift (ECE up to ~0.46),
+      but the model becomes <i>under-confident</i> rather than confidently wrong (confident-error ≈0.09) — the
+      dangerous confidently-<i>wrong</i> direction is, in this setup, sharper on Earth observation than on natural images.</li>
+    </ul>
+  </div>
+
+  <div class="caveat"><b>Honest framing.</b> CPU results are one dataset, from-scratch and small by design; the GPU
+  replication above adds a pretrained backbone and a second (non-EO) domain. The result is the <i>shape</i> — a
+  monotone collapse with confidence that does not track it — and the kept negative result that a single clean-fit
+  temperature does not survive distribution shift (e.g. gaussian_noise ECE 0.748 → 0.756). Diagnostic, not a
+  remote-sensing SOTA claim.</div>
 </div></section>
 
 <section id="rag"><div class="wrap reveal">
