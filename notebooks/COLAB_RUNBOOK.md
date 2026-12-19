@@ -5,10 +5,14 @@ so two high-value pieces are blocked here but trivial on a free Colab/Kaggle GPU
 ship torch). Running these closes the three biggest remaining objections in
 [`docs/LIMITATIONS.md`](../docs/LIMITATIONS.md).
 
-| job | what it delivers | kills which limitation | runtime |
-|---|---|---|---|
-| **A · RL confidence leg** | the 3rd modality in the headline Panel B (policy entropy as the RL "confidence") | §3 "RL is a half-leg" | ~5–10 min (CPU-fine) |
-| **B · pretrained vision** | confident-blindness on a pretrained ResNet-50 **and** on CIFAR-10 (non-EO) | §5 "small from-scratch model" + §6 "EO-only" | ~20–40 min (T4 GPU) |
+| job | what it delivers | kills which limitation | runtime | status |
+|---|---|---|---|---|
+| **A · RL confidence leg** | the 3rd modality in the headline Panel B (policy entropy as the RL "confidence") | §3 "RL is a half-leg" | ~5–10 min (CPU-fine) | ✅ **DONE** (3 seeds, integrated — win 0.92→0.70 while commitment rises 0.60→0.71) |
+| **B · pretrained vision** | confident-blindness on a pretrained ResNet-50 **and** on CIFAR-10 (non-EO) | §5 "small from-scratch model" + §6 "EO-only" | ~20–40 min (T4 GPU) | ⬜ **the remaining job** |
+
+> **Task A is already complete** — the RL confidence leg was run and folded into the
+> cross-modal law (`results/track_b_confidence/`). You only need **Task B** below. The
+> Task A steps are kept for reproducibility; re-run only to add seeds or mechanisms.
 
 Branch for everything: **`claude/festive-fermat-rg0ooj`**. Repo:
 `github.com/LochanPS/zahramun-memory-benchmark`.
