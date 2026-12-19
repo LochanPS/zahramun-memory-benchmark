@@ -119,6 +119,28 @@ kept, and is the vision analog of Pillar E's model-dependent mitigation.
 (accuracy drops 0.95 and 0.88), while `Industrial` and `SeaLake` stay robust —
 degradation is not uniform across land covers.
 
+**GPU replication — pretrained backbone + a non-EO dataset.** To answer "maybe it's a
+small-from-scratch-model artifact" and "maybe it's EO-only," the identical pipeline was
+run on a free GPU with an **ImageNet-pretrained ResNet-50** across EuroSAT, RESISC45
+and **CIFAR-10** (natural images), 3 seeds ([`results/track_c_gpu/summary.md`](../results/track_c_gpu/summary.md)):
+
+| dataset | backbone | clean acc | peak confident-error under degradation |
+|---|---|---|---|
+| EuroSAT | ResNet-50 (pretrained) | 0.975 | **0.44** |
+| RESISC45 | ResNet-50 (pretrained) | 0.863 | 0.17 |
+| CIFAR-10 (non-EO) | ResNet-50 (pretrained) | 0.932 | 0.09 |
+
+Two honest conclusions: (1) **the small-model objection is answered** — a strong,
+well-calibrated pretrained ResNet-50 is *still* confidently blind on EO imagery under
+severe corruption (confident-error 0.44 on EuroSAT; temperature scaling still fails),
+though it is **less** so than the from-scratch model (EuroSAT 0.90 → 0.44), i.e. a
+better backbone *reduces but does not eliminate* the failure. (2) **An honest
+refinement on generality:** on non-EO CIFAR-10 calibration still breaks under shift
+(ECE up to ~0.46), but the model becomes **under-confident** rather than confidently
+wrong (confident-error ~0.09) — so the dangerous confidently-*wrong* direction is, in
+this setup, sharper on Earth observation than on natural images. We report that split
+rather than flatten it into "reproduces everywhere."
+
 ---
 
 ## 4. Pillar E — abstention under unanswerable retrieval (RAG)
@@ -160,6 +182,13 @@ gemini's *abstain*-regime cells were cut off by Google's daily free-tier quota a
 calls, so the abstain-fix story stays at n=20. These are provider free-tier caps, not
 methodology limits; the committed harness reruns to n=200 on both regimes with
 paid/fresh keys.
+
+A probe across more models ([`results/track_e_provider_probe.md`](../results/track_e_provider_probe.md))
+sharpens the *system-specific* claim: on the standard prompt, **gemini, qwen-3.8-27b
+and gpt-oss-120b all correctly abstain** on unanswerable items — it is **command-a**
+that is the outlier fabricator. So confident fabrication under unanswerable retrieval
+is real but **not the default** across models; which models fail is the finding, not
+that all do.
 
 ---
 
