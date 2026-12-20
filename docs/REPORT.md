@@ -14,8 +14,9 @@
 This document is the narrative synthesis. Every number traces to a committed
 artifact via [`docs/RESULTS_MANIFEST.md`](RESULTS_MANIFEST.md); every result
 regenerates via [`reproduce.sh`](../reproduce.sh). The information-theoretic basis
-is §7 ([`docs/THEORY.md`](THEORY.md)); statistical power and limitations are stated
-explicitly in §5 and §8 ([`docs/LIMITATIONS.md`](LIMITATIONS.md)), not buried.
+is §7 ([`docs/THEORY.md`](THEORY.md)); related work and positioning are in §8; statistical
+power and limitations are stated explicitly in §5 and §9 ([`docs/LIMITATIONS.md`](LIMITATIONS.md)),
+not buried.
 
 ---
 
@@ -361,7 +362,83 @@ RL in the decoupling panel rather than leaving it competence-only.
 
 ---
 
-## 8. Limitations
+## 8. Related work — what is known, and what is new here
+
+This study deliberately reuses well-understood phenomena; the contribution is their
+*unification* and the *fix-limit* result, not the individual observations. We state the
+prior art plainly. (Citations here were drawn from abstracts during a Dec-2026 literature
+scan; verify specifics against the full papers before publication.)
+
+**Calibration under distribution shift.** Ovadia et al. (2019, "Can you trust your
+model's uncertainty?") is canonical: accuracy and calibration both degrade under shift,
+and in-distribution calibration gains — including temperature scaling (Guo et al. 2017) —
+do not transfer. Later work refines this: post-hoc calibration helps less as shift grows
+and can *underperform an uncalibrated model* under severe shift (arXiv 2506.09593,
+2507.07780), and newer/foundation backbones decay less and can even be *under*-confident
+— which matches our CIFAR-10 refinement. A theoretical account of temperature scaling's
+limits for overlapping distributions exists (arXiv 2306.00740). **Our addition (§7):** a
+self-contained impossibility result — the residual error of *any* single global
+temperature is lower-bounded by the variance of the per-input optimal temperature — plus
+an exact toy that instantiates it. We do not claim the broad phenomenon as novel.
+
+**Ensembles for uncertainty.** Deep ensembles (Lakshminarayanan et al. 2017) are the
+standard baseline and the most robust under shift in Ovadia et al. But a NeurIPS 2022
+study (da18c47…) shows ensemble *diversity* does not drive OOD benefit and a larger single
+model can match ensembles — gains require *diverse errors*. **Our vision result is a
+direct instance:** under severe corruption the members make correlated errors (mutual
+information collapses) and the ensemble fix becomes only partial — consistent with, and
+mechanistically explained by, that prior finding.
+
+**Abstention and hallucination in LLMs / RAG.** A large 2024–2026 literature studies when
+models should refuse. "Don't Hallucinate, Abstain" (ACL 2024) catalogs
+calibration/prompting/self-consistency baselines and notes their instability and reliance
+on unreliable self-evaluation; "Know Your Limits" (arXiv 2407.18418) surveys abstention;
+AbstentionBench (2025) finds reasoning fine-tuning *hurts* abstention; Conformal Abstention
+(arXiv 2405.01563) adds guarantees via self-consistency. For RAG, arXiv 2409.11242 shows
+models lean on *parametric* knowledge even with retrieval, and — most relevant — GRAB-RAG
+(arXiv 2608.22228) reports prompt-based abstention fails under misleading context while an
+NLI verifier recovers coverage *except when parametric memory and the misleading passage
+agree on the same wrong answer*. **Our RAG results reproduce exactly this structure**
+(self-consistency fails on consistent fabrication; the verifier works on ungrounded
+fabrication but is fooled by collusion) and place it inside the cross-modal frame.
+
+**Memory in partially observed RL.** POPGym (arXiv 2303.01859) benchmarks memory
+architectures and finds RNNs often *surpass* transformers in RL — in tension with our
+retention-crossover observation — while "Rethinking Transformers in Solving POMDPs"
+(arXiv 2405.17358) argues transformers struggle on some POMDPs and "Fast and Forgetful
+Memory" (arXiv 2310.04128) proposes stronger baselines. We therefore treat our RL leg as a
+*qualitative parallel*, not a memory-architecture claim, and flag this tension explicitly
+(§9).
+
+**Cross-modal / confidence–competence decoupling (concurrent).** The decoupling we study
+is being reported concurrently in other modalities: a 2026 clinical-VQA study
+(arXiv 2606.16583) finds "accuracy collapses when the correct answer is removed, but
+uncertainty does not rise to match"; VL-Calibration (arXiv 2604.09529) decouples visual vs
+reasoning confidence; unified multimodal-uncertainty work (UMUI/CLUE) extends calibration
+across text/audio/video. These are largely VLM-centric and single-domain. **Our breadth
+(RL + vision + RAG), the impossibility proof + toy, and especially the cross-modal
+unification of the *fix's* limit** — disagreement-based signals collapse the same way in
+vision and RAG, and external grounding works until corrupted — are, to our knowledge, not
+stated together elsewhere.
+
+**Information theory & selective prediction.** Fano's inequality is standard for error
+lower bounds (arXiv 1901.00555); recent work links conformal prediction and information
+theory to bound conditional entropy (arXiv 2405.02140). Our DPI/Fano use is an
+*application*, not new theory. For evaluation, selective classification has known metric
+pitfalls and a proposed AUGRC replacement (arXiv 2407.01032), and shift-aware selective
+prediction is emerging (arXiv 2405.05160, 2510.20242); we report AURC and note AUGRC as a
+planned addition (§9).
+
+**Positioning, in one line.** Each pillar individually re-expresses a known effect. The
+contribution is **(i)** one honest operational lens applied blind across three disparate
+modalities, **(ii)** a clean single-temperature impossibility result with an exact toy,
+and **(iii)** the cross-modal *fix-limit* finding — internal-agreement fixes share the
+model's blind spot and fail where it matters, while external grounding escapes it until the
+grounding itself is corrupted.
+
+---
+
+## 9. Limitations
 
 The full, itemized reviewer critique — each weakness with severity and the concrete
 fix underway — is in [`docs/LIMITATIONS.md`](LIMITATIONS.md). In brief:
@@ -377,9 +454,9 @@ fix underway — is in [`docs/LIMITATIONS.md`](LIMITATIONS.md). In brief:
   which bounds absolute performance but not the reliability *shape*, which is the
   object of study.
 
-## 9. Reproducibility
+## 10. Reproducibility
 
-`reproduce.sh env|B|C|E|S` regenerates each pillar and the synthesis;
+`reproduce.sh env|B|C|E|T|S` regenerates each pillar, the theory toy, and the synthesis;
 `docs/RESULTS_MANIFEST.md` maps every committed artifact to its exact command,
 seed count, and the claim it supports. Training is CPU-only; no GPU and no secrets
 are required (Pillar E reads its API key from the environment at run time).
