@@ -286,12 +286,15 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
     L.append("3. **A pretrained backbone** — *done* (ImageNet ResNet-50, GPU): still confidently "
              "blind on EO (EuroSAT confident-error 0.44), so not a small-model artifact; a stronger "
              "backbone reduces but does not eliminate it (results/track_c_gpu).\n")
-    L.append("4. **A label-free detector / fix** that fires in the high-U region — *partially "
-             "done*: a K=5 deep-ensemble's disagreement (mutual information) is label-free and "
-             "restores usable uncertainty on moderate corruptions, but it too fails in the most "
-             "severe regime (members share blind spots, MI collapses) — the information bottleneck "
-             "applied to the fix itself. See results/track_c_ensemble/. A cheaper single-model "
-             "OOD/energy detector is the next probe.\n")
+    L.append("4. **A label-free disagreement fix** — *tested cross-modally, same limit both ways*. "
+             "Vision: a K=5 ensemble's disagreement (MI) restores usable uncertainty on moderate "
+             "corruptions but collapses in the severe regime (results/track_c_ensemble/). RAG: the "
+             "analog, self-consistency (sample K, abstain on disagreement), fails outright — "
+             "Qwen2.5-3B fabricates 100% of unanswerable items and its samples agree perfectly on "
+             "the fabrications (results/track_e_selfconsistency/). When a system is confidently "
+             "wrong it is *consistently* wrong, so disagreement-based detectors can't catch it — "
+             "the information bottleneck applied to the fix. External grounding (abstain prompt / "
+             "verifier / OOD score), not internal agreement, is the next probe.\n")
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 
