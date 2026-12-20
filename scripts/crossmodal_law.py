@@ -293,8 +293,11 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
              "Qwen2.5-3B fabricates 100% of unanswerable items and its samples agree perfectly on "
              "the fabrications (results/track_e_selfconsistency/). When a system is confidently "
              "wrong it is *consistently* wrong, so disagreement-based detectors can't catch it — "
-             "the information bottleneck applied to the fix. External grounding (abstain prompt / "
-             "verifier / OOD score), not internal agreement, is the next probe.\n")
+             "the information bottleneck applied to the fix. **External grounding does work** "
+             "(results/track_e_verifier/): an independent NLI verifier abstains on 68.5% of RAG "
+             "fabrications (1.00->0.315 wrong) where self-consistency caught 0% — but it is fooled "
+             "when a misleading passage *states* the wrong answer (collusion, wrong stays 0.70). "
+             "Reliability needs a signal *outside the blind spot*, independent and uncorrupted.\n")
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 

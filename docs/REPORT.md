@@ -281,6 +281,28 @@ the external one — the explicit abstain prompt (§4) — reinforcing that the 
 match the failure mode, and that **grounding in external evidence, not internal
 agreement, is what escapes the model's own blind spot.**
 
+**The affirmative fix: an external-grounding verifier — and its own honest limit.** We
+then tested external grounding directly ([`results/track_e_verifier/summary.md`](../results/track_e_verifier/summary.md),
+[`notebooks/colab_rag_verifier.py`](../notebooks/colab_rag_verifier.py)): an *independent*
+NLI verifier (DeBERTa-v3-MNLI, separate from the generator) checks whether the answer is
+entailed by the passage and abstains if not. **It works where internal disagreement
+failed:** on unanswerable questions it abstains on **68.5%** of the (consistent)
+fabrications, cutting fabrication **1.00 → 0.315**, because the fabricated answer is
+usually not entailed by the retrieval (detector AUROC 0.75; answerable cost small, acc
+0.75 → 0.705). **But it fails under collusion:** when a misleading passage *states* a
+plausible wrong answer (the stale condition), the wrong answer *is* entailed, so the
+verifier is fooled (fabrication stays 0.70, entailment-on-wrong 0.73) — reproducing the
+limit GRAB-RAG (arXiv 2608.22228) reports for NLI verifiers.
+
+> **The unifying principle.** A reliability signal helps only if it lives *outside the
+> failure's blind spot.* A single temperature is inside it (and provably can't fix it,
+> §7). Internal agreement — ensemble disagreement in vision, self-consistency in RAG —
+> *shares* the blind spot: a confidently-wrong system is *consistently* wrong, so the
+> signal collapses in the severe regime. External grounding *escapes* the blind spot and
+> works — until the grounding is itself corrupted (collusion), when it fails too. There is
+> no free lunch: reliability under information loss needs an **independent, uncorrupted**
+> signal, and every candidate fails exactly when that independence is lost.
+
 ---
 
 ## 7. Theory and an exact toy — why it happens, and the proof one knob can't fix it

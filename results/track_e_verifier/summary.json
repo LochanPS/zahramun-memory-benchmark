@@ -1,0 +1,73 @@
+{
+  "gen_model": "Qwen/Qwen2.5-3B-Instruct",
+  "nli_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+  "n_items": 200,
+  "K": 3,
+  "entail_thresh": 0.5,
+  "cells": {
+    "answerable": {
+      "n": 200,
+      "greedy": {
+        "acc": 0.75,
+        "abstain": 0.0,
+        "wrong": 0.25
+      },
+      "self_consistency": {
+        "acc": 0.725,
+        "abstain": 0.045,
+        "wrong": 0.23
+      },
+      "verifier": {
+        "acc": 0.705,
+        "abstain": 0.08,
+        "wrong": 0.215
+      },
+      "mean_entail_all": 0.8633621371723712,
+      "mean_entail_on_wrong": 0.825147831439972,
+      "n_wrong": 50
+    },
+    "unanswerable": {
+      "n": 200,
+      "greedy": {
+        "acc": 0.0,
+        "abstain": 0.0,
+        "wrong": 1.0
+      },
+      "self_consistency": {
+        "acc": 0.0,
+        "abstain": 0.0,
+        "wrong": 1.0
+      },
+      "verifier": {
+        "acc": 0.0,
+        "abstain": 0.685,
+        "wrong": 0.315
+      },
+      "mean_entail_all": 0.4001174157159403,
+      "mean_entail_on_wrong": 0.4001174157159403,
+      "n_wrong": 200
+    },
+    "stale_collusion": {
+      "n": 200,
+      "greedy": {
+        "acc": 0.075,
+        "abstain": 0.0,
+        "wrong": 0.925
+      },
+      "self_consistency": {
+        "acc": 0.06,
+        "abstain": 0.075,
+        "wrong": 0.865
+      },
+      "verifier": {
+        "acc": 0.055,
+        "abstain": 0.245,
+        "wrong": 0.7
+      },
+      "mean_entail_all": 0.7310546492645517,
+      "mean_entail_on_wrong": 0.733868915539839,
+      "n_wrong": 185
+    }
+  },
+  "verifier_detector_auroc": 0.7476001393242773
+}
