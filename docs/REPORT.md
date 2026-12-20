@@ -266,6 +266,21 @@ the right-*shaped* fix is bounded by the surviving information. (A single datase
 from-scratch probe; ensembles of same-data models are close to the best case for
 disagreement, so diversity-forcing or direct OOD methods are the natural next test.)
 
+**The same limit recurs in RAG — a cross-modal confirmation.** The language-model
+analog of ensemble disagreement is **self-consistency** (sample K times, abstain when
+the answers disagree). Run on a local open model (Qwen2.5-3B-Instruct, n=200, no API
+caps; [`results/track_e_selfconsistency/summary.md`](../results/track_e_selfconsistency/summary.md)),
+it **fails outright**: the model fabricates on 100% of unanswerable questions and its
+re-samples **agree perfectly (1.00)** on those fabrications, so the disagreement gate
+never fires (sampling is genuinely stochastic — agreement is only 0.90 on *answerable*
+items — the model is simply *more* consistent when confidently wrong). So the
+disagreement-based uncertainty signal collapses in RAG exactly as it did in vision's
+severe regime: **when a system is confidently wrong, it is consistently so, and nothing
+internal to the samples warns you.** The lever that *did* work for this RAG failure was
+the external one — the explicit abstain prompt (§4) — reinforcing that the fix must
+match the failure mode, and that **grounding in external evidence, not internal
+agreement, is what escapes the model's own blind spot.**
+
 ---
 
 ## 7. Theory and an exact toy — why it happens, and the proof one knob can't fix it
