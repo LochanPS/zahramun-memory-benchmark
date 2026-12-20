@@ -513,6 +513,13 @@
     disagreement gate never fires. When a system is confidently wrong, it is <i>consistently</i> so — nothing internal
     to the samples warns you. The lever that worked for RAG was the external one (the abstain prompt), reinforcing
     that grounding in external evidence, not internal agreement, is what escapes the model's own blind spot.</p>
+    <p class="note"><b>The affirmative fix — external grounding works (with its own limit).</b> An
+    <i>independent</i> NLI verifier that abstains when the answer isn't entailed by the passage <b>abstains on
+    68.5%</b> of RAG fabrications (fabrication 1.00 → 0.315) where self-consistency caught 0% — the fix that works.
+    But it is <b>fooled by collusion</b>: when a misleading passage <i>states</i> the wrong answer, the wrong answer
+    is entailed, so it stays wrong (0.70). The unifying principle: a reliability signal helps only if it lives
+    <i>outside the failure's blind spot</i> — a single temperature is inside it, internal agreement shares it, and
+    external grounding escapes it only until the grounding is itself corrupted. No free lunch.</p>
   </div>
 
   <div class="caveat"><b>What this is and isn't.</b> Three single-task instantiations, not three benchmarks. The
