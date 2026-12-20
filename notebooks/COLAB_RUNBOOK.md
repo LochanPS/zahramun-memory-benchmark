@@ -112,6 +112,29 @@ single model's confidence stays flat. An **honest negative** (ensemble doesn't b
 single+T — e.g. if the members make correlated errors) is a real result too; send it
 either way.
 
+## D · RAG at scale + a self-consistency fix (escapes the API caps)
+
+Runs an **open LLM locally on the GPU** (no API keys, no rate caps) on n=200 SQuAD
+items, and tests the RAG analog of the ensemble fix: **self-consistency** — sample the
+model K times and abstain when the answers disagree. The sharp question: when it
+fabricates on an unanswerable question, do its samples *agree* (confidently blind, like
+vision's severe regime) or *disagree* (so a self-consistency gate can catch it)?
+
+```python
+# after the clone/%cd cell:
+!pip -q install "transformers>=4.44" accelerate
+!PYTHONPATH=. python notebooks/colab_rag_selfconsistency.py
+```
+
+Default: `Qwen/Qwen2.5-3B-Instruct` (ungated, fits a free T4), n=200, K=5 (~10–25 min).
+**Outputs** → `results/track_e_selfconsistency/summary.json`.
+
+**What "going well" looks like:** the `[VERDICT]` line reports unanswerable fabrication
+greedy → self-consistency, the answerable-accuracy cost, and how much the samples agree
+*on the fabrications*. **SELF-CONSISTENCY FIX WORKS** if it cuts fabrication >0.1 with
+<0.1 accuracy cost; **CONFIDENTLY BLIND (RAG)** if the model fabricates *consistently*
+(samples agree >0.7) so the fix can't catch it — either is a real, publishable result.
+
 ## How to get the results back to me, and how I track them
 
 Pick whichever is easier — **both let me verify and fold the numbers into the report,
