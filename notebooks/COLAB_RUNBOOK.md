@@ -135,6 +135,35 @@ greedy → self-consistency, the answerable-accuracy cost, and how much the samp
 <0.1 accuracy cost; **CONFIDENTLY BLIND (RAG)** if the model fabricates *consistently*
 (samples agree >0.7) so the fix can't catch it — either is a real, publishable result.
 
+## E · the affirmative fix — RAG external-grounding verifier (workshop capstone)
+
+The positive counterpart to Task D: where internal self-consistency *failed*, an
+**external** NLI verifier (independent of the generator) checks whether the answer is
+entailed by the passage and abstains if not. It tests three conditions — and, following
+the literature (GRAB-RAG), its own failure mode:
+
+- **answerable** → verifier should keep correct answers;
+- **unanswerable** → ungrounded fabrication, verifier should **abstain** (the fix works
+  where self-consistency couldn't);
+- **stale/collusion** → a passage *states* a plausible wrong answer, so the verifier is
+  **fooled** (entailment is high) — the honest limit of external grounding.
+
+```python
+# after the clone/%cd cell:
+!pip -q install "transformers>=4.44" accelerate sentencepiece
+!PYTHONPATH=. python notebooks/colab_rag_verifier.py
+```
+
+Default: generator `Qwen2.5-3B-Instruct`, verifier `DeBERTa-v3-base-mnli-fever-anli`,
+n=200, K=3 (~20–40 min). **Outputs** → `results/track_e_verifier/summary.json`.
+
+**What "going well" looks like:** the `[VERDICT]` reports the verifier-as-detector AUROC
+(entailment vs correctness), the unanswerable fabrication drop (greedy → self-consistency
+→ verifier), the answerable-accuracy cost, and the stale/collusion case (high `wrong` +
+high `entail on wrong` = fooled). The target workshop result: **EXTERNAL GROUNDING WORKS
+where internal disagreement failed, but FAILS under passage/parametric collusion** — a
+clean, honest, literature-aligned finding either way.
+
 ## How to get the results back to me, and how I track them
 
 Pick whichever is easier — **both let me verify and fold the numbers into the report,
