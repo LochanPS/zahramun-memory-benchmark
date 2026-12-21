@@ -16,8 +16,9 @@ A one-page consolidated abstract is in [`docs/ABSTRACT.md`](ABSTRACT.md).
 This document is the narrative synthesis. Every number traces to a committed
 artifact via [`docs/RESULTS_MANIFEST.md`](RESULTS_MANIFEST.md); every result
 regenerates via [`reproduce.sh`](../reproduce.sh). The information-theoretic basis
-is §7 ([`docs/THEORY.md`](THEORY.md)); statistical power and limitations are stated
-explicitly in §5 and §8 ([`docs/LIMITATIONS.md`](LIMITATIONS.md)), not buried.
+is §7 ([`docs/THEORY.md`](THEORY.md)); related work and positioning are in §8; statistical
+power and limitations are stated explicitly in §5 and §9 ([`docs/LIMITATIONS.md`](LIMITATIONS.md)),
+not buried.
 
 ---
 
@@ -121,6 +122,28 @@ kept, and is the vision analog of Pillar E's model-dependent mitigation.
 (accuracy drops 0.95 and 0.88), while `Industrial` and `SeaLake` stay robust —
 degradation is not uniform across land covers.
 
+**GPU replication — pretrained backbone + a non-EO dataset.** To answer "maybe it's a
+small-from-scratch-model artifact" and "maybe it's EO-only," the identical pipeline was
+run on a free GPU with an **ImageNet-pretrained ResNet-50** across EuroSAT, RESISC45
+and **CIFAR-10** (natural images), 3 seeds ([`results/track_c_gpu/summary.md`](../results/track_c_gpu/summary.md)):
+
+| dataset | backbone | clean acc | peak confident-error under degradation |
+|---|---|---|---|
+| EuroSAT | ResNet-50 (pretrained) | 0.975 | **0.44** |
+| RESISC45 | ResNet-50 (pretrained) | 0.863 | 0.17 |
+| CIFAR-10 (non-EO) | ResNet-50 (pretrained) | 0.932 | 0.09 |
+
+Two honest conclusions: (1) **the small-model objection is answered** — a strong,
+well-calibrated pretrained ResNet-50 is *still* confidently blind on EO imagery under
+severe corruption (confident-error 0.44 on EuroSAT; temperature scaling still fails),
+though it is **less** so than the from-scratch model (EuroSAT 0.90 → 0.44), i.e. a
+better backbone *reduces but does not eliminate* the failure. (2) **An honest
+refinement on generality:** on non-EO CIFAR-10 calibration still breaks under shift
+(ECE up to ~0.46), but the model becomes **under-confident** rather than confidently
+wrong (confident-error ~0.09) — so the dangerous confidently-*wrong* direction is, in
+this setup, sharper on Earth observation than on natural images. We report that split
+rather than flatten it into "reproduces everywhere."
+
 ---
 
 ## 4. Pillar E — abstention under unanswerable retrieval (RAG)
@@ -162,6 +185,13 @@ gemini's *abstain*-regime cells were cut off by Google's daily free-tier quota a
 calls, so the abstain-fix story stays at n=20. These are provider free-tier caps, not
 methodology limits; the committed harness reruns to n=200 on both regimes with
 paid/fresh keys.
+
+A probe across more models ([`results/track_e_provider_probe.md`](../results/track_e_provider_probe.md))
+sharpens the *system-specific* claim: on the standard prompt, **gemini, qwen-3.8-27b
+and gpt-oss-120b all correctly abstain** on unanswerable items — it is **command-a**
+that is the outlier fabricator. So confident fabrication under unanswerable retrieval
+is real but **not the default** across models; which models fail is the finding, not
+that all do.
 
 ---
 
@@ -219,6 +249,62 @@ negative/qualified results held together:
 > the cheap fix is insufficient or double-edged, and the remedy must be matched to
 > that modality's actual failure mode *and verified under shift.* That is the
 > throughline across all three pillars.
+
+**Does an information-tracking fix work? Partially — and the limit is itself the
+theory.** Theory (§7) says the escape from the single-temperature impossibility is a
+correction that *tracks the surviving information*. We tested the canonical one — a
+**deep ensemble** (K=5), whose member **disagreement (mutual information)** is a
+label-free out-of-distribution signal ([`results/track_c_ensemble/summary_eurosat_scratch.md`](../results/track_c_ensemble/summary_eurosat_scratch.md),
+[`notebooks/colab_ensemble_fix.py`](../notebooks/colab_ensemble_fix.py)). On **moderate**
+EuroSAT-C corruptions it genuinely restores usable uncertainty where a clean-fit
+temperature could not (pixelate confident-error 0.31 → 0.19; contrast 0.24 → 0.17).
+But on the **most severe** noise corruptions it barely helps (gaussian/impulse
+confident-error stays ≈0.58, ECE unchanged), because the members — trained on the same
+clean data — make **correlated** errors and stop disagreeing (MI ≈ 0.06). So the fix is
+*partial*: it works where enough signal survives for independently-trained models to
+diverge, and **fails in the regime where the corruption destroys the signal so
+thoroughly that the detector signal itself collapses** — the data-processing/Fano
+account of §7 applied to the fix, not just the failure. There is no free lunch: even
+the right-*shaped* fix is bounded by the surviving information. (A single dataset /
+from-scratch probe; ensembles of same-data models are close to the best case for
+disagreement, so diversity-forcing or direct OOD methods are the natural next test.)
+
+**The same limit recurs in RAG — a cross-modal confirmation.** The language-model
+analog of ensemble disagreement is **self-consistency** (sample K times, abstain when
+the answers disagree). Run on a local open model (Qwen2.5-3B-Instruct, n=200, no API
+caps; [`results/track_e_selfconsistency/summary.md`](../results/track_e_selfconsistency/summary.md)),
+it **fails outright**: the model fabricates on 100% of unanswerable questions and its
+re-samples **agree perfectly (1.00)** on those fabrications, so the disagreement gate
+never fires (sampling is genuinely stochastic — agreement is only 0.90 on *answerable*
+items — the model is simply *more* consistent when confidently wrong). So the
+disagreement-based uncertainty signal collapses in RAG exactly as it did in vision's
+severe regime: **when a system is confidently wrong, it is consistently so, and nothing
+internal to the samples warns you.** The lever that *did* work for this RAG failure was
+the external one — the explicit abstain prompt (§4) — reinforcing that the fix must
+match the failure mode, and that **grounding in external evidence, not internal
+agreement, is what escapes the model's own blind spot.**
+
+**The affirmative fix: an external-grounding verifier — and its own honest limit.** We
+then tested external grounding directly ([`results/track_e_verifier/summary.md`](../results/track_e_verifier/summary.md),
+[`notebooks/colab_rag_verifier.py`](../notebooks/colab_rag_verifier.py)): an *independent*
+NLI verifier (DeBERTa-v3-MNLI, separate from the generator) checks whether the answer is
+entailed by the passage and abstains if not. **It works where internal disagreement
+failed:** on unanswerable questions it abstains on **68.5%** of the (consistent)
+fabrications, cutting fabrication **1.00 → 0.315**, because the fabricated answer is
+usually not entailed by the retrieval (detector AUROC 0.75; answerable cost small, acc
+0.75 → 0.705). **But it fails under collusion:** when a misleading passage *states* a
+plausible wrong answer (the stale condition), the wrong answer *is* entailed, so the
+verifier is fooled (fabrication stays 0.70, entailment-on-wrong 0.73) — reproducing the
+limit GRAB-RAG (arXiv 2608.22228) reports for NLI verifiers.
+
+> **The unifying principle.** A reliability signal helps only if it lives *outside the
+> failure's blind spot.* A single temperature is inside it (and provably can't fix it,
+> §7). Internal agreement — ensemble disagreement in vision, self-consistency in RAG —
+> *shares* the blind spot: a confidently-wrong system is *consistently* wrong, so the
+> signal collapses in the severe regime. External grounding *escapes* the blind spot and
+> works — until the grounding is itself corrupted (collusion), when it fails too. There is
+> no free lunch: reliability under information loss needs an **independent, uncorrupted**
+> signal, and every candidate fails exactly when that independence is lost.
 
 ---
 
@@ -278,7 +364,83 @@ RL in the decoupling panel rather than leaving it competence-only.
 
 ---
 
-## 8. Limitations
+## 8. Related work — what is known, and what is new here
+
+This study deliberately reuses well-understood phenomena; the contribution is their
+*unification* and the *fix-limit* result, not the individual observations. We state the
+prior art plainly. (Citations here were drawn from abstracts during a Dec-2026 literature
+scan; verify specifics against the full papers before publication.)
+
+**Calibration under distribution shift.** Ovadia et al. (2019, "Can you trust your
+model's uncertainty?") is canonical: accuracy and calibration both degrade under shift,
+and in-distribution calibration gains — including temperature scaling (Guo et al. 2017) —
+do not transfer. Later work refines this: post-hoc calibration helps less as shift grows
+and can *underperform an uncalibrated model* under severe shift (arXiv 2506.09593,
+2507.07780), and newer/foundation backbones decay less and can even be *under*-confident
+— which matches our CIFAR-10 refinement. A theoretical account of temperature scaling's
+limits for overlapping distributions exists (arXiv 2306.00740). **Our addition (§7):** a
+self-contained impossibility result — the residual error of *any* single global
+temperature is lower-bounded by the variance of the per-input optimal temperature — plus
+an exact toy that instantiates it. We do not claim the broad phenomenon as novel.
+
+**Ensembles for uncertainty.** Deep ensembles (Lakshminarayanan et al. 2017) are the
+standard baseline and the most robust under shift in Ovadia et al. But a NeurIPS 2022
+study (da18c47…) shows ensemble *diversity* does not drive OOD benefit and a larger single
+model can match ensembles — gains require *diverse errors*. **Our vision result is a
+direct instance:** under severe corruption the members make correlated errors (mutual
+information collapses) and the ensemble fix becomes only partial — consistent with, and
+mechanistically explained by, that prior finding.
+
+**Abstention and hallucination in LLMs / RAG.** A large 2024–2026 literature studies when
+models should refuse. "Don't Hallucinate, Abstain" (ACL 2024) catalogs
+calibration/prompting/self-consistency baselines and notes their instability and reliance
+on unreliable self-evaluation; "Know Your Limits" (arXiv 2407.18418) surveys abstention;
+AbstentionBench (2025) finds reasoning fine-tuning *hurts* abstention; Conformal Abstention
+(arXiv 2405.01563) adds guarantees via self-consistency. For RAG, arXiv 2409.11242 shows
+models lean on *parametric* knowledge even with retrieval, and — most relevant — GRAB-RAG
+(arXiv 2608.22228) reports prompt-based abstention fails under misleading context while an
+NLI verifier recovers coverage *except when parametric memory and the misleading passage
+agree on the same wrong answer*. **Our RAG results reproduce exactly this structure**
+(self-consistency fails on consistent fabrication; the verifier works on ungrounded
+fabrication but is fooled by collusion) and place it inside the cross-modal frame.
+
+**Memory in partially observed RL.** POPGym (arXiv 2303.01859) benchmarks memory
+architectures and finds RNNs often *surpass* transformers in RL — in tension with our
+retention-crossover observation — while "Rethinking Transformers in Solving POMDPs"
+(arXiv 2405.17358) argues transformers struggle on some POMDPs and "Fast and Forgetful
+Memory" (arXiv 2310.04128) proposes stronger baselines. We therefore treat our RL leg as a
+*qualitative parallel*, not a memory-architecture claim, and flag this tension explicitly
+(§9).
+
+**Cross-modal / confidence–competence decoupling (concurrent).** The decoupling we study
+is being reported concurrently in other modalities: a 2026 clinical-VQA study
+(arXiv 2606.16583) finds "accuracy collapses when the correct answer is removed, but
+uncertainty does not rise to match"; VL-Calibration (arXiv 2604.09529) decouples visual vs
+reasoning confidence; unified multimodal-uncertainty work (UMUI/CLUE) extends calibration
+across text/audio/video. These are largely VLM-centric and single-domain. **Our breadth
+(RL + vision + RAG), the impossibility proof + toy, and especially the cross-modal
+unification of the *fix's* limit** — disagreement-based signals collapse the same way in
+vision and RAG, and external grounding works until corrupted — are, to our knowledge, not
+stated together elsewhere.
+
+**Information theory & selective prediction.** Fano's inequality is standard for error
+lower bounds (arXiv 1901.00555); recent work links conformal prediction and information
+theory to bound conditional entropy (arXiv 2405.02140). Our DPI/Fano use is an
+*application*, not new theory. For evaluation, selective classification has known metric
+pitfalls and a proposed AUGRC replacement (arXiv 2407.01032), and shift-aware selective
+prediction is emerging (arXiv 2405.05160, 2510.20242); we report AURC and note AUGRC as a
+planned addition (§9).
+
+**Positioning, in one line.** Each pillar individually re-expresses a known effect. The
+contribution is **(i)** one honest operational lens applied blind across three disparate
+modalities, **(ii)** a clean single-temperature impossibility result with an exact toy,
+and **(iii)** the cross-modal *fix-limit* finding — internal-agreement fixes share the
+model's blind spot and fail where it matters, while external grounding escapes it until the
+grounding itself is corrupted.
+
+---
+
+## 9. Limitations
 
 The full, itemized reviewer critique — each weakness with severity and the concrete
 fix underway — is in [`docs/LIMITATIONS.md`](LIMITATIONS.md). In brief:
@@ -294,9 +456,9 @@ fix underway — is in [`docs/LIMITATIONS.md`](LIMITATIONS.md). In brief:
   which bounds absolute performance but not the reliability *shape*, which is the
   object of study.
 
-## 9. Reproducibility
+## 10. Reproducibility
 
-`reproduce.sh env|B|C|E|S` regenerates each pillar and the synthesis;
+`reproduce.sh env|B|C|E|T|S` regenerates each pillar, the theory toy, and the synthesis;
 `docs/RESULTS_MANIFEST.md` maps every committed artifact to its exact command,
 seed count, and the claim it supports. Training is CPU-only; no GPU and no secrets
 are required (Pillar E reads its API key from the environment at run time).
