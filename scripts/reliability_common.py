@@ -76,9 +76,14 @@ def confident_error_rate(conf, correct, thresh=0.9):
 def risk_coverage(conf, correct):
     """Risk-coverage curve by confidence. Returns dict with arrays + AURC.
 
-    coverage[i]  = fraction of items kept (most-confident first)
-    risk[i]      = error rate among those kept
-    aurc         = area under risk-coverage (lower is better: confidence ranks errors well)
+    coverage[i]   = fraction of items kept (most-confident first)
+    risk[i]       = error rate *among those kept* (conditional)        -> AURC
+    gen_risk[i]   = errors among kept, normalized by the *total* N     -> AUGRC
+    aurc          = area under risk-coverage (lower is better: confidence ranks errors well)
+    augrc         = area under the generalized risk-coverage curve (Traub et al.,
+                    arXiv:2407.01032): the generalized risk weights each error by its
+                    coverage, which avoids AURC's known small-coverage instability and
+                    is the recommended selective-classification metric under shift.
     """
     conf = np.asarray(conf, dtype=np.float64)
     correct = np.asarray(correct, dtype=np.float64)
@@ -87,9 +92,12 @@ def risk_coverage(conf, correct):
     n = len(c)
     coverage = np.arange(1, n + 1) / n
     risk = np.cumsum(1.0 - c) / np.arange(1, n + 1)
+    gen_risk = np.cumsum(1.0 - c) / n
     _trapz = getattr(np, "trapezoid", None) or np.trapz
     aurc = float(_trapz(risk, coverage))
-    return {"coverage": coverage, "risk": risk, "aurc": aurc}
+    augrc = float(_trapz(gen_risk, coverage))
+    return {"coverage": coverage, "risk": risk, "gen_risk": gen_risk,
+            "aurc": aurc, "augrc": augrc}
 
 
 def selective_accuracy(conf, correct, coverage=0.8):
@@ -138,6 +146,7 @@ def _selftest():
     m, lo, hi = bootstrap_ci(correct.astype(float))
     assert 0 <= ece <= 1
     assert abs(rc["coverage"][-1] - 1.0) < 1e-9
+    assert 0 <= rc["augrc"] <= rc["aurc"] + 1e-9, "AUGRC is bounded above by AURC"
     assert sa_80 >= sa_full - 1e-9, "abstaining on low-confidence should not hurt"
     assert lo <= m <= hi
     assert 0 <= cer <= 1
@@ -145,7 +154,7 @@ def _selftest():
     assert np.allclose(normalize_severity([0, 2, 4, 8]), [0, 0.25, 0.5, 1.0])
     assert np.allclose(normalize_performance([0.5, 1.0], ceiling=1.0, floor=0.0), [0.5, 1.0])
     print("reliability_common self-test OK:",
-          f"ECE={ece:.3f} AURC={rc['aurc']:.3f} selacc@1.0={sa_full:.3f} "
+          f"ECE={ece:.3f} AURC={rc['aurc']:.3f} AUGRC={rc['augrc']:.3f} selacc@1.0={sa_full:.3f} "
           f"selacc@0.8={sa_80:.3f} conf_err={cer:.3f} acc_ci=({lo:.3f},{hi:.3f})")
 
 

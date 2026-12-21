@@ -82,6 +82,10 @@ long H under PPO. **Capacity ≠ usable memory**: the Transformer, on the same
 budget, does learn the latch. The reliability takeaway: throwing memory *capacity*
 at the problem does not buy reliability; only an architecture that can be trained
 to use a window does, and only on the axis (retention) that actually needs it.
+This architecture ordering is **task-specific and may not transfer** — POPGym
+(arXiv 2303.01859) finds RNNs often *surpass* transformers on its RL suite, the
+opposite ordering — so we treat the RL leg as a *qualitative parallel* to the
+confidence–competence story, not a general memory-architecture claim (§8, §9).
 
 ---
 
