@@ -279,11 +279,25 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
                "Needs torch/stable-baselines3 + a trained checkpoint to run (see "
                "docs/LIMITATIONS.md §3).\n")
     L.append(rl_item)
-    L.append("2. **A non-EO vision dataset** (CIFAR-10-C) to show the severe-regime gating "
-             "holds outside Earth observation.\n")
-    L.append("3. **A pretrained backbone** (GPU) to rule out a small-from-scratch-model artifact.\n")
-    L.append("4. **A label-free detector** that fires exactly in the high-U region — the "
-             "instrument that would let one *predict* the confidently-blind regime without labels.\n")
+    L.append("2. **A non-EO vision dataset** — *done* (CIFAR-10, GPU): calibration still breaks "
+             "under shift, but the model goes under-confident rather than confidently wrong, so "
+             "the confidently-*blind* direction is sharper on EO here (results/track_c_gpu). Real "
+             "CIFAR-10-C is the remaining check.\n")
+    L.append("3. **A pretrained backbone** — *done* (ImageNet ResNet-50, GPU): still confidently "
+             "blind on EO (EuroSAT confident-error 0.44), so not a small-model artifact; a stronger "
+             "backbone reduces but does not eliminate it (results/track_c_gpu).\n")
+    L.append("4. **A label-free disagreement fix** — *tested cross-modally, same limit both ways*. "
+             "Vision: a K=5 ensemble's disagreement (MI) restores usable uncertainty on moderate "
+             "corruptions but collapses in the severe regime (results/track_c_ensemble/). RAG: the "
+             "analog, self-consistency (sample K, abstain on disagreement), fails outright — "
+             "Qwen2.5-3B fabricates 100% of unanswerable items and its samples agree perfectly on "
+             "the fabrications (results/track_e_selfconsistency/). When a system is confidently "
+             "wrong it is *consistently* wrong, so disagreement-based detectors can't catch it — "
+             "the information bottleneck applied to the fix. **External grounding does work** "
+             "(results/track_e_verifier/): an independent NLI verifier abstains on 68.5% of RAG "
+             "fabrications (1.00->0.315 wrong) where self-consistency caught 0% — but it is fooled "
+             "when a misleading passage *states* the wrong answer (collusion, wrong stays 0.70). "
+             "Reliability needs a signal *outside the blind spot*, independent and uncorrupted.\n")
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 

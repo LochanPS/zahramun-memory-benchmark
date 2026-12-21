@@ -79,13 +79,17 @@ with RL supporting only the setup.
 **Strongest form:** the most striking panel (confidence doesn't track competence)
 has n = 2 modalities, not 3.
 
-**Fix (underway).** The RL confidence readout is the policy's action-distribution
-entropy / max-action-probability during evaluation — a genuine "how committed is the
-agent" signal that can be decoupled from its realized optimality. Adding it puts RL
-into Panel B as a third decoupling leg. Status: scoped; blocked in this container by
-missing trained checkpoints (the `saves/` directory is gitignored and not present in
-a fresh clone), so it requires either committing checkpoints or a short retrain. We
-report the blocker honestly rather than fabricating an entropy curve.
+**Fix (done).** The RL confidence readout — the policy's action-distribution entropy
+(reported as *commitment* = 1 − normalized entropy) — has now been **run (3 seeds)**
+and added to Panel B ([`results/track_b_confidence/`](../results/track_b_confidence/),
+[`scripts/rl_confidence.py`](../scripts/rl_confidence.py)). As observation noise rises
+the agent's **win-rate falls 0.92 → 0.70 while its commitment rises 0.60 → 0.71** — it
+keeps acting *more* decisively as it degrades, the RL face of the same commit-when-
+uninformed shape, so the decoupling panel is now genuinely tri-modal. Honest scope
+kept: one architecture (frame-stack), one mechanism (noise), competence does not reach
+chance, and raw win-rate is used as C because win ÷ analytic-ceiling exceeds 1 at high
+noise (the ceiling is not a valid upper bound there) — so RL is the softest of the
+three legs, but it is no longer merely competence-only.
 
 ---
 
@@ -112,9 +116,9 @@ should be read as curated-from-our-own-summary, not freshly reproduced.
 
 ---
 
-## 5. CPU-only, small, from-scratch backbones
+## 5. CPU-only, small, from-scratch backbones  —  now tested on a pretrained GPU backbone
 
-**Severity: medium (bounds absolute numbers; weakly bounds the shape).**
+**Severity: medium → largely answered for vision (bounds absolute numbers; the shape holds on a strong backbone).**
 
 Every model is trained from scratch on CPU at modest scale: a small ResNet for
 vision, vanilla PPO agents for RL, and the toy is a 64-unit MLP. Absolute accuracies
@@ -130,10 +134,21 @@ regime: a much smaller CNN shows the same vision pattern, so it is not a
 single-architecture quirk. (b) The literature (Ovadia et al. and successors) shows
 that *large* pretrained models also degrade in calibration under distribution shift,
 so the direction is not small-model-specific. (c) The exact toy proves the mechanism
-is information-theoretic, not capacity-dependent. (d) The *honest* unresolved part: we
-have not run a GPU pretrained backbone ourselves; a Kaggle/Colab notebook is prepared
-([`scripts/`](../scripts/) G3 commit) to close this, and our small-model numbers are
-presented as a **lower bound on robustness**, not an estimate of a frontier model's.
+is information-theoretic, not capacity-dependent. (d) **Now run (not just prepared):**
+an ImageNet-pretrained **ResNet-50** was trained on a free GPU across EuroSAT,
+RESISC45 and CIFAR-10 (3 seeds; [`results/track_c_gpu/summary.md`](../results/track_c_gpu/summary.md)).
+On the EO datasets the strong, well-calibrated pretrained model (clean acc 0.975 /
+0.863, clean ECE ~0.01) is **still confidently blind** under severe corruption (peak
+confident-error 0.44 / 0.17; clean-fit temperature still fails) — so the finding is
+**not a small-from-scratch-model artifact.** Honest refinements kept: the pretrained
+backbone is *less* confidently blind than the from-scratch one (EuroSAT peak
+confident-error 0.90 → 0.44 — a stronger model **reduces but does not eliminate** it,
+matching Ovadia et al.); and on **non-EO CIFAR-10** calibration still breaks under
+shift (ECE up to ~0.46) but the model goes **under-confident** rather than confidently
+wrong (peak confident-error 0.09), so the dangerous confidently-*wrong* direction is,
+in this setup, clearer on EO than on natural images. The remaining open piece is a
+non-EO dataset where the confidently-blind direction is as sharp as on EO (e.g. a
+higher-resolution natural-image set, or real CIFAR-10-C).
 
 ---
 
@@ -191,11 +206,11 @@ pre-registered confirmatory study; the exact toy and the proofs in
 
 | # | Limitation | Severity | Fix status |
 |---|---|---|---|
-| 1 | Track E n = 20 | **high** | n ≥ 200 runs **landing this iteration** |
+| 1 | Track E n = 20 | high → **partly addressed** | gemini standard regime **run at n=200** (hedger confirmed); command-a n=200 blocked by Cohere trial cap (stays n=20); probe shows fabrication is system-specific (results/track_e_provider_probe.md) |
 | 2 | Normalized, non-commensurable axis | med–high | mutual-information proxy in THEORY.md; single-task test is future work |
-| 3 | RL lacks confidence readout | medium | policy-entropy U scoped; **blocked** by missing checkpoints in this container |
-| 4 | Track B ceilings hand-curated | medium | recompute-from-raw **underway (H5)**, curated kept as cross-check |
-| 5 | CPU small from-scratch backbones | medium | within-regime invariance shown; GPU pretrained notebook prepared |
+| 3 | RL lacks confidence readout | medium → **addressed** | policy-entropy U **run (3 seeds)** and in Panel B: win 0.92→0.70 while commitment rises 0.60→0.71 (results/track_b_confidence) |
+| 4 | Track B ceilings hand-curated | **done (H5)** | recomputed from raw (results/track_b_ceilings.json); curated kept as cross-check (max \|Δ\| 0.066) |
+| 5 | CPU small from-scratch backbones | medium → **largely answered** | pretrained ResNet-50 on GPU **still confidently blind** on EO (results/track_c_gpu); reduces-not-eliminates; CIFAR-10 refinement kept |
 | 6 | Synthetic degradations | medium | paired with real corruption sets; broader coverage is future work |
 | 7 | Post-hoc throughline | medium | blind identical definitions, negatives kept, predictions tested, toy+proof narrative-free |
 
