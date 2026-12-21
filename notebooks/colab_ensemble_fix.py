@@ -102,6 +102,19 @@ def aurc(score, correct):
     return float(trap(risk, cov))
 
 
+def augrc(score, correct):
+    """Area under the GENERALIZED risk-coverage curve (Traub et al., arXiv:2407.01032):
+    errors among kept are normalized by the total N, not by the kept count, weighting
+    each error by its coverage. Avoids AURC's small-coverage instability and is the
+    recommended selective-classification metric under shift. Always <= AURC."""
+    score = np.asarray(score, float); correct = np.asarray(correct, float)
+    order = np.argsort(-score); c = correct[order]
+    gen_risk = np.cumsum(1.0 - c) / len(c)
+    cov = np.arange(1, len(c) + 1) / len(c)
+    trap = getattr(np, "trapezoid", None) or np.trapz
+    return float(trap(gen_risk, cov))
+
+
 def sel_acc(score, correct, coverage=0.8):
     order = np.argsort(-np.asarray(score, float)); k = max(1, int(round(coverage * len(order))))
     return float(np.asarray(correct, float)[order][:k].mean())
@@ -274,7 +287,8 @@ def single_cell(logits, y, T):
     def row(TT):
         p = softmax(logits, TT); pred = p.argmax(1); conf = p.max(1); corr = (pred == y)
         return {"acc": float(corr.mean()), "ece": ece(conf, corr), "conf_err": conf_err_rate(conf, corr),
-                "aurc": aurc(conf, corr), "sel80": sel_acc(conf, corr), "mean_conf": float(conf.mean())}
+                "aurc": aurc(conf, corr), "augrc": augrc(conf, corr),
+                "sel80": sel_acc(conf, corr), "mean_conf": float(conf.mean())}
     return {"raw": row(1.0), "T": row(T)}
 
 
@@ -288,6 +302,7 @@ def ensemble_cell(logits_list, y):
     mi = pred_ent - exp_ent                                         # epistemic / disagreement
     return {"acc": float(corr.mean()), "ece": ece(conf, corr), "conf_err": conf_err_rate(conf, corr),
             "aurc_conf": aurc(conf, corr), "aurc_unc": aurc(-pred_ent, corr),  # rank by uncertainty
+            "augrc_conf": augrc(conf, corr), "augrc_unc": augrc(-pred_ent, corr),
             "sel80": sel_acc(conf, corr), "mean_conf": float(conf.mean()),
             "mean_mi": float(mi.mean()), "mean_pred_ent": float(pred_ent.mean())}
 

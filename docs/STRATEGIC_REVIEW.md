@@ -175,9 +175,13 @@ corroboration. This is what converts "known results" into "known results, unifie
 pushed further."
 
 **P3 — Shore up metrics + the weak leg (small).** (a) Add **AUGRC** alongside AURC in the
-vision/ensemble analysis (2407.01032). (b) RL: either a second architecture on the
-retention axis or an explicit "qualitative parallel" caveat that engages POPGym's RNN-wins
-result.
+vision/ensemble analysis (2407.01032). *Status: implemented* — `risk_coverage()` in
+`scripts/reliability_common.py` and the ensemble notebook now return AUGRC (generalized
+risk-coverage, always ≤ AURC); the reported numbers populate on the next GPU ensemble run.
+(b) RL: either a second architecture on the retention axis or an explicit "qualitative
+parallel" caveat that engages POPGym's RNN-wins result. *Status: done* — the caveat is now
+stated at the point of claim in §2 and in Related Work §8 (RL demoted to a qualitative
+parallel); a second architecture remains the optional stronger move.
 
 **P4 — Ship.** Make the site live; write the consolidated narrative; (optional) a short
 arXiv/workshop write-up.
