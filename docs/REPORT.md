@@ -11,6 +11,8 @@
 > score. The value is the *shared shape* and the *modality-specific* nature of
 > the mitigation, not a cross-modal leaderboard.
 
+A one-page consolidated abstract is in [`docs/ABSTRACT.md`](ABSTRACT.md).
+
 This document is the narrative synthesis. Every number traces to a committed
 artifact via [`docs/RESULTS_MANIFEST.md`](RESULTS_MANIFEST.md); every result
 regenerates via [`reproduce.sh`](../reproduce.sh). The information-theoretic basis
