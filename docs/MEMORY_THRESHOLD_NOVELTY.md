@@ -59,3 +59,19 @@ The other papers named in the brief are less close: [2607.08032](https://arxiv.o
 5. **Then fix the predictions in writing before the long runs.** Compare average accuracy, one shared rate, and per-fact rates, on facts not used for fitting.
 6. **Use natural damage** (real repeated summarising) as well as injected noise, and more than one model.
 7. **Read 2609.25052 and 2604.22273 in full before any experiment.** If either covers replicated copies with shared errors, this verdict moves to "done".
+
+## Added later the same day, after arXiv access was opened
+
+**How far this reading went:** full texts were downloaded and searched for the overlapping parts, not read line by line.
+
+| Paper | What it means for us |
+|---|---|
+| [2605.26302](https://arxiv.org/abs/2605.26302) "Your Agents Are Aging Too" (AgingBench, listed as NeurIPS 2026) | **The closest paper overall; the first check missed it.** It measures how agent memory degrades over 50-200 sessions, across 10 memory systems and 6 models. "Does memory degrade, and how?" is therefore taken. Version 1 computes half-lives *after* the run. A word search of versions 1 and the latest found no forecasting. |
+| [2609.25052](https://arxiv.org/abs/2609.25052) | Append-only store: "writing never deletes". It predicts the *direction* of drift, not how long a fact lasts. |
+| [2604.22273](https://arxiv.org/abs/2604.22273) | A two-state chain for revising one answer, with a stop-or-continue rule. No copies, no outside damage. |
+| [2604.18245](https://arxiv.org/abs/2604.18245) | Finds that chaining measured one-step rates roughly matches direct measurement. This is the nearest method to ours, on answers and not on memory. |
+| [2609.32035](https://arxiv.org/abs/2609.32035) | Turning reasoning on makes a model's wrong answers coincide more often. This weakens "better models repeat their mistakes" as a claim of our own. |
+| [2611.25123](https://arxiv.org/abs/2611.25123) GrepMem | A plain full log plus text search scored 95-97% against at most 21% for lossy memories on one benchmark. The "keep the log" objection is now strong and must be a main rival. |
+
+**Updated verdict.** Measuring memory ageing is taken. **Forecasting it from a short test** was not found, and is the part our pilot supports.
+Simple compounding (keep rate to the power n) is the obvious baseline: a forecast that cannot beat it is not a contribution.
