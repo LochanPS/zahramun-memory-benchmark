@@ -29,6 +29,8 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 2. A stronger model on at least 80 sites, including the warning, which may be enough there.
 3. A second image type, then one frozen confirmation on fresh images.
 
+4. Added 26 December: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
+
 **Stop rule:** if a stronger model shows no effect, or a plain warning removes it, this is reported as a small-model weakness and not as a general finding.
 
 ## Stage 5. Write it up
