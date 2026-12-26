@@ -204,3 +204,50 @@ matters from damage that does not. The next candidate must do both without train
 the rule: on held-out damage it must beat both the damage detector and own uncertainty in at least two of the three
 systems, or it is dropped. Data: [`results/decision_change_pilot/`](../results/decision_change_pilot/).
 
+---
+
+## Amendment 4 — 26 December 2026: outcome of the RESISC45 confirmation run
+
+Averages over 5 seeds. "In all seeds" conditions need the per-seed file and are only decided here where the averages
+already settle them.
+
+| rule | result | verdict |
+|---|---|---|
+| H1 DAH ≥ 25% below HEAD_out, noise | 0.0150 against 0.0155 (3%) | **fails** |
+| H2 the same, ≥ 10%, resolution | 0.025 against 0.070 (64%) | average passes; 4 of 5 seeds not checked |
+| H3 output-only fixes within 10% of raw, noise | T_degr +13%, HEAD_out +29%, ensemble −54% | **fails**; the ensemble helps |
+| H4 DAH ≥ 15% below GATE and DAC_degr, noise | 0.015 against 0.014 and 0.012 | **fails** |
+| H5 DAH keeps clean usefulness | 0.785 against 0.777 | passes |
+| L1 LINK ≥ 50% below raw, noise | 0.027 against 0.012, more than double | **fails: no vision method claim** |
+| L2 LINK ≥ 25% below LEE, GATE, DAC_degr and DAH, noise | below LEE only | **fails** |
+| L3 LINK ≥ 25% below raw, mean of 7 | 0.023 against 0.034 (−31%) | passes, only because of pixelation |
+| L4 bounded cost | clean right −0.8 points; blur +0.013, JPEG +0.015 | passes |
+
+As H1 said it would, this ends the "features carry a warning" paper. **Lesson:** noise did not hurt this network, so
+detecting it was detecting the wrong thing. We note, after the fact and so not as a claim, that LINK4 and DAC_degr had
+the lowest averages over all 7 corruptions.
+
+## Amendment 5 — 26 December 2026: the decision-risk check, fixed before any of its code was run
+
+**Rule, the same for every system.**
+
+> risk = (1 − u) × own uncertainty + u × (share of believable alternatives that change the decision)
+
+`u` is how unlike clean data the input looks: the fraction of held-out clean inputs that look more normal, to the
+4th power. Alternatives come from clean data only. No damaged example is used anywhere.
+
+| | own uncertainty | `u` from | believable alternatives |
+|---|---|---|---|
+| Memory agent | 1 − probability of its action | distance to the nearest clean 4-step histories | each remembered reading taken as the true one (4), and 4 random clean target positions |
+| Vision | 1 − probability of its label | LINK's worst layer percentile | the image rebuilt from the 8, 16, 32 and 64 main patterns of clean 8×8 patches; the share is 1 − mean probability of the original label |
+| RAG | 1 − answer probability | to be fixed before it is run | to be fixed before it is run |
+
+**Pass rules.** *Agent* (4 trained agents, five kinds of damage, 4 looks per episode): fewer average steps to the goal than both
+own uncertainty and the learned damage detector, in at least 3 of 4 agents. *Vision* (EuroSAT, 3 seeds): mean silent errors
+over 7 corruptions below both raw and LINK4 in all 3 seeds, with clean "accepted and right" within 2 points of raw. EuroSAT was used
+for development, so a pass there still needs RESISC45. *RAG* is run only if at least one of these passes, because the check needs
+two of three. **Ablation:** if `u` alone does as well, the alternatives add nothing and we say so.
+
+**Known relatives.** Feature squeezing (Xu et al., 2017) and PixelDefend (arXiv 1710.10766) also compare or clean inputs, for
+adversarial attacks. The vision leg alone is therefore not new.
+
