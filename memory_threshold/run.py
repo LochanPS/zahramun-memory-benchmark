@@ -11,7 +11,7 @@ ap.add_argument("--main", default="Qwen2.5-0.5B-Instruct"); ap.add_argument("--s
 ap.add_argument("--threads", type=int, default=1); ap.add_argument("--tiny", action="store_true")
 A = ap.parse_args(); torch.set_num_threads(A.threads); os.makedirs(A.out, exist_ok=True)
 T = 3 if A.tiny else 20
-N = 4 if A.tiny else (30 if A.set == "strong" else 60)
+N = 4 if A.tiny else (30 if A.set == "strong" else 48)
 TEST_SEED, CAL_SEED = (900, 901) if A.tiny else (111, 222)   # 900-902 are the development seeds
 FULL, MID = [.03, .1, .2, .35, .5], [.1, .2, .35]
 HOWS = ["crude", "realistic"]
@@ -42,7 +42,7 @@ def repair(arm, mems, n, r):
     return out
 
 def do_cal(arm, R, how):
-    M = 6 if A.tiny else 300; F = facts(M, CAL_SEED); r = random.Random(f"cal{R}{how}"); mems = []
+    M = 6 if A.tiny else 150 if A.set == "strong" else 300; F = facts(M, CAL_SEED); r = random.Random(f"cal{R}{how}"); mems = []
     for i, f in enumerate(F):
         c = [note(f, f["true"])] * R
         if i >= M // 3 and R > 1:                        # one third stay clean; the rest get one step of damage
@@ -102,11 +102,17 @@ def do_log():
                     rows.append(dict(kind="hurt", how=how, R=R, p=p, i=i, t=t, code=alive(F[i], c), ok=float(read(F[i], o[0]) == F[i]["true"])))
     return rows
 
+for x in os.listdir(A.out):   # free the jobs of workers that died
+    if x.endswith(".lock"):
+        try:
+            if not os.path.exists(f"/proc/{open(A.out + '/' + x).read() or 0}"): os.remove(A.out + "/" + x)
+        except FileNotFoundError: pass
 for n, (kind, arm, R, how, ps) in enumerate(JOBS):
     name = f"{A.out}/{A.set}_{kind}_{arm}_{R}_{how}"
     if os.path.exists(name + ".jsonl.gz"): continue
-    try: os.close(os.open(name + ".lock", os.O_CREAT | os.O_EXCL))
+    try: fd = os.open(name + ".lock", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError: continue
+    os.write(fd, str(os.getpid()).encode()); os.close(fd)
     SEED = n + 1; t0 = time.time()
     for e in ENG.values(): e.g.manual_seed(SEED); e.calls = e.tok_in = e.tok_out = 0
     rows = do_cal(arm, R, how) if kind == "cal" else do_run(arm, R, how, ps) if kind == "run" else do_log()

@@ -44,3 +44,8 @@ rates but draws every copy's repair separately. *Simple version:* the toy exactl
 
 Known risks: a 0.5B model may fail only because it is weak (the stronger model is the check); 60 facts give intervals of about +-0.1 per cell; the main score hides differences when everything is lost early.
 The test runs are run once; no setting changes after looking at them. Anything added later will be labelled as added later.
+
+## Change of size, made before any long run was started
+
+The first 18 minutes gave only single-repair jobs, half as fast as in the trial, and two of four workers ran out of memory. To stay near two hours: 48 test facts instead of 60 (the first 48 of the
+same list) and 150 instead of 300 single repairs for the stronger model. No outcome had been looked at, only job times. Rules unchanged.
