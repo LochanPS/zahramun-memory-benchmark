@@ -47,7 +47,7 @@ fixes fail → a fix that works, with its limit → one principle that explains 
 
 ## Completion dashboard
 
-**Research & evidence — ~95% done.**
+**Research & evidence — ~97% done.**
 - [x] Track B (RL) + Bayes ceilings recomputed from raw
 - [x] Track C (vision): CPU + GPU pretrained ResNet-50 + non-EO CIFAR-10
 - [x] Track E (RAG): multi-model abstention, n=200 open-model, provider probe
@@ -57,14 +57,14 @@ fixes fail → a fix that works, with its limit → one principle that explains 
 - [x] Cross-modal synthesis figure + report card
 - [x] Reproducibility spine (`reproduce.sh`, `RESULTS_MANIFEST.md`)
 - [x] Honest limitations (`LIMITATIONS.md`) + literature positioning (`REPORT.md` §8, `STRATEGIC_REVIEW.md`)
-- [ ] *(optional)* AUGRC alongside AURC — needs a short rerun; low value vs cost
+- [x] AUGRC alongside AURC — wired into `scripts/reliability_common.py` (self-test passes)
 - [ ] *(optional)* real CIFAR-10-C; a second RL architecture — diminishing returns
 
-**Packaging / "showcase the value" — ~40% done.**
+**Packaging / "showcase the value" — ~75% done.**
 - [x] Technical report (`docs/REPORT.md`) + live-site source (`docs/index.html`)
 - [x] This contribution statement
-- [ ] **Consolidated 1-page abstract/overview** (the single-read summary)
-- [ ] **Site made live** (Pages → branch `/docs`, or a preview) so it's shareable
+- [x] **Consolidated 1-page abstract** — `docs/ABSTRACT.md`
+- [ ] **Site made live** (Pages → branch `/docs`, or a preview) so it's shareable — the last required step
 - [ ] *(optional, if aiming beyond portfolio)* a short arXiv/workshop write-up
 
 ---
@@ -72,14 +72,16 @@ fixes fail → a fix that works, with its limit → one principle that explains 
 ## Definition of done (the stopping line)
 
 **The project is "done — contribution established" when:**
-1. Claims 1–5 are stated, evidenced, and honestly bounded — **already true.**
-2. There is a single-read **abstract/overview** a stranger can grasp in two minutes.
-3. The work is **shareable** (a live link).
+1. Claims 1–5 are stated, evidenced, and honestly bounded — **done.**
+2. There is a single-read **abstract/overview** a stranger can grasp in two minutes —
+   **done** (`docs/ABSTRACT.md`).
+3. The work is **shareable** (a live link) — **the one remaining required step.**
 
-Everything past that line — AUGRC, more datasets, a second RL architecture, an arXiv
-paper — is *optional strengthening*, not required for the contribution to stand. Given the
-cost-sensitivity and the diminishing returns already reached on breadth, **the recommended
-stopping point is the line above: finish the abstract, make it shareable, stop.**
+So only **#3 remains**: make the site live (repo Settings → Pages → branch
+`claude/festive-fermat-rg0ooj` → `/docs`), or take an instant preview. Everything past that
+— real CIFAR-10-C, a second RL architecture, an arXiv paper — is *optional strengthening*,
+not required for the contribution to stand. Given the cost-sensitivity and the diminishing
+returns already reached, **the recommended stopping point is: publish the link, and stop.**
 
 **One-sentence statement of what we proved:**
 > *Across RL, vision, and retrieval-augmented LLMs, systems stay confident as information
