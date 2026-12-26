@@ -1,0 +1,294 @@
+{
+ "one_damaged_copy": {
+  "main indep R=3 crude single repairs": {
+   "memories": 120,
+   "repairs": 360,
+   "wrong": 0.183,
+   "copied_the_odd_value": 0.136
+  },
+  "main indep R=3 realistic single repairs": {
+   "memories": 134,
+   "repairs": 402,
+   "wrong": 0.226,
+   "copied_the_odd_value": 0.072
+  },
+  "main indep R=5 crude single repairs": {
+   "memories": 65,
+   "repairs": 325,
+   "wrong": 0.022,
+   "copied_the_odd_value": 0.018
+  },
+  "main indep R=5 realistic single repairs": {
+   "memories": 76,
+   "repairs": 380,
+   "wrong": 0.111,
+   "copied_the_odd_value": 0.013
+  },
+  "main indep R=9 crude single repairs": {
+   "memories": 40,
+   "repairs": 80,
+   "wrong": 0.0,
+   "copied_the_odd_value": 0.0
+  },
+  "main indep R=9 realistic single repairs": {
+   "memories": 46,
+   "repairs": 92,
+   "wrong": 0.098,
+   "copied_the_odd_value": 0.011
+  },
+  "main mixed R=5 crude single repairs": {
+   "memories": 65,
+   "repairs": 325,
+   "wrong": 0.065,
+   "copied_the_odd_value": 0.052
+  },
+  "main mixed R=5 realistic single repairs": {
+   "memories": 76,
+   "repairs": 380,
+   "wrong": 0.103,
+   "copied_the_odd_value": 0.026
+  },
+  "main second R=5 crude single repairs": {
+   "memories": 65,
+   "repairs": 325,
+   "wrong": 0.043,
+   "copied_the_odd_value": 0.018
+  },
+  "main second R=5 realistic single repairs": {
+   "memories": 76,
+   "repairs": 380,
+   "wrong": 0.045,
+   "copied_the_odd_value": 0.021
+  },
+  "main varied R=5 crude single repairs": {
+   "memories": 65,
+   "repairs": 325,
+   "wrong": 0.089,
+   "copied_the_odd_value": 0.086
+  },
+  "main varied R=5 realistic single repairs": {
+   "memories": 76,
+   "repairs": 380,
+   "wrong": 0.089,
+   "copied_the_odd_value": 0.021
+  },
+  "main indep R=3 crude long runs": {
+   "memories": 385,
+   "repairs": 1155,
+   "wrong": 0.184,
+   "copied_the_odd_value": 0.125
+  },
+  "main indep R=3 realistic long runs": {
+   "memories": 342,
+   "repairs": 1026,
+   "wrong": 0.206,
+   "copied_the_odd_value": 0.058
+  },
+  "main indep R=5 crude long runs": {
+   "memories": 510,
+   "repairs": 2550,
+   "wrong": 0.053,
+   "copied_the_odd_value": 0.047
+  },
+  "main indep R=5 realistic long runs": {
+   "memories": 418,
+   "repairs": 2090,
+   "wrong": 0.097,
+   "copied_the_odd_value": 0.02
+  },
+  "main mixed R=5 crude long runs": {
+   "memories": 265,
+   "repairs": 1325,
+   "wrong": 0.06,
+   "copied_the_odd_value": 0.056
+  },
+  "main mixed R=5 realistic long runs": {
+   "memories": 535,
+   "repairs": 2675,
+   "wrong": 0.08,
+   "copied_the_odd_value": 0.023
+  },
+  "main one R=3 crude long runs": {
+   "memories": 461,
+   "repairs": 461,
+   "wrong": 0.171,
+   "copied_the_odd_value": 0.134
+  },
+  "main one R=3 realistic long runs": {
+   "memories": 439,
+   "repairs": 439,
+   "wrong": 0.221,
+   "copied_the_odd_value": 0.073
+  },
+  "main one R=5 crude long runs": {
+   "memories": 568,
+   "repairs": 568,
+   "wrong": 0.063,
+   "copied_the_odd_value": 0.06
+  },
+  "main one R=5 realistic long runs": {
+   "memories": 513,
+   "repairs": 513,
+   "wrong": 0.125,
+   "copied_the_odd_value": 0.018
+  },
+  "main one R=9 crude long runs": {
+   "memories": 775,
+   "repairs": 775,
+   "wrong": 0.022,
+   "copied_the_odd_value": 0.021
+  },
+  "main one R=9 realistic long runs": {
+   "memories": 530,
+   "repairs": 530,
+   "wrong": 0.081,
+   "copied_the_odd_value": 0.021
+  },
+  "main second R=5 crude long runs": {
+   "memories": 298,
+   "repairs": 1490,
+   "wrong": 0.038,
+   "copied_the_odd_value": 0.034
+  },
+  "main second R=5 realistic long runs": {
+   "memories": 192,
+   "repairs": 960,
+   "wrong": 0.037,
+   "copied_the_odd_value": 0.026
+  },
+  "main varied R=5 crude long runs": {
+   "memories": 417,
+   "repairs": 2085,
+   "wrong": 0.082,
+   "copied_the_odd_value": 0.075
+  },
+  "main varied R=5 realistic long runs": {
+   "memories": 421,
+   "repairs": 2105,
+   "wrong": 0.128,
+   "copied_the_odd_value": 0.036
+  },
+  "strong indep R=3 crude single repairs": {
+   "memories": 64,
+   "repairs": 192,
+   "wrong": 0.234,
+   "copied_the_odd_value": 0.234
+  },
+  "strong indep R=3 realistic single repairs": {
+   "memories": 63,
+   "repairs": 189,
+   "wrong": 0.159,
+   "copied_the_odd_value": 0.148
+  },
+  "strong indep R=9 crude single repairs": {
+   "memories": 22,
+   "repairs": 44,
+   "wrong": 0.068,
+   "copied_the_odd_value": 0.068
+  },
+  "strong indep R=9 realistic single repairs": {
+   "memories": 23,
+   "repairs": 46,
+   "wrong": 0.043,
+   "copied_the_odd_value": 0.043
+  },
+  "strong one R=3 crude long runs": {
+   "memories": 76,
+   "repairs": 76,
+   "wrong": 0.276,
+   "copied_the_odd_value": 0.276
+  },
+  "strong one R=3 realistic long runs": {
+   "memories": 88,
+   "repairs": 88,
+   "wrong": 0.114,
+   "copied_the_odd_value": 0.091
+  },
+  "strong one R=9 crude long runs": {
+   "memories": 92,
+   "repairs": 92,
+   "wrong": 0.076,
+   "copied_the_odd_value": 0.076
+  },
+  "strong one R=9 realistic long runs": {
+   "memories": 124,
+   "repairs": 124,
+   "wrong": 0.032,
+   "copied_the_odd_value": 0.032
+  }
+ },
+ "clean_memory_wrong_repairs": {
+  "strong indep R=3 realistic": [
+   2,
+   50
+  ],
+  "strong indep R=9 crude": [
+   0,
+   50
+  ],
+  "main mixed R=5 crude": [
+   0,
+   100
+  ],
+  "main indep R=3 realistic": [
+   0,
+   100
+  ],
+  "main indep R=5 realistic": [
+   0,
+   100
+  ],
+  "main varied R=5 realistic": [
+   2,
+   100
+  ],
+  "main indep R=5 crude": [
+   0,
+   100
+  ],
+  "main indep R=9 realistic": [
+   0,
+   100
+  ],
+  "main indep R=9 crude": [
+   0,
+   100
+  ],
+  "main second R=5 realistic": [
+   0,
+   100
+  ],
+  "main indep R=1 realistic": [
+   25,
+   300
+  ],
+  "main varied R=5 crude": [
+   1,
+   100
+  ],
+  "main indep R=3 crude": [
+   0,
+   100
+  ],
+  "main indep R=1 crude": [
+   17,
+   300
+  ],
+  "main second R=5 crude": [
+   0,
+   100
+  ],
+  "main mixed R=5 realistic": [
+   0,
+   100
+  ],
+  "strong indep R=3 crude": [
+   2,
+   50
+  ],
+  "strong indep R=9 realistic": [
+   0,
+   50
+  ]
+ }
+}
