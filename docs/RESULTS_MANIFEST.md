@@ -109,3 +109,4 @@ and Track E numbers are read live from their result JSON.
 | `results/decision_change_pilot/` | `scripts/decision_change_agent.py`, `scripts/decision_change_rag.py` and their `_report.py` | 4 agents, 1 language model | exploratory: predicting a change of decision helps on familiar damage, not reliably on new damage |
 | `results/track_c_damage_aware/resisc45_resnet50.md` | `notebooks/colab_damage_aware.py` (defaults, Colab T4) | 5 | confirmation run: LINK and DAH fail on noise; the per-seed `.json` is not in the repository yet |
 | `results/decision_risk/agent_*` | `scripts/decision_risk_agent.py 0..3`, then `report` | 4 agents | decision-risk check fails its fixed rule on the memory agent |
+| `results/decision_risk/vision_*` | `scripts/decision_risk_vision.py 0..2`, then `report` | 3 | decision-risk check passes its fixed rule on EuroSAT, development data only |

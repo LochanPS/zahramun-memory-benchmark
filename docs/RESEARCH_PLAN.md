@@ -262,5 +262,22 @@ Average steps to the goal with 4 looks per episode, over five kinds of damage an
 
 It beat both rivals in 1 of 4 agents and needed 3. The ablation also goes against it: `u` alone did better, so the
 alternatives added nothing here. Two causes, both seen in the data: it reacts to old bad readings when the newest one is
-fine, and when every reading is missing they agree with each other, so nothing looks wrong. The vision leg is still
-running. Data: [`results/decision_risk/`](../results/decision_risk/).
+fine, and when every reading is missing they agree with each other, so nothing looks wrong. Data: [`results/decision_risk/`](../results/decision_risk/).
+
+### Outcome, vision on EuroSAT: passes, on development data
+
+Silent errors with 80% of clean images accepted, 3 seeds:
+
+| | noise (mean of two) | mean of 7 | per seed | right kept on clean |
+|---|---|---|---|---|
+| raw | 0.686 | 0.347 | 0.320, 0.359, 0.363 | 0.777 |
+| LINK4 | 0.145 | 0.168 | 0.155, 0.188, 0.162 | 0.786 |
+| LINK | 0.073 | 0.154 | 0.146, 0.156, 0.161 | 0.783 |
+| `u` alone | 0.047 | 0.165 | 0.160, 0.173, 0.163 | 0.768 |
+| **decision risk** | **0.042** | **0.129** | 0.115, 0.141, 0.130 | 0.780 |
+
+Here the full rule beats `u` alone, so the alternatives and own uncertainty do add something, unlike in the agent. **Costs
+against raw:** motion blur 0.115 to 0.138, pixelation 0.202 to 0.234, JPEG 0.094 to 0.106, low contrast 0.194 to 0.239.
+
+**This is not a confirmed result.** LINK also looked strong on this dataset and network, then failed on RESISC45 with
+ResNet-50. With the agent leg failed, the method survives only if it passes on RESISC45 and on RAG.
