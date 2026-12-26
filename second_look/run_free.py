@@ -30,11 +30,11 @@ if mode == "local":
     answer = lambda tx, im, O: write(tx, im, M, 4 if im and len(im[0]) > 1 else 16)
 else:
     from api import Api; A = Api(name, float(sys.argv[3]), os.path.join(os.environ.get("CACHE_DIR", "/tmp"), f"answers_free_{base}.jsonl")); pool = cf.ThreadPoolExecutor(8)
-    def write(tx, im=None): return list(pool.map(lambda z: A(z[0], z[1] or None, 3000).split("</thought>")[-1].strip(), zip(tx, im or [[]] * len(tx))))
+    def write(tx, im=None): return list(pool.map(lambda z: A.final(z[0], z[1] or None), zip(tx, im or [[]] * len(tx))))
     def answer(tx, im, O):
         P = []
         for r, o in zip(write([t.replace("Answer with the letter only.", FORM) for t in tx], im), O):
-            a, c = parse(r, o); c = min(max(.25 if c is None else c, .01), .99); P.append([c if v == a else (1 - c) / 3 for v in o] if a else [.25] * 4)
+            a, c = parse(r, o); c = min(max(c or 0, .26), .99); P.append([c if v == a else (1 - c) / 3 for v in o] if a else [.25] * 4)
         return P
 B = 8 if mode == "api" else min(N, 32)  # sites handled together; pictures depend only on the site's position
 for b in range(sh, N // B, ns):

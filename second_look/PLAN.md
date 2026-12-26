@@ -35,3 +35,13 @@ It gives no letter probabilities, so it states an answer and a probability; `bli
 **Second addition, logged before running.** Gemma's free service is overloaded; its run keeps retrying. Because free calls to other strong models are scarce (100 a day), a small direct check of rule 2 is added on **Qwen 3.8 27B** (Groq):
 30 sites, one *good* look each, asked three ways: no note, `plain` with a wrong note, `warned` with a wrong note. The wrong note is Qwen3-VL-2B's answer to a poor look at that site where that was wrong, so it is a mistake a model really made, though not this model's own.
 Measure: of pictures answered correctly without a note, the share answered wrongly with it. Same bar: 20%. It cannot show rule 1.
+
+## Correction to the Gemma run, written before rerunning it (26 December 2026)
+The first Gemma run (80 sites) is **not used**. In 112 replies the model spent its whole length limit thinking and gave no answer: 62 of 400 looks without the note, 34 of 320 warned, 15 of 80 with all pictures, but only 1 of 320 with the plain note. The code scored these as the first option and also wrote that option down as a note. This was found after seeing that run's scores (`blind` - `plain` +.06, -.04 to .16).
+
+Fixed the same way for every method:
+- If thinking uses up the limit, the same question is asked again with thinking off.
+- If there is still no answer ("None", unreadable picture), the look scores .25, a blind guess, adds no evidence and writes no note. The earlier note stands.
+- A stated chance below .26 is raised to .26, because the chosen option of four cannot be the least likely.
+
+Same sites, pictures, prompts and rules; saved replies are reused. The old file is kept in `results/second_look/faulty/`. The small models always give an answer, so their scores must not change. The stage 3 Gemma run uses the same handling.

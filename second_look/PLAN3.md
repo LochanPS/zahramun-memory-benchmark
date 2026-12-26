@@ -19,3 +19,5 @@ Stage 2 used one-category notes and a question known in advance. Real agents wri
 3. **Memory is worth having:** `separate` - `last`, interval above 0. Stage 2 could not show this.
 
 The effect is called general only if Gemma also shows rule 1. `merged` and `images` are reported without a rule.
+
+**Added 26 December, before any Gemma stage 3 reply:** Gemma runs on 80 sites, the first 80 of the same 160. Replies without an answer are handled as in the correction in `PLAN.md`.

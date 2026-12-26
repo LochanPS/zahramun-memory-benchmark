@@ -1,6 +1,6 @@
 # Stage 2 results: what is a second look worth after reading your own notes?
 
-Rules were fixed first in [`PLAN.md`](PLAN.md). 160 satellite test sites, five unequal looks each, same pictures for every method. **Gemma 4 26B is still running; its rows are not final.**
+Rules were fixed first in [`PLAN.md`](PLAN.md). 160 satellite test sites, five unequal looks each, same pictures for every method. **Gemma 4 26B is being rerun after a scoring fault (see the correction in the plan), so it has no rows yet.**
 
 | Accuracy after look 5 | Qwen3-VL-2B | InternVL3-2B |
 |---|---|---|

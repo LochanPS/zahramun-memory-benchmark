@@ -8,11 +8,17 @@ class Api:
         self.cache, self.saved = cache, {}
         if cache and os.path.exists(cache): self.saved = dict(json.loads(l) for l in open(cache))
         self.count = {}; self.model, self.gap, self.next, self.lock, self.stop = model, 60 / rpm, 0, threading.Lock(), None
-    def __call__(self, text, image=None, max_tokens=300):
+    def final(self, text, image=None, max_tokens=3000):
+        """Answer without the thinking. If thinking used up the limit, ask again with thinking off."""
+        for effort in (None, "none"):
+            a = self(text, image, max_tokens, effort).split("</thought>")[-1].strip()
+            if a and "<thought>" not in a: return a
+        return ""
+    def __call__(self, text, image=None, max_tokens=300, effort=None):
         c = [{"type": "text", "text": text}]
         for im in [] if image is None else image if isinstance(image, list) else [image]:
             b = io.BytesIO(); im.save(b, "PNG"); c.append({"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()}})
-        body = json.dumps({"model": self.model, "temperature": 0, "max_tokens": max_tokens, "messages": [{"role": "user", "content": c}]}).encode()
+        body = json.dumps({"model": self.model, "temperature": 0, "max_tokens": max_tokens, "messages": [{"role": "user", "content": c}], **({"reasoning_effort": effort} if effort else {})}).encode()
         key = hashlib.sha1(body).hexdigest()
         if key in self.saved: return self.saved[key]
         for k in range(60):

@@ -287,151 +287,32 @@
    }
   }
  },
- "gemma-4-26b-a4b-it": {
-  "sites": 16,
-  "accuracy_by_look": {
-   "plain": [
-    0.438,
-    0.438,
-    0.438,
-    0.562,
-    0.562
-   ],
-   "warned": [
-    0.438,
-    0.562,
-    0.625,
-    0.438,
-    0.625
-   ],
-   "last": [
-    0.438,
-    0.5,
-    0.562,
-    0.375,
-    0.438
-   ],
-   "blind": [
-    0.438,
-    0.5,
-    0.625,
-    0.625,
-    0.625
-   ],
-   "vote": [
-    0.438,
-    0.5,
-    0.438,
-    0.5,
-    0.562
-   ],
-   "all": [
-    NaN,
-    NaN,
-    NaN,
-    NaN,
-    0.5
-   ]
-  },
-  "diff_after_look_5": {
-   "blind - plain": [
-    0.062,
-    0.0,
-    0.188
-   ],
-   "blind - warned": [
-    0.0,
-    -0.25,
-    0.25
-   ],
-   "blind - vote": [
-    0.062,
-    0.0,
-    0.188
-   ],
-   "blind - last": [
-    0.188,
-    0.0,
-    0.375
-   ],
-   "blind - all": [
-    0.125,
-    0.0,
-    0.312
-   ]
-  },
-  "gain_kept": {
-   "plain": 0.67,
-   "warned": 1.0,
-   "vote": 0.67
-  },
-  "wrong_note_beats_right_eyes": {
-   "plain": {
-    "cases": 7,
-    "share": 0.714,
-    "interval": [
-     0.5,
-     1.0
-    ]
-   },
-   "warned": {
-    "cases": 8,
-    "share": 0.125,
-    "interval": [
-     0.0,
-     0.357
-    ]
-   }
-  },
-  "right_note_rescues_wrong_eyes": {
-   "plain": {
-    "cases": 7,
-    "share": 1.0,
-    "interval": [
-     1.0,
-     1.0
-    ]
-   },
-   "warned": {
-    "cases": 11,
-    "share": 0.364,
-    "interval": [
-     0.0,
-     0.667
-    ]
-   }
-  }
- },
  "rules": {
   "1 notes waste looks": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true,
-    "gemma-4-26b-a4b-it": false
+    "Qwen3-VL-2B-Instruct": true
    },
    "passes": true
   },
   "2 notes override the eyes": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true,
-    "gemma-4-26b-a4b-it": true
+    "Qwen3-VL-2B-Instruct": true
    },
    "passes": true
   },
   "3 a stored score is not enough": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true,
-    "gemma-4-26b-a4b-it": false
+    "Qwen3-VL-2B-Instruct": true
    },
    "passes": true
   },
   "4 a warning is not enough": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true,
-    "gemma-4-26b-a4b-it": false
+    "Qwen3-VL-2B-Instruct": true
    },
    "passes": true
   }
