@@ -16,16 +16,16 @@ def ci(x):  # bootstrap over facts (rows)
 S = {}
 for (st, kind, arm, R, how), rows in D.items():
     if kind != "run": continue
-    n = 60 if st == "main" else 30
+    n = 48 if st == "main" else 30
     for p in {x["p"] for x in rows}: S[st, arm, R, how, p] = np.zeros((n, T))
     for x in rows:
         if "s" in x: S[st, arm, R, how, x["p"]][x["i"], x["t"] - 1] = x["s"]
-F = facts(60, 111)                                          # no-model arms, on the same facts and the same accidents
+F = facts(48, 111)                                          # no-model arms, on the same facts and the same accidents
 for how in HOWS:
     for R in (1, 3, 5, 9):
         for p in PS:
             for arm in ("none", "vote"):
-                Z = np.zeros((60, T))
+                Z = np.zeros((48, T))
                 for i, f in enumerate(F):
                     c = [note(f, f["true"])] * R; tie = random.Random(i)
                     for t in range(1, T + 1):
