@@ -15,13 +15,15 @@ Written 26 December 2026, before the first test was scored. Goal: [`PROJECT_GOAL
 
 **Outcome:** rule 1 failed; moved to what a wrong note does to later looks.
 
-## Stage 2. Does a wrong note spoil later looks? (two small models done, Gemma running)
+## Stage 2. Does a wrong note spoil later looks? (two small models done, Gemma being rerun after a scoring fault)
 All four rules passed in both small models: [`second_look/RESULTS.md`](../second_look/RESULTS.md). The planned survey task with many decisions was replaced by this simpler test.
 
 ## Stage 3. Does it survive free-text notes? (running)
 Rules in [`second_look/PLAN3.md`](../second_look/PLAN3.md). If rule 1 fails, the finding is limited to category notes.
 
 ## Stage 4. When does it matter?
+Rules for steps 1 and 2 on small models: [`second_look/PLAN4.md`](../second_look/PLAN4.md), queued behind stage 3.
+
 The fix is already published with gains under 1 point on ordinary video, so the size of the effect has to be explained.
 1. Vary one thing at a time: first view poor or good; later visits to the same place or to different ones.
 2. A stronger model on at least 80 sites, including the warning, which may be enough there.
