@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Reliability under degradation — an empirical RL + vision + RAG study</title>
+<title>Can an AI tell when it can no longer see?</title>
 <meta name="description" content="A three-part empirical study of one question: does a system's confidence track its correctness as inputs degrade? Neural memory in a POMDP (vs a Bayes-optimal ceiling), a vision classifier under corruption, and retrieval-augmented LLMs — with the finding that the cheap fix is insufficient or double-edged in every modality." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M6 21 L13 11 L19 17 L26 8' fill='none' stroke='%237c9cff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -174,7 +174,7 @@
 <body>
 
 <nav class="top"><div class="wrap">
-  <div class="brand"><span class="mark"></span> Memory&nbsp;&amp;&nbsp;Retrieval&nbsp;Study</div>
+  <div class="brand"><span class="mark"></span> When&nbsp;AI&nbsp;can't&nbsp;see</div>
   <div class="navlinks">
     <a href="#memory">Memory (RL)</a>
     <a href="#validity">External validity</a>
@@ -189,16 +189,15 @@
 
 <header class="hero"><div class="wrap">
   <p class="eyebrow">Empirical study · reinforcement learning · vision · retrieval</p>
-  <h1>When <span class="grad">memory, perception and retrieval</span> break — and which designs survive.</h1>
-  <p class="sub">Three controlled experiments on one theme: a system's <b>confidence should not outrun its correctness</b>
-  as inputs degrade. One isolates <b>neural memory</b> in a partially-observed control task, scored against a
-  provable Bayes-optimal ceiling. One puts a <b>vision classifier</b> under corruption and asks whether it stays
-  calibrated or goes "confidently blind." One stress-tests <b>retrieval-augmented LLMs</b> on answerable and
-  unanswerable questions. Across all three, the cheap fix is insufficient or double-edged — and we say so, with
-  baselines, confidence intervals, and stated caveats.</p>
+  <h1>Can an AI tell when it can <span class="grad">no longer see?</span></h1>
+  <p class="sub">AI models can lose the evidence they need and still answer with full confidence. This study
+  measures that failure in image classifiers, document question answering and control agents, and builds a check for it.
+  In development on satellite images with a kind of noise it had never seen, the <b>weakest-link check</b> cut
+  "accepted but wrong" images from <b>69% to 7%</b>, at a cost on mild damage. The test on a second dataset, with
+  its rules fixed in advance, is still to come.</p>
   <div class="cta">
-    <a class="btn primary" href="#rag">▶ Try the interactive RAG demo</a>
-    <a class="btn ghost" href="#synthesis">See the cross-modal result</a>
+    <a class="btn primary" href="#fix">See the result</a>
+    <a class="btn ghost" href="#rag">Try the interactive RAG demo</a>
   </div>
   <div class="chips">
     <span class="chip">POMDP</span><span class="chip">PPO · recurrent · transformer</span>
@@ -497,8 +496,8 @@
     win-rate falls 0.92&rarr;0.70 while policy commitment <i>rises</i> 0.60&rarr;0.71 &mdash; the same
     commit-when-uninformed shape, though modest (one architecture and mechanism, competence not driven to chance).</figcaption></figure>
 
-  <div class="card reveal" style="margin-top:14px">
-    <h3>Toward a fix — partial so far</h3>
+  <div class="card reveal" id="fix" style="margin-top:14px;scroll-margin-top:80px">
+    <h3>Toward a fix</h3>
     <p class="note">The theory says the escape from the single-temperature impossibility is a correction that
     <i>tracks the surviving information</i>. We tested the canonical one — a <b>deep ensemble</b> (K=5), whose member
     <b>disagreement</b> is a label-free out-of-distribution signal. On <b>moderate</b> corruptions it genuinely
@@ -513,13 +512,15 @@
     <p class="note"><b>New pilot: the network knows more than its output says.</b> On satellite images with noise that no
     method had seen, and with every method accepting 80% of clean images, fixes that read only the model's
     <i>output</i> barely changed the share of images accepted and wrong (0.69 &rarr; 0.67 at best). Fixes that read its
-    <i>internal features</i> cut it to as low as 0.44. This is one dataset, one small network and three seeds; a
+    <i>internal features</i> cut it, and the best, a <b>weakest-link check</b> set up on clean images only, brought it to 0.07. The cost:
+    silent errors rise on mild damage (low contrast 0.19 &rarr; 0.28). This is one dataset, one small network and three seeds; a
     confirmation run on a second dataset is planned.</p>
+    <figure><div class="plate"><img src="assets/damage_aware_eurosat_scratch.png" alt="Noisy images accepted and wrong: plain model 69%, weakest-link check 7%; by kind of damage, large gains when severe and a cost when mild"/></div></figure>
     <p class="note"><b>A related failure in RAG.</b> The language-model analog — <b>self-consistency</b> (sample
     K times, abstain on disagreement) — <i>fails outright</i> on a local open model (Qwen2.5-3B, n=200): it fabricates
     on 100% of unanswerable questions and its re-samples <b>agree perfectly</b> on those fabrications, so the
     disagreement gate never fires. This model was <i>consistently</i> wrong, so re-sampling its answers gave no warning. We did not test other internal signals.</p>
-    <p class="note"><b>The best result so far — an external check, with its own limit.</b> An
+    <p class="note"><b>The best RAG result so far — an external check, with its own limit.</b> An
     <i>independent</i> NLI verifier that abstains when the answer isn't entailed by the passage <b>abstains on
     68.5%</b> of RAG fabrications (fabrication 1.00 → 0.315) where self-consistency caught 0%.
     But it is <b>fooled by collusion</b>: when a misleading passage <i>states</i> the wrong answer, the wrong answer

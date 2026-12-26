@@ -327,8 +327,17 @@ Gaussian and impulse noise).
 | density-aware calibration, damaged fit | internal features | 0.569 | −17% |
 | label-free feature gate | internal features | 0.457 | −33% |
 | correctness head with features (DAH) | internal features | 0.438 | −36% |
+| nearest-class distance, shared shape, lowest percentile (after Lee et al. 2018) | internal features, clean set-up only | 0.186 | −73% |
+| **weakest-link check (LINK)** | internal features, clean set-up only | **0.073** | **−89%** |
 
-Three cautions. The damaged-fit temperature and output-only head look perfect on the usual
+LINK compares the image, at several depths, with clean images of the class the network named, turns each
+distance into a percentile among clean images, and trusts only the lowest one. It was developed on this
+dataset, so this is not yet a test. **It costs something on mild damage**: silent errors rise from 0.115 to
+0.160 on motion blur, 0.094 to 0.131 on JPEG and 0.194 to 0.284 on low contrast. Averaged over all seven
+corruptions they fall from 0.347 to 0.154. The mechanism is not new: JTLA (Raghuram et al., ICML 2021,
+arXiv 2007.15147) tests each layer in the same spirit and has still to be run as a baseline.
+
+Three cautions about the other rows. The damaged-fit temperature and output-only head look perfect on the usual
 "confidence ≥ 0.9 and wrong" metric (0.000) only because they stop being confident about
 anything. DAH and the much simpler gate are tied within seed noise (DAH per seed: 0.499,
 0.338, 0.478). And this is one dataset and one small network, used for development; density-aware
