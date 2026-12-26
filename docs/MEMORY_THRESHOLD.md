@@ -1,5 +1,17 @@
 # Proposed direction: is there a survival threshold for an AI agent's memory?
 
+> **Outcome, 26 December 2026: this question is dropped in this form.** A [novelty check](MEMORY_THRESHOLD_NOVELTY.md) found that
+> thresholds for self-written memory and limits on voting are already published. A [pilot](../memory_threshold/RESULTS.md) with a real
+> language model saw no threshold up to 50% damage, and a plain vote in code beat every model repair.
+>
+> **The toy model below is weaker than it looks.** Its 0.36 limit is simple arithmetic (0.995^200 = 0.37), and with any steady rate of shared
+> mistakes and no outside source, memory has a *lifetime*, not a safe zone.
+>
+> **What held up:** single repairs predicted how long a self-repaired memory lasts (average error 0.04 over 64 settings, limit 0.10).
+> **Candidate next question, not yet tested:** *how long can an agent trust its own notes, and can a short test predict it?* The next
+> test should use free-text notes, real repeated summarising and the raw log as the main rival. "Better models repeat their mistakes
+> more" also came up in the pilot, but related findings are already published (for example arXiv 2609.32035).
+
 26 December 2026. A proposal with a toy model. Nothing here has been shown on a real language model yet.
 
 ## The question
