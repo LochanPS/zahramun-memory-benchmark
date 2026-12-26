@@ -1,6 +1,6 @@
 """Runs the pilot described in PLAN.md. Start several copies at once: each takes the next unfinished job.
   python memory_threshold/run.py --models DIR --out results/memory_threshold/raw [--set main|strong] [--tiny]"""
-import argparse, gzip, json, os, random, time
+import argparse, gzip, json, os, pickle, random, time
 import torch
 from engine import Engine
 from world import *
@@ -18,10 +18,11 @@ HOWS = ["crude", "realistic"]
 
 if A.set == "main":
     JOBS = [("cal", a, R, h, None) for h in HOWS for a, R in [("indep", 5), ("varied", 5), ("mixed", 5), ("second", 5), ("indep", 3), ("indep", 9), ("indep", 1)]]
-    JOBS += [("run", a, 5, h, MID) for h in HOWS for a in ("mixed", "indep", "varied")] + [("run", "second", 5, h, [.2]) for h in HOWS]
+    JOBS += [("run", a, 5, h, [.2] if (a, h) == ("mixed", "crude") else MID) for h in HOWS for a in ("mixed", "indep", "varied")]  # see PLAN.md, second change
+    JOBS += [("run", "second", 5, h, [.2]) for h in HOWS]
     JOBS += [("run", "indep", 3, h, MID) for h in HOWS] + [("run", "one", R, h, FULL) for h in HOWS for R in (9, 5, 3, 1)] + [("log", "log", 0, "none", None)]
 else:
-    JOBS = [("cal", "indep", R, h, None) for h in HOWS for R in (3, 9)] + [("run", "one", R, h, [.2, .5]) for h in HOWS for R in (9, 3)]
+    JOBS = [("cal", "indep", R, h, None) for h in HOWS for R in (3, 9)] + [("run", "one", R, h, [.2]) for h in HOWS for R in (9, 3)]
 
 ENG = {}
 def eng(which):
@@ -59,7 +60,10 @@ def do_cal(arm, R, how):
 def do_run(arm, R, how, ps):
     F = facts(N, TEST_SEED); r = random.Random(f"{arm}{R}{how}"); rows = []
     live = {(p, i): [note(f, f["true"])] * R for p in ps for i, f in enumerate(F)}
-    for t in range(1, T + 1):
+    ck, start = f"{A.out}/{A.set}_{arm}_{R}_{how}.ckpt", 1    # saved after every step, so a stopped job goes on where it was
+    if os.path.exists(ck): start, live, rows = pickle.load(open(ck, "rb")); start += 1
+    for t in range(start, T + 1):
+        r = random.Random(f"{arm}{R}{how}{t}")
         for (p, i), c in live.items():                   # damage has its own seed, so every arm meets the same accidents
             d = random.Random(f"dmg{how}{R}{p}{i}{t}")
             for k in range(R):
@@ -74,6 +78,7 @@ def do_run(arm, R, how, ps):
             before = [read(F[i], x) for x in live[p, i]]; live[p, i] = o * R if arm == "one" else list(o)
             rows.append(dict(p=p, i=i, t=t, inp=before, out=[read(F[i], x) for x in o], s=alive(F[i], live[p, i]), txt=o[0]))
             if all(read(F[i], x) != F[i]["true"] for x in o): del live[p, i]
+        pickle.dump((t, live, rows), open(ck + "2", "wb")); os.replace(ck + "2", ck)
     return rows
 
 def do_log():
