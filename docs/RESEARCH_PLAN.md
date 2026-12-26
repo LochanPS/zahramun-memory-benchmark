@@ -251,3 +251,16 @@ two of three. **Ablation:** if `u` alone does as well, the alternatives add noth
 **Known relatives.** Feature squeezing (Xu et al., 2017) and PixelDefend (arXiv 1710.10766) also compare or clean inputs, for
 adversarial attacks. The vision leg alone is therefore not new.
 
+
+### Outcome, memory agent: fails
+
+Average steps to the goal with 4 looks per episode, over five kinds of damage and 4 agents (lower is better):
+
+| random looks | own uncertainty (entropy) | learned damage detector | `u` alone | alternatives alone | decision risk |
+|---|---|---|---|---|---|
+| 41.7 | 40.1 | **33.5** | 33.9 | 37.7 | 36.9 |
+
+It beat both rivals in 1 of 4 agents and needed 3. The ablation also goes against it: `u` alone did better, so the
+alternatives added nothing here. Two causes, both seen in the data: it reacts to old bad readings when the newest one is
+fine, and when every reading is missing they agree with each other, so nothing looks wrong. The vision leg is still
+running. Data: [`results/decision_risk/`](../results/decision_risk/).
