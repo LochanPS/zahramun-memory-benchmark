@@ -24,9 +24,22 @@ def one(x, kind, k):
     for w, m in r["note"].items(): r[w] = ask(READ.format(m=m, o=o), x["options"])
     return r
 
+def eight(xs, kinds, start):
+    """one() for a whole block at once, for the local model."""
+    O = [opts(x["options"]) for x in xs]; ims = [damage(x["image"], k, K[k], start + i) for i, (x, k) in enumerate(zip(xs, kinds))]
+    R = [dict(id=x["id"], truth=x["truth"], options=x["options"], kind=k, note={}) for x, k in zip(xs, kinds)]
+    def put(w, texts, im):
+        for r, p in zip(R, M.many(texts, im, 0, "Answer: ")): i = int(np.argmax(p)); r[w] = dict(raw=p, ans=r["options"][i], conf=p[i])
+    put("direct", [DIRECT.format(o=o) for o in O], ims)
+    for w, t in WRITE.items():
+        for r, n in zip(R, M.many([t.format(o=o) for o in O], ims, 80)): r["note"][w] = n
+    for r in R: r["note"]["score"] = r["note"]["task"] + f" (Recorded when seen: {round(100 * r['direct']['conf'])}% sure.)"
+    for w in ("free", "task", "doubt", "score"): put(w, [READ.format(m=r["note"][w], o=o) for r, o in zip(R, O)], [None] * 8)
+    return R
+
 def block(b, cond):
     xs = items[8 * b:8 * b + 8]; kinds = [cond] * 8 if cond != "mixed" else ["lowres", "noise"] * 4
-    if local: R = [one(x, k, 8 * b + i) for i, (x, k) in enumerate(zip(xs, kinds))]
+    if local: R = eight(xs, kinds, 8 * b)
     else:
         with cf.ThreadPoolExecutor(6) as p: R = list(p.map(one, xs, kinds, range(8 * b, 8 * b + 8)))
     for w in ("doubt", "score"):
