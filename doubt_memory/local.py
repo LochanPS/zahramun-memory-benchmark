@@ -31,3 +31,15 @@ class Local:
         if new: 
             o = self.m.generate(**kw, max_new_tokens=new, do_sample=False); return self.tok.decode(o[0, e.input_ids.shape[1]:], skip_special_tokens=True).strip()
         return self.m(**kw, logits_to_keep=1).logits[0, -1, self.let].float().softmax(0).tolist()
+
+    @torch.inference_mode()
+    def many(self, texts, ims, new=60, prefix=""):
+        """Same as run() for several inputs at once (left-padded). new=0 returns letter probabilities."""
+        self.tok.padding_side = "left"; P = [self.inp(t, i) for t, i in zip(texts, ims)]
+        kw = dict(self.tok([f"<|im_start|>user\n{v}{t}<|im_end|>\n<|im_start|>assistant\n{prefix}" for v, t, _ in P], add_special_tokens=False, return_tensors="pt", padding=True))
+        if ims[0] is not None:
+            for k in ("pixel_values", "image_grid_thw"): kw[k] = torch.cat([q[k] for _, _, q in P])
+            kw["mm_token_type_ids"] = (kw["input_ids"] == self.m.config.image_token_id).long()
+        if not new: return self.m(**kw, logits_to_keep=1).logits[:, -1, self.let].float().softmax(1).tolist()
+        o = self.m.generate(**kw, max_new_tokens=new, do_sample=False, pad_token_id=self.tok.pad_token_id)
+        return [self.tok.decode(x[kw["input_ids"].shape[1]:], skip_special_tokens=True).strip() for x in o]

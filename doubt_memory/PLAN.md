@@ -27,3 +27,6 @@ Differences are paired by image, with 95% bootstrap intervals over images. Damag
 **Known before running (practice images).** Gemini 3.1 stated about 95% on most shrunk images while 57% right, so it may have little doubt to lose. Rule 1 could fail for it for that reason.
 
 **Also reported.** Accuracy, average confidence minus accuracy, how well confidence separates right from wrong (AUROC), and `free` against `direct`.
+
+**Changes on the way (logged before any outcome was looked at).** The local model was restarted from zero with 8 inputs processed together, about four times faster. Rounding makes some notes differ slightly from one-at-a-time runs.
+Its note limit went from 50 to 80 tokens, because notes that include doubt were being cut off. Two finished blocks of clean images from the slower version were set aside, unscored.
