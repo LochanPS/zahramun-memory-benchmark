@@ -21,3 +21,14 @@ A published fix (StreamDuo) gains under 1 point on ordinary video. Here the gap 
 - `blind` - `plain` after a good first view. Reading the note may be the better choice there; if so, that is said plainly.
 - How often the model follows a wrong note on poor, fair and good pictures. A sensible reader follows it less as the picture gets clearer.
 - How often it follows a right note against a wrong one, `same` and `warned`. A warning that only makes the model ignore every note is a switch, not judgement.
+
+## Addition, 26 December 2026, before any stage 4 score was seen
+Gemma's corrected stage 2 run is in: it copies notes as the small models do, but loses little accuracy, and when warned it ignored right and wrong notes alike. That last pattern was found after the fact, so it is tested here on fresh sites.
+
+**Gemma, Test B only:** the first 60 stage 4 sites, poor and good pictures, `none`, `same` and `warned`, right and wrong notes (600 calls). Replies without an answer are handled as in the correction in `PLAN.md`; a look with no answer counts as not read correctly.
+
+**Two more rules**, scored for each model on poor and good pictures (95% intervals over sites)
+3. **Copying:** where the picture alone is read correctly, a wrong note (`same`) is still the answer at least 50% of the time, interval above 50%. Called general only if all three models show it.
+4. **A warning is a switch, not judgement:** where the picture alone is misread, following a *right* note drops by at least .30 from `same` to `warned`, interval above 0. This is a claim about Gemma; small models are reported.
+
+**What would count against us:** if wrong notes are followed clearly less on good pictures than on poor ones, the model is weighing after all. That difference is reported for every model.
