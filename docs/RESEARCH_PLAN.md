@@ -76,3 +76,56 @@ H1 decides whether there is a paper. H4 failing is likely, given the pilot, and 
 Two satellite datasets, one task type, computer-made damage. "Unseen" means unseen by family, while
 some corruptions resemble the damage used for fitting. Even the best pilot method still accepted 44%
 of noisy images wrongly.
+
+---
+
+## Amendment 1 — 26 December 2026, before the RESISC45 run
+
+Further development on EuroSAT found a stronger method, so it becomes the main one. H1–H5 above
+still get reported as written.
+
+### The method: weakest-link check (LINK)
+
+It is set up on clean images only. It never sees damage.
+
+1. At several depths of the network, measure how far the image is from clean training images of the
+   class the network names, using that class's own shape.
+2. Turn each distance into a percentile among clean validation images given the same class.
+3. Confidence is the **lowest** of those percentiles and the ordinary confidence percentile. One layer
+   that does not fit is enough to reject.
+
+### Development result (EuroSAT, small network, 3 seeds, 80% of clean images accepted)
+
+| method | needs damaged data? | silent errors, unseen noise | mean over 7 corruptions |
+|---|---|---|---|
+| raw softmax | no | 0.686 | 0.347 |
+| best earlier method here (DAH) | yes | 0.438 | 0.245 |
+| nearest class, shared shape (after Lee et al. 2018), same lowest-percentile rule | no | 0.186 | 0.221 |
+| **LINK** | no | **0.073** | **0.154** |
+
+Per seed on unseen noise: 0.092, 0.070, 0.058.
+
+**The cost.** On mild damage LINK is worse than doing nothing: motion blur 0.115 → 0.160, JPEG
+0.094 → 0.131, low contrast 0.194 → 0.284. LINK4, a gentler setting, gives 0.145 on unseen noise with
+a smaller cost (0.134, 0.109, 0.237).
+
+**What we tried that failed.** Comparing an image with a scrambled copy of itself made things worse.
+Measuring distance to the *named* class was no better than to the *nearest* class, so we do not claim
+that part matters; the gain comes from class-specific shapes and thresholds and the strict rule.
+
+### Closest prior work
+
+JTLA (Raghuram et al., ICML 2021, arXiv 2007.15147) already tests each layer conditioned on the
+predicted class, converts to p-values and combines them, for adversarial and out-of-distribution
+inputs. **LINK is a simple member of that family, not a new mechanism.** JTLA must be run as a baseline
+from the authors' code before any paper. Magesh et al. (arXiv 2206.09522) combine per-layer
+p-values with a multiple-testing rule and must also be cited.
+
+### Added decision rules for RESISC45 + ResNet-50, 5 seeds
+
+| # | claim | passes if | if it fails |
+|---|---|---|---|
+| L1 | LINK stops silent errors on unseen noise | at least 50% below raw, and lower in all 5 seeds | No vision method claim |
+| L2 | It beats the alternatives we ran | at least 25% below each of LEE, GATE, DAC_degr and DAH on noise | Recommend whichever is best |
+| L3 | It helps overall, not only on noise | mean over all 7 corruptions at least 25% below raw | Limit the claim to severe damage |
+| L4 | The cost is bounded | "accepted and right" on clean images within 2 points of raw, and silent errors on motion blur and JPEG no more than 0.05 above raw | Lead with the cost; use LINK4 if it alone passes |
