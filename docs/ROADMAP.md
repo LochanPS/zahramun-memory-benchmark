@@ -18,8 +18,8 @@ Written 26 December 2026, before the first test was scored. Goal: [`PROJECT_GOAL
 ## Stage 2. Does a wrong note spoil later looks? (done)
 All four rules passed in both small models. Gemma 4 26B copies notes too but loses little accuracy, so the loss is reported as a small-model result: [`second_look/RESULTS.md`](../second_look/RESULTS.md). The open question is now why models copy or ignore a note instead of weighing it. The planned survey task with many decisions was replaced by this simpler test.
 
-## Stage 3. Does it survive free-text notes? (running)
-Rules in [`second_look/PLAN3.md`](../second_look/PLAN3.md). If rule 1 fails, the finding is limited to category notes.
+## Stage 3. Does it survive free-text notes? (done for small models)
+Yes, all three rules passed in both: [`second_look/RESULTS3.md`](../second_look/RESULTS3.md). Gemma is still to come.
 
 ## Stage 4. When does it matter?
 Rules for steps 1 and 2 on small models: [`second_look/PLAN4.md`](../second_look/PLAN4.md), queued behind stage 3.

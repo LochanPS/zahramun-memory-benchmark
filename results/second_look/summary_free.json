@@ -1,0 +1,123 @@
+{
+ "InternVL3-2B-hf": {
+  "sites": 160,
+  "accuracy": {
+   "first": 0.3,
+   "last": 0.331,
+   "running": 0.356,
+   "careful": 0.356,
+   "merged": 0.487,
+   "separate": 0.487,
+   "images": 0.575
+  },
+  "separate_minus": {
+   "first": [
+    0.188,
+    0.1,
+    0.275
+   ],
+   "last": [
+    0.156,
+    0.081,
+    0.231
+   ],
+   "running": [
+    0.131,
+    0.05,
+    0.212
+   ],
+   "careful": [
+    0.131,
+    0.056,
+    0.212
+   ],
+   "merged": [
+    0.0,
+    -0.05,
+    0.05
+   ],
+   "images": [
+    -0.087,
+    -0.175,
+    0.0
+   ]
+  },
+  "merged_minus_running": [
+   0.131,
+   0.05,
+   0.212
+  ]
+ },
+ "Qwen3-VL-2B-Instruct": {
+  "sites": 160,
+  "accuracy": {
+   "first": 0.338,
+   "last": 0.406,
+   "running": 0.388,
+   "careful": 0.369,
+   "merged": 0.487,
+   "separate": 0.537,
+   "images": 0.631
+  },
+  "separate_minus": {
+   "first": [
+    0.2,
+    0.113,
+    0.287
+   ],
+   "last": [
+    0.131,
+    0.056,
+    0.212
+   ],
+   "running": [
+    0.15,
+    0.069,
+    0.231
+   ],
+   "careful": [
+    0.169,
+    0.081,
+    0.256
+   ],
+   "merged": [
+    0.05,
+    -0.019,
+    0.125
+   ],
+   "images": [
+    -0.094,
+    -0.175,
+    -0.019
+   ]
+  },
+  "merged_minus_running": [
+   0.1,
+   0.013,
+   0.188
+  ]
+ },
+ "rules": {
+  "1 survives free notes": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": true
+  },
+  "2 asking for care is not enough": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": true
+  },
+  "3 memory is worth having": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": true
+  }
+ }
+}
