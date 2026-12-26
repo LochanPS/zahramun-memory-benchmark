@@ -386,8 +386,8 @@ def _verdict(summ):
         v = "STRONG: the ensemble clearly restores usable uncertainty under severe shift."
     elif d_aurc > 0.02:
         v = ("PARTIAL: the ensemble helps, but modestly — likely clear on moderate corruptions "
-             "and weak on the most severe (check per-row; low meanMI = members share blind spots, "
-             "so the detector signal itself degrades). Report the split, not the average.")
+             "and weak on the most severe (check per-row; compare meanMI with clean: "
+             "it can rise with damage even when averaging does not help). Report the split, not the average.")
     else:
         v = "NEGLIGIBLE/NEGATIVE: ensemble did not beat single+T here — report as-is."
     print(f"  -> {v}")

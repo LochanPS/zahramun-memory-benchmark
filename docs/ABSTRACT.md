@@ -36,27 +36,30 @@ yet *still* confidently blind on degraded EO imagery (EuroSAT confident-error
 0.44), and it is not confined to Earth observation — on non-EO CIFAR-10
 calibration still breaks under shift.
 
-**No cheap fix reliably restores the coupling, and the reason is structural.** A
+**None of the fixes we tested fully restores the coupling.** A
 single clean-fit temperature corrects in-distribution calibration (vision ECE
 0.013→0.008) but not under shift (gaussian-noise ECE 0.748→0.756); a one-line
 abstain prompt rescues `command-a` (calibration 0.38→0.89) but over-cautions
-`gemini` (0.91→0.86). The *right-shaped* fix — tracking surviving information
-through internal disagreement (a K=5 deep ensemble in vision, self-consistency in
-RAG) — helps only where signal survives: the vision ensemble cuts confident-error
-0.155→0.105 on moderate corruptions but only 0.473→0.389 on severe ones, because
-members trained on the same data share blind spots and stop disagreeing exactly
-when you need the warning. An *independent* external-grounding verifier works until
-the grounding is itself corrupted, at which point generator and verifier collude.
-The detector signal is subject to the same information loss it is meant to catch —
-the data-processing inequality closing on the fix, not just the failure. There is
-no free lunch: reliability under information loss requires an independent,
-uncorrupted channel. This is not incidental. Writing degradation as a channel
+`gemini` (0.91→0.86). Averaging a K=5 deep
+ensemble cuts vision confident-error 0.155→0.105 on moderate corruptions but only
+0.473→0.389 on severe ones. In RAG, self-consistency catches none of the
+fabrications, because the re-samples agree with each other. An external
+entailment verifier cuts fabrication 1.00→0.315, but is fooled when a passage
+itself states the wrong answer.
+
+**These are failures of particular fixes, not evidence that a fix is impossible.**
+Information loss limits what can be known about the *answer*; it does not limit how
+well a system can tell that its *input is damaged*. In our own runs ensemble
+disagreement rose with damage (0.018 on clean images, 0.065 on moderate and 0.084 on
+severe EuroSAT-C corruptions, and 0.50 at the strongest synthetic noise); we averaged the members' predictions and never used that signal to lower confidence.
+
+**What theory does say.** Writing degradation as a channel
 X→X̃ makes Y→X→X̃ a Markov chain, so the data-processing inequality
 caps achievable accuracy, and a top-label-calibrated predictor's confidence is
 therefore *forced* to fall as information drains — a system whose confidence
 stays high is necessarily miscalibrated (Prop. 1). And one global temperature is
 provably insufficient: its best-case residual calibration error is lower-bounded
-by the competence-weighted variance of the per-input optimal temperature, which
+by the curvature-weighted variance of the per-input optimal temperature, which
 information loss makes heteroscedastic (Prop. 2). An exact Gaussian-mixture toy
 confirms both — confident-error rises 0.006→0.38 as the channel degrades, while
 the oracle per-regime temperature sweeps 1.77→15.4 against a global optimum of
@@ -69,10 +72,7 @@ U) applied *blind* across modalities; (ii) the empirical finding that the
 confidence–competence decoupling is a shared shape but regime- and
 system-gated, holding for a pretrained backbone and outside Earth observation;
 (iii) a proof that the cheapest standard fix cannot close it in general,
-numerically confirmed; (iv) the sharper result that even the *right-shaped*
-information-tracking fix is bounded by the surviving information — the DPI closing
-on the detector — so reliability needs an independent, uncorrupted channel; and
-(v) negatives kept throughout. **This is
+numerically confirmed; (iv) a tested map of which existing fixes help, by how much, and where they stop; and (v) negatives kept throughout. **This is
 evidence, not proof** — a handful of tasks cannot establish a universal law — and
 what makes it strong is the identical lens, the kept negatives, and the reported
 gating.
@@ -86,7 +86,7 @@ gating.
 | **B · RL** | static-target POMDP vs analytic optimum | more memory ≠ better filtering (frame-stack beats LSTM/Transformer; gap to ceiling 0.61 under masking); retention needs a window-using architecture (Transformer-only crossover at H≥8, directionally robust across 5 seeds); confidence rises as competence falls |
 | **C · Vision** | EuroSAT / RESISC45 under corruption | confident blindness is severe-regime-gated (U→0.72 / 0.65 once signal is destroyed); temperature scaling fixes clean ECE but not shift ECE; replicates on a pretrained ResNet-50 and on non-EO CIFAR-10 |
 | **E · RAG** | SQuAD2 answerable + unanswerable | decoupling is system-specific — `command-a` confidently blind (U→1.00), `gemini` hedges (U→0.00); abstain-prompt fix is double-edged (calibration 0.38→0.89 vs 0.91→0.86) |
-| **Fixes** | information-tracking across modalities | the right-shaped fix is *partial, not a cure* — vision ensemble confident-error 0.155→0.105 (moderate) but only 0.473→0.389 (severe); RAG self-consistency fails too; an external verifier works until the grounding is itself corrupted. No free lunch |
+| **Fixes** | information-tracking across modalities | partial so far — averaging a vision ensemble moves confident-error 0.155→0.105 (moderate) but only 0.473→0.389 (severe); RAG self-consistency fails; an external verifier cuts fabrication 1.00→0.315 but is fooled by a passage that states the wrong answer. A damage-aware gate is untested here, not ruled out |
 | **Theory** | DPI/Fano + two propositions + exact toy | confident blindness is forced miscalibration (Prop. 1); one global temperature provably cannot fix heteroscedastic info-loss miscalibration (Prop. 2); toy confirms at r = 0.99 |
 
 Narrative synthesis: [`REPORT.md`](REPORT.md) · the law on one axis:

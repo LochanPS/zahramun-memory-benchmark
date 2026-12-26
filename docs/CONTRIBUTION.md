@@ -22,12 +22,11 @@ LLMs) so the answer can't be a quirk of one task.
 |---|---|---|---|
 | 1 | **Confident blindness is real and recurs cross-modally** — under information loss, competence falls while expressed confidence lags. | **Shown** (3 modalities, incl. a *pretrained* ResNet-50 and a *non-EO* dataset) | Tracks B/C/E; `results/track_c_gpu/` |
 | 2 | **A single global temperature cannot fix it** — residual calibration error is lower-bounded by the variance of the per-input optimal temperature (heteroscedastic ⇒ no scalar suffices). | **Proved** (+ exact toy confirms, r=0.99) | `docs/THEORY.md`, `results/theory/` |
-| 3 | **Internal-agreement fixes share the blind spot and fail in the severe regime** — ensemble disagreement collapses under correlated errors; RAG self-consistency collapses on consistent fabrication. | **Shown** (vision + RAG) | `results/track_c_ensemble/`, `results/track_e_selfconsistency/` |
+| 3 | **Two internal-agreement fixes fall short** — *averaging* an ensemble barely helps on severe corruption (its disagreement signal actually rises, and was never used as a gate); RAG self-consistency misses consistent fabrication. | **Shown** (vision + RAG) | `results/track_c_ensemble/`, `results/track_e_selfconsistency/` |
 | 4 | **External grounding is the affirmative fix — bounded by collusion** — an independent verifier abstains on 68.5% of RAG fabrications (1.00→0.315) where self-consistency caught 0%, but is fooled when a misleading passage *states* the wrong answer. | **Shown** | `results/track_e_verifier/` |
-| 5 | **Unifying principle** — a reliability signal helps only if it is *independent of* and *outside* the failure's blind spot; temperature is inside it, internal agreement shares it, external grounding escapes it until itself corrupted. | **Framework** (synthesizes 1–4 + theory) | `docs/REPORT.md` §6–§7 |
+| 5 | ~~Unifying principle: every internal signal must fail~~ — **withdrawn**. It misread the data-processing inequality and is contradicted by our own disagreement data. | **Withdrawn (Dec 2026)** | `docs/REPORT.md` §6–§7 |
 
-**That is a complete, self-consistent arc: problem → impossibility proof → why the obvious
-fixes fail → a fix that works, with its limit → one principle that explains all of it.**
+**Where that leaves us: a diagnosis, a limit on one cheap fix, and a map of partial fixes. We do not yet have a solution of our own.**
 
 ---
 
@@ -72,20 +71,15 @@ fixes fail → a fix that works, with its limit → one principle that explains 
 ## Definition of done (the stopping line)
 
 **The project is "done — contribution established" when:**
-1. Claims 1–5 are stated, evidenced, and honestly bounded — **done.**
+1. Claims 1–4 are stated, evidenced, and honestly bounded — **done.** A tested solution is still missing.
 2. There is a single-read **abstract/overview** a stranger can grasp in two minutes —
    **done** (`docs/ABSTRACT.md`).
 3. The work is **shareable** (a live link) — **the one remaining required step.**
 
-So only **#3 remains**: make the site live (repo Settings → Pages → branch
-`claude/festive-fermat-rg0ooj` → `/docs`), or take an instant preview. Everything past that
-— real CIFAR-10-C, a second RL architecture, an arXiv paper — is *optional strengthening*,
-not required for the contribution to stand. Given the cost-sensitivity and the diminishing
-returns already reached, **the recommended stopping point is: publish the link, and stop.**
+That makes the *diagnosis* shareable; a solution leg is still open. To publish the site, make the site live (repo Settings → Pages → branch
+`claude/festive-fermat-rg0ooj` → `/docs`), or take an instant preview. **Superseded:** this file used to recommend stopping here.
 
 **One-sentence statement of what we proved:**
 > *Across RL, vision, and retrieval-augmented LLMs, systems stay confident as information
 > is removed from their inputs; a single global temperature provably cannot repair the
-> resulting miscalibration; the obvious internal fixes fail because they share the model's
-> blind spot; and the coupling is restored only by a signal that is independent of and
-> external to that blind spot — which itself fails when the external evidence is corrupted.*
+> resulting miscalibration; and the existing fixes we tested help only partly.*

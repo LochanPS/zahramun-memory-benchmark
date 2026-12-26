@@ -52,6 +52,14 @@ bounded.)
 
 ---
 
+**What this does not say.** The inequality bounds information about the *label* $Y$. It
+does not bound how well a system can detect *that* its input was degraded: if $S$ is the
+damage level, $I(\tilde X;S)$ can grow as $I(\tilde X;Y)$ shrinks. Heavy noise hides the
+label and is itself easy to see. Nothing here rules out a damage-aware confidence fix; in
+the toy of §4, the correct per-regime temperature brings shift ECE down to 0.015.
+
+---
+
 ## 2. Proposition 1 — a calibrated predictor's confidence *must* fall with information loss
 
 **Definition (top-label calibration).** $f$ is calibrated if, among inputs where it

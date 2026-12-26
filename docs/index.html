@@ -498,28 +498,26 @@
     commit-when-uninformed shape, though modest (one architecture and mechanism, competence not driven to chance).</figcaption></figure>
 
   <div class="card reveal" style="margin-top:14px">
-    <h3>Toward a fix — partial, and the limit is the theory</h3>
+    <h3>Toward a fix — partial so far</h3>
     <p class="note">The theory says the escape from the single-temperature impossibility is a correction that
     <i>tracks the surviving information</i>. We tested the canonical one — a <b>deep ensemble</b> (K=5), whose member
     <b>disagreement</b> is a label-free out-of-distribution signal. On <b>moderate</b> corruptions it genuinely
     restores usable uncertainty where temperature couldn't (pixelate confident-error 0.31 → 0.19). But on the
-    <b>most severe</b> noise it barely helps (confident-error ≈0.58, disagreement ≈0.06): models trained on the same
-    clean data make <i>correlated</i> errors, so the detector signal itself collapses — the information bottleneck
-    applied to the fix, not just the failure. There is no free lunch: even the right-shaped fix is bounded by the
-    surviving information. A partial result, reported as such.</p>
-    <p class="note"><b>The same limit recurs in RAG.</b> The language-model analog — <b>self-consistency</b> (sample
+    <b>most severe</b> noise it barely helps (confident-error ≈0.58): models trained on the same clean data make <i>correlated</i> errors,
+    so averaging them leaves most of the confidence in place.</p>
+    <p class="note"><b>Correction, December 2026.</b> This page used to say the disagreement signal collapses under
+    severe damage and that information theory rules out any detector. Both were wrong. Disagreement <i>rose</i> with
+    damage (0.018 on clean images, 0.065 on moderate and 0.084 on severe EuroSAT-C corruptions, and 0.50 at the strongest synthetic noise). Information loss limits what can be known about the answer, not whether damage to the input
+    can be detected. We never used that signal to lower confidence, so a fix is untested here, not ruled out.</p>
+    <p class="note"><b>A related failure in RAG.</b> The language-model analog — <b>self-consistency</b> (sample
     K times, abstain on disagreement) — <i>fails outright</i> on a local open model (Qwen2.5-3B, n=200): it fabricates
     on 100% of unanswerable questions and its re-samples <b>agree perfectly</b> on those fabrications, so the
-    disagreement gate never fires. When a system is confidently wrong, it is <i>consistently</i> so — nothing internal
-    to the samples warns you. The lever that worked for RAG was the external one (the abstain prompt), reinforcing
-    that grounding in external evidence, not internal agreement, is what escapes the model's own blind spot.</p>
-    <p class="note"><b>The affirmative fix — external grounding works (with its own limit).</b> An
+    disagreement gate never fires. This model was <i>consistently</i> wrong, so re-sampling its answers gave no warning. We did not test other internal signals.</p>
+    <p class="note"><b>The best result so far — an external check, with its own limit.</b> An
     <i>independent</i> NLI verifier that abstains when the answer isn't entailed by the passage <b>abstains on
-    68.5%</b> of RAG fabrications (fabrication 1.00 → 0.315) where self-consistency caught 0% — the fix that works.
+    68.5%</b> of RAG fabrications (fabrication 1.00 → 0.315) where self-consistency caught 0%.
     But it is <b>fooled by collusion</b>: when a misleading passage <i>states</i> the wrong answer, the wrong answer
-    is entailed, so it stays wrong (0.70). The unifying principle: a reliability signal helps only if it lives
-    <i>outside the failure's blind spot</i> — a single temperature is inside it, internal agreement shares it, and
-    external grounding escapes it only until the grounding is itself corrupted. No free lunch.</p>
+    is entailed, so it stays wrong (0.70). These are failures of specific fixes, not proof that every fix must fail.</p>
   </div>
 
   <div class="caveat"><b>What this is and isn't.</b> Three single-task instantiations, not three benchmarks. The
@@ -527,7 +525,7 @@
   each pillar (each clears its own noise floor); fine-grained numbers — especially the small-n RAG accuracies — are
   diagnostic, not rankings. Each phenomenon on its own is known in the literature (overconfidence under shift,
   ensemble error-correlation, LLM over-/under-abstention, POMDP memory); the contribution is their cross-modal
-  <i>unification</i>, the single-temperature impossibility proof, and the fix-limit result — positioned against prior
+  <i>unification</i>, the single-temperature impossibility proof, and a tested map of where existing fixes stop — positioned against prior
   work in the report's Related Work section. Full detail and every command: see the <a href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/claude/festive-fermat-rg0ooj/docs/REPORT.md">technical report</a>, or the one-page <a href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/claude/festive-fermat-rg0ooj/docs/ABSTRACT.md">consolidated abstract</a>.</div>
 </div></section>
 

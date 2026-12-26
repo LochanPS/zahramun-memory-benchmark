@@ -83,7 +83,7 @@ budget, does learn the latch. The reliability takeaway: throwing memory *capacit
 at the problem does not buy reliability; only an architecture that can be trained
 to use a window does, and only on the axis (retention) that actually needs it.
 This architecture ordering is **task-specific and may not transfer** — POPGym
-(arXiv 2303.01859) finds RNNs often *surpass* transformers on its RL suite, the
+(arXiv 2303.01859) finds older RNNs often *surpass* linear transformers and newer memory models on its RL suite, the
 opposite ordering — so we treat the RL leg as a *qualitative parallel* to the
 confidence–competence story, not a general memory-architecture claim (§8, §9).
 
@@ -254,8 +254,7 @@ negative/qualified results held together:
 > that modality's actual failure mode *and verified under shift.* That is the
 > throughline across all three pillars.
 
-**Does an information-tracking fix work? Partially — and the limit is itself the
-theory.** Theory (§7) says the escape from the single-temperature impossibility is a
+**Does an information-tracking fix work? Partially, as tested.** Theory (§7) says the escape from the single-temperature impossibility is a
 correction that *tracks the surviving information*. We tested the canonical one — a
 **deep ensemble** (K=5), whose member **disagreement (mutual information)** is a
 label-free out-of-distribution signal ([`results/track_c_ensemble/summary_eurosat_scratch.md`](../results/track_c_ensemble/summary_eurosat_scratch.md),
@@ -263,30 +262,31 @@ label-free out-of-distribution signal ([`results/track_c_ensemble/summary_eurosa
 EuroSAT-C corruptions it genuinely restores usable uncertainty where a clean-fit
 temperature could not (pixelate confident-error 0.31 → 0.19; contrast 0.24 → 0.17).
 But on the **most severe** noise corruptions it barely helps (gaussian/impulse
-confident-error stays ≈0.58, ECE unchanged), because the members — trained on the same
-clean data — make **correlated** errors and stop disagreeing (MI ≈ 0.06). So the fix is
-*partial*: it works where enough signal survives for independently-trained models to
-diverge, and **fails in the regime where the corruption destroys the signal so
-thoroughly that the detector signal itself collapses** — the data-processing/Fano
-account of §7 applied to the fix, not just the failure. There is no free lunch: even
-the right-*shaped* fix is bounded by the surviving information. (A single dataset /
+confident-error stays ≈0.58, ECE unchanged), because the members — trained on the same clean
+data — make **correlated** errors, so averaging them leaves most of the confidence in
+place. So *averaging an ensemble* is a partial fix.
+
+> **Correction (Dec 2026).** Earlier versions of this report said the disagreement signal
+> "collapses" under severe corruption, and that the data-processing inequality therefore
+> bounds any detector. Both statements were wrong. Mean disagreement (MI) was 0.018 on clean images, 0.065 on moderate and 0.084 on severe EuroSAT-C corruptions, and 0.50 at the strongest synthetic noise:
+> it *rose* with damage. And the inequality
+> limits information about the *label*, not about whether the *input is damaged*, which
+> can become easier to detect as damage grows. We averaged predictions and never gated
+> confidence on MI, so this experiment does not show that such a gate would fail.
+
+ (A single dataset /
 from-scratch probe; ensembles of same-data models are close to the best case for
 disagreement, so diversity-forcing or direct OOD methods are the natural next test.)
 
-**The same limit recurs in RAG — a cross-modal confirmation.** The language-model
+**A related failure in RAG.** The language-model
 analog of ensemble disagreement is **self-consistency** (sample K times, abstain when
 the answers disagree). Run on a local open model (Qwen2.5-3B-Instruct, n=200, no API
 caps; [`results/track_e_selfconsistency/summary.md`](../results/track_e_selfconsistency/summary.md)),
 it **fails outright**: the model fabricates on 100% of unanswerable questions and its
 re-samples **agree perfectly (1.00)** on those fabrications, so the disagreement gate
 never fires (sampling is genuinely stochastic — agreement is only 0.90 on *answerable*
-items — the model is simply *more* consistent when confidently wrong). So the
-disagreement-based uncertainty signal collapses in RAG exactly as it did in vision's
-severe regime: **when a system is confidently wrong, it is consistently so, and nothing
-internal to the samples warns you.** The lever that *did* work for this RAG failure was
-the external one — the explicit abstain prompt (§4) — reinforcing that the fix must
-match the failure mode, and that **grounding in external evidence, not internal
-agreement, is what escapes the model's own blind spot.**
+items — the model is simply *more* consistent when confidently wrong). Here the disagreement signal really is absent, unlike in vision, where it rose: **this model was consistently wrong, and re-sampling its answers gave no warning.** We did not test other internal signals. The lever that *did* work for this RAG failure was
+the external one — the explicit abstain prompt (§4) — which is consistent with the fix having to match the failure mode.
 
 **The affirmative fix: an external-grounding verifier — and its own honest limit.** We
 then tested external grounding directly ([`results/track_e_verifier/summary.md`](../results/track_e_verifier/summary.md),
@@ -301,14 +301,12 @@ plausible wrong answer (the stale condition), the wrong answer *is* entailed, so
 verifier is fooled (fabrication stays 0.70, entailment-on-wrong 0.73) — reproducing the
 limit GRAB-RAG (arXiv 2608.22228) reports for NLI verifiers.
 
-> **The unifying principle.** A reliability signal helps only if it lives *outside the
-> failure's blind spot.* A single temperature is inside it (and provably can't fix it,
-> §7). Internal agreement — ensemble disagreement in vision, self-consistency in RAG —
-> *shares* the blind spot: a confidently-wrong system is *consistently* wrong, so the
-> signal collapses in the severe regime. External grounding *escapes* the blind spot and
-> works — until the grounding is itself corrupted (collusion), when it fails too. There is
-> no free lunch: reliability under information loss needs an **independent, uncorrupted**
-> signal, and every candidate fails exactly when that independence is lost.
+> **What these fixes show together.** One clean-fit temperature cannot adapt to the input
+> (§7). Averaging similar models keeps much of their shared error. Re-sampling one model
+> cannot catch an error it makes every time. Checking the answer against the passage helps
+> until the passage itself is wrong. These are four specific failures, **not a proof that
+> every fix must fail.** The untested step is to detect that the input is damaged or
+> insufficient and lower confidence accordingly.
 
 ---
 
@@ -370,8 +368,7 @@ RL in the decoupling panel rather than leaving it competence-only.
 
 ## 8. Related work — what is known, and what is new here
 
-This study deliberately reuses well-understood phenomena; the contribution is their
-*unification* and the *fix-limit* result, not the individual observations. We state the
+This study deliberately reuses well-understood phenomena; the contribution is their side-by-side study under one set of definitions, not the individual observations. We state the
 prior art plainly. (Citations here were drawn from abstracts during a Dec-2026 literature
 scan; verify specifics against the full papers before publication.)
 
@@ -391,9 +388,7 @@ an exact toy that instantiates it. We do not claim the broad phenomenon as novel
 standard baseline and the most robust under shift in Ovadia et al. But a NeurIPS 2022
 study (da18c47…) shows ensemble *diversity* does not drive OOD benefit and a larger single
 model can match ensembles — gains require *diverse errors*. **Our vision result is a
-direct instance:** under severe corruption the members make correlated errors (mutual
-information collapses) and the ensemble fix becomes only partial — consistent with, and
-mechanistically explained by, that prior finding.
+direct instance:** under severe corruption the members make correlated errors and averaging them is only a partial fix, consistent with that prior finding. (Disagreement itself rose; see the correction in §6.)
 
 **Abstention and hallucination in LLMs / RAG.** A large 2024–2026 literature studies when
 models should refuse. "Don't Hallucinate, Abstain" (ACL 2024) catalogs
@@ -401,15 +396,14 @@ calibration/prompting/self-consistency baselines and notes their instability and
 on unreliable self-evaluation; "Know Your Limits" (arXiv 2407.18418) surveys abstention;
 AbstentionBench (2025) finds reasoning fine-tuning *hurts* abstention; Conformal Abstention
 (arXiv 2405.01563) adds guarantees via self-consistency. For RAG, arXiv 2409.11242 shows
-models lean on *parametric* knowledge even with retrieval, and — most relevant — GRAB-RAG
-(arXiv 2608.22228) reports prompt-based abstention fails under misleading context while an
+models lean on *parametric* knowledge even with retrieval, and — most relevant — the GRAB-RAG benchmark paper (arXiv 2608.22228) reports prompt-based abstention fails under misleading context while an
 NLI verifier recovers coverage *except when parametric memory and the misleading passage
 agree on the same wrong answer*. **Our RAG results reproduce exactly this structure**
 (self-consistency fails on consistent fabrication; the verifier works on ungrounded
 fabrication but is fooled by collusion) and place it inside the cross-modal frame.
 
 **Memory in partially observed RL.** POPGym (arXiv 2303.01859) benchmarks memory
-architectures and finds RNNs often *surpass* transformers in RL — in tension with our
+architectures and finds older RNNs often *surpass* linear transformers and newer memory models in RL — in tension with our
 retention-crossover observation — while "Rethinking Transformers in Solving POMDPs"
 (arXiv 2405.17358) argues transformers struggle on some POMDPs and "Fast and Forgetful
 Memory" (arXiv 2310.04128) proposes stronger baselines. We therefore treat our RL leg as a
@@ -418,14 +412,10 @@ Memory" (arXiv 2310.04128) proposes stronger baselines. We therefore treat our R
 
 **Cross-modal / confidence–competence decoupling (concurrent).** The decoupling we study
 is being reported concurrently in other modalities: a 2026 clinical-VQA study
-(arXiv 2606.16583) finds "accuracy collapses when the correct answer is removed, but
-uncertainty does not rise to match"; VL-Calibration (arXiv 2604.09529) decouples visual vs
+(arXiv 2606.16583) reports a related decoupling when the correct *multiple-choice option* is removed (an analogy: the answer option is hidden, not input evidence); VL-Calibration (arXiv 2604.09529) decouples visual vs
 reasoning confidence; unified multimodal-uncertainty work (UMUI/CLUE) extends calibration
 across text/audio/video. These are largely VLM-centric and single-domain. **Our breadth
-(RL + vision + RAG), the impossibility proof + toy, and especially the cross-modal
-unification of the *fix's* limit** — disagreement-based signals collapse the same way in
-vision and RAG, and external grounding works until corrupted — are, to our knowledge, not
-stated together elsewhere.
+(RL + vision + RAG), the impossibility proof + toy, and the side-by-side test of fixes** are, to our knowledge, not reported together elsewhere, though our search was not exhaustive.
 
 **Information theory & selective prediction.** Fano's inequality is standard for error
 lower bounds (arXiv 1901.00555); recent work links conformal prediction and information
@@ -438,9 +428,7 @@ planned addition (§9).
 **Positioning, in one line.** Each pillar individually re-expresses a known effect. The
 contribution is **(i)** one honest operational lens applied blind across three disparate
 modalities, **(ii)** a clean single-temperature impossibility result with an exact toy,
-and **(iii)** the cross-modal *fix-limit* finding — internal-agreement fixes share the
-model's blind spot and fail where it matters, while external grounding escapes it until the
-grounding itself is corrupted.
+and **(iii)** a tested map of where existing fixes help and where they stop.
 
 ---
 

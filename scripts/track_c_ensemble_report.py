@@ -4,9 +4,8 @@
 Reads the deep-ensemble vs single+temperature results and writes summary.md with the
 *disaggregated* truth — because the headline average hides a real split: the ensemble
 helps on moderate corruptions but barely helps in the most severe (noise) regime,
-where its members make correlated errors (mutual information stays low). That limit is
-itself predicted by the information-theoretic account: the detector signal
-(disagreement) is subject to the same information loss as the task.
+where its members make correlated errors. Note that mutual information RISES with damage;
+this run averaged predictions and never used MI to gate confidence.
 
     python scripts/track_c_ensemble_report.py
 """
@@ -62,18 +61,17 @@ def main():
                      f"{mean(r[3]['conf_err'] for r in sev):.3f} → "
                      f"{mean(r[4]['conf_err'] for r in sev):.3f} (still high), mean AURC "
                      f"{mean(r[3]['aurc'] for r in sev):.3f} → "
-                     f"{mean(r[4]['aurc_unc'] for r in sev):.3f}, and MI stays low "
-                     f"({mean(r[4]['mean_mi'] for r in sev):.3f}). The members, trained on the "
-                     f"same clean data, make **correlated** errors under heavy noise — they share "
-                     f"blind spots, so little disagreement remains to warn you.\n")
-        L.append("\n**Reading.** The information-tracking fix is a **partial** fix, not a cure: "
-                 "it restores usable uncertainty where residual signal lets the members disagree "
-                 "(moderate shift), and **fails in the most severe regime** because the detector "
-                 "signal (disagreement / MI) is *itself* subject to the information loss — the "
-                 "DPI/Fano account of [`docs/THEORY.md`](../../docs/THEORY.md) closing on itself. "
-                 "This is a stronger, more honest result than a triumphant 'ensembles fix it' "
-                 "(which would be false here and is not novel): there is no free lunch; even the "
-                 "right-shaped fix is bounded by the surviving information.\n")
+                     f"{mean(r[4]['aurc_unc'] for r in sev):.3f}. The members, trained on the same "
+                     f"clean data, make **correlated** errors, so averaging leaves most of the "
+                     f"confidence in place. Disagreement did not vanish: mean MI is "
+                     f"{mean(r[4]['mean_mi'] for r in sev):.3f} here, against "
+                     f"{mean(r[4]['mean_mi'] for r in mod):.3f} on moderate corruptions and "
+                     f"{d['clean']['ensemble']['mean_mi']:.3f} on clean images.\n")
+        L.append("\n**Reading.** *Averaging* an ensemble is a partial fix. This run does not show "
+                 "that disagreement fails as a warning signal: MI rises with damage, and it was "
+                 "never used here to lower confidence. (An earlier version claimed the signal "
+                 "collapses because of the data-processing inequality; that was wrong. The "
+                 "inequality limits information about the label, not the detectability of damage.)\n")
         L.append("\n> Scope: one dataset (EuroSAT), from-scratch backbone, K=5, 3-epoch-equivalent "
                  "budget per member. A pretrained ensemble would likely disagree *even less* "
                  "(shared ImageNet features → more correlated), so this from-scratch run is close "
