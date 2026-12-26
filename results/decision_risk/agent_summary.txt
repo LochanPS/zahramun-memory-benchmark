@@ -1,0 +1,9 @@
+average steps to the goal at 4 looks per episode | ['mask', 'blackout', 'drift', 'noise', 'decay'] | mean | per agent
+random                         [56. 89. 37. 14. 11.] 41.7 [38.9 39.4 45.3 43.2]
+entropy                        [53. 86. 35. 15. 12.] 40.1 [34.2 37.6 46.  42.8]
+learned damage detector        [39. 79. 23. 15. 12.] 33.5 [29.4 28.6 36.9 38.9]
+own uncertainty (1-p)          [57. 87. 39. 14. 12.] 41.8 [37.3 38.5 47.5 44. ]
+u only (ablation)              [42. 79. 25. 15.  9.] 33.9 [20.4 29.7 41.  44.5]
+alternatives only (ablation)   [52. 78. 35. 13. 10.] 37.7 [33.1 29.3 45.5 42.9]
+DECISION RISK                  [55. 71. 35. 13. 10.] 36.9 [27.5 30.7 45.4 44.2]
+risk beats own uncertainty (both forms) and the damage detector, per agent: [True, False, False, False] -> FAIL
