@@ -56,7 +56,8 @@ a higher average is not enough. In a follow-up pilot (EuroSAT, small network, 3 
 per-image disagreement did not separate noisy from clean images (AUROC 0.44–0.48), while
 distance in the network's *internal features* did better (0.82). With every method accepting
 80% of clean images, fixes that see only the model's output left silent errors on unseen
-noise unchanged (0–2% lower); fixes that use internal features cut them by 4–36%
+noise unchanged (0–2% lower); fixes that use internal features cut them, and a
+clean-only weakest-link check brought them from 0.69 to 0.07, at a cost on mild damage
 ([`results/track_c_damage_aware/`](../results/track_c_damage_aware/)).
 This is a development result, not yet confirmed on a second dataset.
 
@@ -93,7 +94,7 @@ gating.
 | **B · RL** | static-target POMDP vs analytic optimum | more memory ≠ better filtering (frame-stack beats LSTM/Transformer; gap to ceiling 0.61 under masking); retention needs a window-using architecture (Transformer-only crossover at H≥8, directionally robust across 5 seeds); confidence rises as competence falls |
 | **C · Vision** | EuroSAT / RESISC45 under corruption | confident blindness is severe-regime-gated (U→0.72 / 0.65 once signal is destroyed); temperature scaling fixes clean ECE but not shift ECE; replicates on a pretrained ResNet-50 and on non-EO CIFAR-10 |
 | **E · RAG** | SQuAD2 answerable + unanswerable | decoupling is system-specific — `command-a` confidently blind (U→1.00), `gemini` hedges (U→0.00); abstain-prompt fix is double-edged (calibration 0.38→0.89 vs 0.91→0.86) |
-| **Fixes** | information-tracking across modalities | partial so far — averaging a vision ensemble moves confident-error 0.155→0.105 (moderate) but only 0.473→0.389 (severe); RAG self-consistency fails; an external verifier cuts fabrication 1.00→0.315 but is fooled by a passage that states the wrong answer. In a pilot, feature-based confidence cut silent errors on unseen noise by up to 36%; unconfirmed on a second dataset |
+| **Fixes** | information-tracking across modalities | partial so far — averaging a vision ensemble moves confident-error 0.155→0.105 (moderate) but only 0.473→0.389 (severe); RAG self-consistency fails; an external verifier cuts fabrication 1.00→0.315 but is fooled by a passage that states the wrong answer. In development, a weakest-link check cut silent errors on unseen noise 0.69→0.07; unconfirmed on a second dataset |
 | **Theory** | DPI/Fano + two propositions + exact toy | confident blindness is forced miscalibration (Prop. 1); one global temperature provably cannot fix heteroscedastic info-loss miscalibration (Prop. 2); toy confirms at r = 0.99 |
 
 Narrative synthesis: [`REPORT.md`](REPORT.md) · the law on one axis:
