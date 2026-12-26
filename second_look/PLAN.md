@@ -31,3 +31,7 @@ Each look is a different random crop, turn and mirror with its own damage. The f
 **Gemma 4 26B** (free API, reasons before answering), on the same sites in the same order, 80 sites or as many as the service allows in whole blocks of 8.
 It gives no letter probabilities, so it states an answer and a probability; `blind` then adds logs of the stated probability for its answer, with the rest split evenly over the other three.
 `score` is left out to save calls. Rules 1, 2 and 4 now need 2 of 3 models, **and I will call the effect general only if Gemma also shows it.** Rule 3 needs both small models.
+
+**Second addition, logged before running.** Gemma's free service is overloaded; its run keeps retrying. Because free calls to other strong models are scarce (100 a day), a small direct check of rule 2 is added on **Qwen 3.8 27B** (Groq):
+30 sites, one *good* look each, asked three ways: no note, `plain` with a wrong note, `warned` with a wrong note. The wrong note is Qwen3-VL-2B's answer to a poor look at that site where that was wrong, so it is a mistake a model really made, though not this model's own.
+Measure: of pictures answered correctly without a note, the share answered wrongly with it. Same bar: 20%. It cannot show rule 1.
