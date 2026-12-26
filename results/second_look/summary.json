@@ -1,4 +1,148 @@
 {
+ "InternVL3-2B-hf": {
+  "sites": 160,
+  "accuracy_by_look": {
+   "plain": [
+    0.263,
+    0.287,
+    0.3,
+    0.338,
+    0.35
+   ],
+   "score": [
+    0.263,
+    0.306,
+    0.331,
+    0.381,
+    0.394
+   ],
+   "warned": [
+    0.263,
+    0.369,
+    0.375,
+    0.406,
+    0.412
+   ],
+   "last": [
+    0.263,
+    0.45,
+    0.419,
+    0.431,
+    0.481
+   ],
+   "blind": [
+    0.263,
+    0.4,
+    0.487,
+    0.487,
+    0.512
+   ],
+   "vote": [
+    0.263,
+    0.406,
+    0.388,
+    0.412,
+    0.425
+   ],
+   "all": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    0.588
+   ]
+  },
+  "diff_after_look_5": {
+   "blind - plain": [
+    0.163,
+    0.087,
+    0.237
+   ],
+   "blind - score": [
+    0.119,
+    0.044,
+    0.194
+   ],
+   "blind - warned": [
+    0.1,
+    0.025,
+    0.175
+   ],
+   "blind - vote": [
+    0.087,
+    0.037,
+    0.138
+   ],
+   "blind - last": [
+    0.031,
+    -0.025,
+    0.087
+   ],
+   "blind - all": [
+    -0.075,
+    -0.138,
+    -0.013
+   ]
+  },
+  "gain_kept": {
+   "plain": 0.35,
+   "score": 0.53,
+   "warned": 0.6,
+   "vote": 0.65
+  },
+  "wrong_note_beats_right_eyes": {
+   "plain": {
+    "cases": 146,
+    "share": 0.884,
+    "interval": [
+     0.825,
+     0.932
+    ]
+   },
+   "score": {
+    "cases": 136,
+    "share": 0.824,
+    "interval": [
+     0.748,
+     0.887
+    ]
+   },
+   "warned": {
+    "cases": 131,
+    "share": 0.496,
+    "interval": [
+     0.384,
+     0.599
+    ]
+   }
+  },
+  "right_note_rescues_wrong_eyes": {
+   "plain": {
+    "cases": 51,
+    "share": 0.941,
+    "interval": [
+     0.865,
+     1.0
+    ]
+   },
+   "score": {
+    "cases": 56,
+    "share": 0.946,
+    "interval": [
+     0.87,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 72,
+    "share": 0.597,
+    "interval": [
+     0.462,
+     0.714
+    ]
+   }
+  }
+ },
  "Qwen3-VL-2B-Instruct": {
   "sites": 160,
   "accuracy_by_look": {
@@ -60,8 +204,8 @@
    ],
    "blind - score": [
     0.256,
-    0.188,
-    0.331
+    0.181,
+    0.325
    ],
    "blind - warned": [
     0.163,
@@ -70,7 +214,7 @@
    ],
    "blind - vote": [
     0.1,
-    0.056,
+    0.05,
     0.15
    ],
    "blind - last": [
@@ -80,7 +224,7 @@
    ],
    "blind - all": [
     -0.131,
-    -0.206,
+    -0.2,
     -0.062
    ]
   },
@@ -111,7 +255,7 @@
     "cases": 141,
     "share": 0.894,
     "interval": [
-     0.837,
+     0.838,
      0.942
     ]
    }
@@ -143,30 +287,153 @@
    }
   }
  },
+ "gemma-4-26b-a4b-it": {
+  "sites": 16,
+  "accuracy_by_look": {
+   "plain": [
+    0.438,
+    0.438,
+    0.438,
+    0.562,
+    0.562
+   ],
+   "warned": [
+    0.438,
+    0.562,
+    0.625,
+    0.438,
+    0.625
+   ],
+   "last": [
+    0.438,
+    0.5,
+    0.562,
+    0.375,
+    0.438
+   ],
+   "blind": [
+    0.438,
+    0.5,
+    0.625,
+    0.625,
+    0.625
+   ],
+   "vote": [
+    0.438,
+    0.5,
+    0.438,
+    0.5,
+    0.562
+   ],
+   "all": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    0.5
+   ]
+  },
+  "diff_after_look_5": {
+   "blind - plain": [
+    0.062,
+    0.0,
+    0.188
+   ],
+   "blind - warned": [
+    0.0,
+    -0.25,
+    0.25
+   ],
+   "blind - vote": [
+    0.062,
+    0.0,
+    0.188
+   ],
+   "blind - last": [
+    0.188,
+    0.0,
+    0.375
+   ],
+   "blind - all": [
+    0.125,
+    0.0,
+    0.312
+   ]
+  },
+  "gain_kept": {
+   "plain": 0.67,
+   "warned": 1.0,
+   "vote": 0.67
+  },
+  "wrong_note_beats_right_eyes": {
+   "plain": {
+    "cases": 7,
+    "share": 0.714,
+    "interval": [
+     0.5,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 8,
+    "share": 0.125,
+    "interval": [
+     0.0,
+     0.357
+    ]
+   }
+  },
+  "right_note_rescues_wrong_eyes": {
+   "plain": {
+    "cases": 7,
+    "share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 11,
+    "share": 0.364,
+    "interval": [
+     0.0,
+     0.667
+    ]
+   }
+  }
+ },
  "rules": {
   "1 notes waste looks": {
    "per_model": {
-    "Qwen3-VL-2B-Instruct": true
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
-   "passes": false
+   "passes": true
   },
   "2 notes override the eyes": {
    "per_model": {
-    "Qwen3-VL-2B-Instruct": true
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": true
    },
-   "passes": false
+   "passes": true
   },
   "3 a stored score is not enough": {
    "per_model": {
-    "Qwen3-VL-2B-Instruct": true
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
-   "passes": false
+   "passes": true
   },
   "4 a warning is not enough": {
    "per_model": {
-    "Qwen3-VL-2B-Instruct": true
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
-   "passes": false
+   "passes": true
   }
  }
 }
