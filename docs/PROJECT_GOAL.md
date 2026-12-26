@@ -1,19 +1,23 @@
 # Project goal
 
-Decided 26 December 2026, **conditional on the first test** ([`doubt_memory/PLAN.md`](../doubt_memory/PLAN.md)). If its rule 1 fails, the claim about writing is dropped and this page is rewritten.
+Decided 26 December 2026. **Rewritten the same day**, because the first test failed its rule 1: writing a memory did not reliably lose doubt ([`doubt_memory/RESULTS.md`](../doubt_memory/RESULTS.md)).
 
 ## The question
-**When an agent sees something badly and writes it into memory, what happens to its doubt, how far does the mistake spread, and how can it be stopped?**
+**When an agent reads its own notes before it looks again, does the second look still count?**
 
-1. **Loss:** does doubt survive being written down, and being tidied later?
-2. **Spread:** how many later conclusions rest on the bad memory?
-3. **Repair:** keep the doubt and the source with each memory; look again, ask or abstain when a decision rests on a weak one; recheck what was built on it when it proves wrong.
+An agent sees a place badly, writes a wrong note, and comes back. If the note steers what it sees, later and better looks only repeat the first mistake.
+
+1. **Size:** how much of the value of looking again is lost? ([stage 2](../second_look/RESULTS.md): most of it, in two small open models)
+2. **Realism:** does it survive free-text notes and a question asked only later? ([stage 3 plan](../second_look/PLAN3.md))
+3. **Fix:** look first, remember second. Is it better than warnings, stored scores, using only the latest look, or keeping the pictures?
+
+**Not claimed:** that text overriding images is new (it is well studied), that adding up independent evidence is new (it is textbook), or that this holds for strong models (not yet shown).
 
 ## Why this one
 | Candidate | Verdict |
 |---|---|
-| Bad perception becoming lasting memory | **Main goal.** Thinnest area found; a survey asks for it (2610.19366); joins vision, memory and agents |
-| Fixing conclusions built on a wrong memory | **Part 3, not the headline.** Several 2026 papers already do it for text (2610.05732, 2611.35443, 2605.06527). Starting from a perception error is the different part |
+| Bad perception becoming lasting memory | **Main area.** Thinnest area found; a survey asks for it (2610.19366); joins vision, memory and agents |
+| Fixing conclusions built on a wrong memory | **Not pursued for now.** Several 2026 papers already do it for text (2610.05732, 2611.35443, 2605.06527). Starting from a perception error is the different part |
 | Forecasting when memory fails | Dropped as the goal. No single point exists; the pilot is kept as background |
 | Rollback after corruption | Thin, but mainly systems engineering |
 
