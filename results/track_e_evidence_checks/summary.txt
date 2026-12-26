@@ -1,0 +1,14 @@
+{'setup': (260, np.float64(0.61)), 'wrong_passage': (130, np.float64(0.09)), 'clean': (130, np.float64(0.65)), 'truncated': (130, np.float64(0.25)), 'sentence_removed': (124, np.float64(0.1)), 'unanswerable': (130, np.float64(0.0))}
+silent errors at 80% clean acceptance (accepted & wrong) | accepted & right on clean | mean over the damaged sets
+                     ['wrong_passage', 'clean', 'truncated', 'sentence_removed', 'unanswerable']
+mean_lp              [0.317 0.192 0.306 0.442 0.711] | 0.587 | 0.444
+min_lp               [0.302 0.184 0.305 0.458 0.729] | 0.570 | 0.448
+gain                 [0.307 0.279 0.275 0.534 0.856] | 0.517 | 0.493
+entail               [0.288 0.301 0.385 0.522 0.709] | 0.478 | 0.476
+q_cover              [0.004 0.3   0.082 0.242 0.772] | 0.540 | 0.275
+a_cover              [0.069 0.207 0.133 0.341 0.728] | 0.595 | 0.318
+LINK all             [0.013 0.269 0.077 0.298 0.695] | 0.514 | 0.271
+LINK all +type       [0.012 0.268 0.075 0.289 0.718] | 0.511 | 0.274
+LINK lp,gain,entail  [0.137 0.27  0.21  0.412 0.725] | 0.490 | 0.371
+LINK +type           [0.143 0.275 0.217 0.393 0.747] | 0.497 | 0.375
+AVERAGE all          [0.063 0.223 0.109 0.276 0.706] | 0.602 | 0.288

@@ -34,7 +34,14 @@ It has a cost: on mild damage, silent errors go **up** (low contrast 19% → 28%
 It never needs an example of damage. The idea belongs to a known family: the closest published method
 is [JTLA (ICML 2021)](https://arxiv.org/abs/2007.15147), and a comparison with its code is still to do.
 
-<!--RAG-->
+## Does it work beyond images?
+
+Partly. In a small question-answering pilot, checks that read the passage caught broken evidence far
+better than the model's own confidence: with the wrong passage, silent errors fell from 32% to 1%. But a
+simple count of question words found in the passage did as well as the weakest-link rule, and **nothing
+helped when the passage was on topic but did not contain the answer** (71% → 70%). Catching evidence that
+looks fine but is not enough is the open problem. Details are in the
+[research plan](docs/RESEARCH_PLAN.md), Amendment 2.
 
 ## Try it
 
