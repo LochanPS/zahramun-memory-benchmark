@@ -75,3 +75,13 @@ The other papers named in the brief are less close: [2607.08032](https://arxiv.o
 
 **Updated verdict.** Measuring memory ageing is taken. **Forecasting it from a short test** was not found, and is the part our pilot supports.
 Simple compounding (keep rate to the power n) is the obvious baseline: a forecast that cannot beat it is not a contribution.
+
+**Two papers do try to forecast memory failure, by inspecting the stored text, and report mostly negative results:**
+[2611.33184](https://arxiv.org/abs/2611.33184) (805 snapshots, 13 memory methods: no registered statistic gave reliable early warning; on new runs
+56.9% of decisions on stable stores were false alarms and 18% of decisions after failure caught it) and
+[2610.26433](https://arxiv.org/abs/2610.26433) (25 features, no better than a question-difficulty baseline).
+Neither was seen to test the *process* that rewrites the memory, which is what our pilot did. The settings differ: they predict task
+accuracy with real memory systems, while we predicted fact survival in a small artificial one. Our success there does not show we would succeed here.
+
+**Proposed question:** *Can a short test of how an agent rewrites its memory forecast when it will forget, where inspecting the memory itself has failed?*
+**Stop rule:** if the forecast does not beat simple compounding and stored-item count on unseen memory methods with free-text notes, stop.
