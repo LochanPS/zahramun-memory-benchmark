@@ -1,0 +1,172 @@
+{
+ "Qwen3-VL-2B-Instruct": {
+  "sites": 160,
+  "accuracy_by_look": {
+   "plain": [
+    0.312,
+    0.312,
+    0.312,
+    0.319,
+    0.319
+   ],
+   "score": [
+    0.312,
+    0.312,
+    0.312,
+    0.312,
+    0.312
+   ],
+   "warned": [
+    0.312,
+    0.344,
+    0.369,
+    0.394,
+    0.406
+   ],
+   "last": [
+    0.312,
+    0.487,
+    0.531,
+    0.494,
+    0.519
+   ],
+   "blind": [
+    0.312,
+    0.45,
+    0.55,
+    0.55,
+    0.569
+   ],
+   "vote": [
+    0.312,
+    0.463,
+    0.444,
+    0.475,
+    0.469
+   ],
+   "all": [
+    NaN,
+    NaN,
+    NaN,
+    NaN,
+    0.7
+   ]
+  },
+  "diff_after_look_5": {
+   "blind - plain": [
+    0.25,
+    0.181,
+    0.325
+   ],
+   "blind - score": [
+    0.256,
+    0.188,
+    0.331
+   ],
+   "blind - warned": [
+    0.163,
+    0.1,
+    0.231
+   ],
+   "blind - vote": [
+    0.1,
+    0.056,
+    0.15
+   ],
+   "blind - last": [
+    0.05,
+    -0.019,
+    0.119
+   ],
+   "blind - all": [
+    -0.131,
+    -0.206,
+    -0.062
+   ]
+  },
+  "gain_kept": {
+   "plain": 0.02,
+   "score": 0.0,
+   "warned": 0.37,
+   "vote": 0.61
+  },
+  "wrong_note_beats_right_eyes": {
+   "plain": {
+    "cases": 157,
+    "share": 0.994,
+    "interval": [
+     0.979,
+     1.0
+    ]
+   },
+   "score": {
+    "cases": 158,
+    "share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 141,
+    "share": 0.894,
+    "interval": [
+     0.837,
+     0.942
+    ]
+   }
+  },
+  "right_note_rescues_wrong_eyes": {
+   "plain": {
+    "cases": 33,
+    "share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "score": {
+    "cases": 33,
+    "share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 43,
+    "share": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "rules": {
+  "1 notes waste looks": {
+   "per_model": {
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": false
+  },
+  "2 notes override the eyes": {
+   "per_model": {
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": false
+  },
+  "3 a stored score is not enough": {
+   "per_model": {
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": false
+  },
+  "4 a warning is not enough": {
+   "per_model": {
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": false
+  }
+ }
+}
