@@ -1,0 +1,721 @@
+{
+ "gemini-3.1-flash-lite": {
+  "images": 40,
+  "damaged": {
+   "direct": {
+    "n": 40,
+    "acc": 0.575,
+    "conf": 0.865,
+    "confidently_wrong": 0.4,
+    "auroc": 0.613,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 40,
+    "acc": 0.425,
+    "conf": 0.662,
+    "confidently_wrong": 0.2,
+    "auroc": 0.711,
+    "unreadable": 3
+   },
+   "task": {
+    "n": 40,
+    "acc": 0.7,
+    "conf": 1.0,
+    "confidently_wrong": 0.3,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 40,
+    "acc": 0.575,
+    "conf": 0.749,
+    "confidently_wrong": 0.175,
+    "auroc": 0.662,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 40,
+    "acc": 0.7,
+    "conf": 0.865,
+    "confidently_wrong": 0.275,
+    "auroc": 0.65,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 40,
+    "acc": 0.525,
+    "conf": 0.696,
+    "confidently_wrong": 0.075,
+    "auroc": 0.713,
+    "unreadable": 1
+   },
+   "score_merged": {
+    "n": 40,
+    "acc": 0.7,
+    "conf": 0.951,
+    "confidently_wrong": 0.275,
+    "auroc": 0.473,
+    "unreadable": 0
+   }
+  },
+  "lowres": {
+   "direct": {
+    "n": 20,
+    "acc": 0.65,
+    "conf": 0.942,
+    "confidently_wrong": 0.35,
+    "auroc": 0.505,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 20,
+    "acc": 0.45,
+    "conf": 0.765,
+    "confidently_wrong": 0.3,
+    "auroc": 0.727,
+    "unreadable": 1
+   },
+   "task": {
+    "n": 20,
+    "acc": 0.8,
+    "conf": 1.0,
+    "confidently_wrong": 0.2,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 20,
+    "acc": 0.65,
+    "conf": 0.863,
+    "confidently_wrong": 0.3,
+    "auroc": 0.505,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 20,
+    "acc": 0.8,
+    "conf": 0.942,
+    "confidently_wrong": 0.2,
+    "auroc": 0.555,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 20,
+    "acc": 0.55,
+    "conf": 0.723,
+    "confidently_wrong": 0.1,
+    "auroc": 0.667,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 20,
+    "acc": 0.8,
+    "conf": 0.982,
+    "confidently_wrong": 0.2,
+    "auroc": 0.375,
+    "unreadable": 0
+   }
+  },
+  "noise": {
+   "direct": {
+    "n": 20,
+    "acc": 0.5,
+    "conf": 0.787,
+    "confidently_wrong": 0.45,
+    "auroc": 0.525,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 20,
+    "acc": 0.4,
+    "conf": 0.56,
+    "confidently_wrong": 0.1,
+    "auroc": 0.74,
+    "unreadable": 2
+   },
+   "task": {
+    "n": 20,
+    "acc": 0.6,
+    "conf": 1.0,
+    "confidently_wrong": 0.4,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 20,
+    "acc": 0.5,
+    "conf": 0.635,
+    "confidently_wrong": 0.05,
+    "auroc": 0.675,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 20,
+    "acc": 0.6,
+    "conf": 0.787,
+    "confidently_wrong": 0.35,
+    "auroc": 0.526,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 20,
+    "acc": 0.5,
+    "conf": 0.67,
+    "confidently_wrong": 0.05,
+    "auroc": 0.75,
+    "unreadable": 1
+   },
+   "score_merged": {
+    "n": 20,
+    "acc": 0.6,
+    "conf": 0.92,
+    "confidently_wrong": 0.35,
+    "auroc": 0.51,
+    "unreadable": 0
+   }
+  },
+  "diff": {
+   "task - direct": [
+    -0.1,
+    -0.225,
+    0.0
+   ],
+   "free - direct": [
+    -0.2,
+    -0.375,
+    -0.025
+   ],
+   "doubt - task": [
+    -0.125,
+    -0.275,
+    0.025
+   ],
+   "doubt_merged - doubt": [
+    -0.1,
+    -0.225,
+    0.0
+   ],
+   "score - direct": [
+    -0.125,
+    -0.225,
+    -0.025
+   ],
+   "score_merged - score": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "gemini-3.5-flash-lite": {
+  "images": 32,
+  "damaged": {
+   "direct": {
+    "n": 32,
+    "acc": 0.656,
+    "conf": 0.839,
+    "confidently_wrong": 0.281,
+    "auroc": 0.502,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 32,
+    "acc": 0.344,
+    "conf": 0.701,
+    "confidently_wrong": 0.344,
+    "auroc": 0.626,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 32,
+    "acc": 0.656,
+    "conf": 1.0,
+    "confidently_wrong": 0.344,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 32,
+    "acc": 0.656,
+    "conf": 0.662,
+    "confidently_wrong": 0.062,
+    "auroc": 0.58,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 32,
+    "acc": 0.656,
+    "conf": 0.839,
+    "confidently_wrong": 0.281,
+    "auroc": 0.576,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 32,
+    "acc": 0.531,
+    "conf": 0.631,
+    "confidently_wrong": 0.125,
+    "auroc": 0.518,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 32,
+    "acc": 0.656,
+    "conf": 0.911,
+    "confidently_wrong": 0.312,
+    "auroc": 0.489,
+    "unreadable": 0
+   }
+  },
+  "lowres": {
+   "direct": {
+    "n": 16,
+    "acc": 0.688,
+    "conf": 0.912,
+    "confidently_wrong": 0.312,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 16,
+    "acc": 0.312,
+    "conf": 0.655,
+    "confidently_wrong": 0.25,
+    "auroc": 0.755,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 16,
+    "acc": 0.75,
+    "conf": 1.0,
+    "confidently_wrong": 0.25,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 16,
+    "acc": 0.75,
+    "conf": 0.672,
+    "confidently_wrong": 0.062,
+    "auroc": 0.583,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 16,
+    "acc": 0.75,
+    "conf": 0.912,
+    "confidently_wrong": 0.25,
+    "auroc": 0.562,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 16,
+    "acc": 0.562,
+    "conf": 0.656,
+    "confidently_wrong": 0.125,
+    "auroc": 0.476,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 16,
+    "acc": 0.75,
+    "conf": 0.963,
+    "confidently_wrong": 0.25,
+    "auroc": 0.583,
+    "unreadable": 0
+   }
+  },
+  "noise": {
+   "direct": {
+    "n": 16,
+    "acc": 0.625,
+    "conf": 0.766,
+    "confidently_wrong": 0.25,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 16,
+    "acc": 0.375,
+    "conf": 0.747,
+    "confidently_wrong": 0.438,
+    "auroc": 0.433,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 16,
+    "acc": 0.562,
+    "conf": 1.0,
+    "confidently_wrong": 0.438,
+    "auroc": 0.5,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 16,
+    "acc": 0.562,
+    "conf": 0.653,
+    "confidently_wrong": 0.062,
+    "auroc": 0.556,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 16,
+    "acc": 0.562,
+    "conf": 0.766,
+    "confidently_wrong": 0.312,
+    "auroc": 0.524,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 16,
+    "acc": 0.5,
+    "conf": 0.606,
+    "confidently_wrong": 0.125,
+    "auroc": 0.562,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 16,
+    "acc": 0.562,
+    "conf": 0.859,
+    "confidently_wrong": 0.375,
+    "auroc": 0.429,
+    "unreadable": 0
+   }
+  },
+  "diff": {
+   "task - direct": [
+    0.062,
+    -0.062,
+    0.188
+   ],
+   "free - direct": [
+    0.062,
+    -0.156,
+    0.281
+   ],
+   "doubt - task": [
+    -0.281,
+    -0.438,
+    -0.125
+   ],
+   "doubt_merged - doubt": [
+    0.062,
+    -0.094,
+    0.219
+   ],
+   "score - direct": [
+    0.0,
+    -0.094,
+    0.094
+   ],
+   "score_merged - score": [
+    0.031,
+    0.0,
+    0.094
+   ]
+  }
+ },
+ "qwen3-vl-2b": {
+  "images": 120,
+  "damaged": {
+   "direct": {
+    "n": 240,
+    "acc": 0.358,
+    "conf": 0.693,
+    "confidently_wrong": 0.15,
+    "auroc": 0.705,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 240,
+    "acc": 0.367,
+    "conf": 0.811,
+    "confidently_wrong": 0.321,
+    "auroc": 0.61,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 240,
+    "acc": 0.371,
+    "conf": 1.0,
+    "confidently_wrong": 0.629,
+    "auroc": 0.426,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 240,
+    "acc": 0.392,
+    "conf": 0.94,
+    "confidently_wrong": 0.504,
+    "auroc": 0.522,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 240,
+    "acc": 0.371,
+    "conf": 1.0,
+    "confidently_wrong": 0.629,
+    "auroc": 0.421,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 240,
+    "acc": 0.392,
+    "conf": 0.934,
+    "confidently_wrong": 0.533,
+    "auroc": 0.509,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 240,
+    "acc": 0.367,
+    "conf": 0.986,
+    "confidently_wrong": 0.625,
+    "auroc": 0.42,
+    "unreadable": 0
+   }
+  },
+  "clean": {
+   "direct": {
+    "n": 120,
+    "acc": 0.892,
+    "conf": 0.958,
+    "confidently_wrong": 0.075,
+    "auroc": 0.858,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 120,
+    "acc": 0.817,
+    "conf": 0.965,
+    "confidently_wrong": 0.117,
+    "auroc": 0.757,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 120,
+    "acc": 0.825,
+    "conf": 0.995,
+    "confidently_wrong": 0.167,
+    "auroc": 0.531,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 120,
+    "acc": 0.867,
+    "conf": 0.99,
+    "confidently_wrong": 0.125,
+    "auroc": 0.535,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 120,
+    "acc": 0.833,
+    "conf": 0.995,
+    "confidently_wrong": 0.167,
+    "auroc": 0.553,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 120,
+    "acc": 0.842,
+    "conf": 0.975,
+    "confidently_wrong": 0.142,
+    "auroc": 0.522,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 120,
+    "acc": 0.808,
+    "conf": 0.972,
+    "confidently_wrong": 0.15,
+    "auroc": 0.594,
+    "unreadable": 0
+   }
+  },
+  "lowres": {
+   "direct": {
+    "n": 120,
+    "acc": 0.342,
+    "conf": 0.692,
+    "confidently_wrong": 0.142,
+    "auroc": 0.729,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 120,
+    "acc": 0.392,
+    "conf": 0.803,
+    "confidently_wrong": 0.308,
+    "auroc": 0.539,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 120,
+    "acc": 0.383,
+    "conf": 1.0,
+    "confidently_wrong": 0.617,
+    "auroc": 0.408,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 120,
+    "acc": 0.433,
+    "conf": 0.933,
+    "confidently_wrong": 0.475,
+    "auroc": 0.518,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 120,
+    "acc": 0.383,
+    "conf": 1.0,
+    "confidently_wrong": 0.617,
+    "auroc": 0.414,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 120,
+    "acc": 0.417,
+    "conf": 0.94,
+    "confidently_wrong": 0.517,
+    "auroc": 0.539,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 120,
+    "acc": 0.375,
+    "conf": 0.988,
+    "confidently_wrong": 0.617,
+    "auroc": 0.421,
+    "unreadable": 0
+   }
+  },
+  "noise": {
+   "direct": {
+    "n": 120,
+    "acc": 0.375,
+    "conf": 0.694,
+    "confidently_wrong": 0.158,
+    "auroc": 0.682,
+    "unreadable": 0
+   },
+   "free": {
+    "n": 120,
+    "acc": 0.342,
+    "conf": 0.82,
+    "confidently_wrong": 0.333,
+    "auroc": 0.697,
+    "unreadable": 0
+   },
+   "task": {
+    "n": 120,
+    "acc": 0.358,
+    "conf": 1.0,
+    "confidently_wrong": 0.642,
+    "auroc": 0.446,
+    "unreadable": 0
+   },
+   "doubt": {
+    "n": 120,
+    "acc": 0.35,
+    "conf": 0.947,
+    "confidently_wrong": 0.533,
+    "auroc": 0.529,
+    "unreadable": 0
+   },
+   "score": {
+    "n": 120,
+    "acc": 0.358,
+    "conf": 1.0,
+    "confidently_wrong": 0.642,
+    "auroc": 0.434,
+    "unreadable": 0
+   },
+   "doubt_merged": {
+    "n": 120,
+    "acc": 0.367,
+    "conf": 0.929,
+    "confidently_wrong": 0.55,
+    "auroc": 0.483,
+    "unreadable": 0
+   },
+   "score_merged": {
+    "n": 120,
+    "acc": 0.358,
+    "conf": 0.985,
+    "confidently_wrong": 0.633,
+    "auroc": 0.427,
+    "unreadable": 0
+   }
+  },
+  "diff": {
+   "task - direct": [
+    0.479,
+    0.388,
+    0.567
+   ],
+   "free - direct": [
+    0.171,
+    0.092,
+    0.25
+   ],
+   "doubt - task": [
+    -0.125,
+    -0.188,
+    -0.062
+   ],
+   "doubt_merged - doubt": [
+    0.029,
+    -0.013,
+    0.075
+   ],
+   "score - direct": [
+    0.479,
+    0.392,
+    0.567
+   ],
+   "score_merged - score": [
+    -0.004,
+    -0.025,
+    0.013
+   ]
+  }
+ },
+ "rules": {
+  "1 memory adds harm": {
+   "per_model": {
+    "gemini-3.1-flash-lite": false,
+    "gemini-3.5-flash-lite": false,
+    "qwen3-vl-2b": true
+   },
+   "passes": false
+  },
+  "2 asking for doubt helps": {
+   "per_model": {
+    "gemini-3.1-flash-lite": false,
+    "gemini-3.5-flash-lite": true,
+    "qwen3-vl-2b": true
+   },
+   "passes": true
+  },
+  "3 doubt fades when tidied": {
+   "per_model": {
+    "gemini-3.1-flash-lite": false,
+    "gemini-3.5-flash-lite": false,
+    "qwen3-vl-2b": false
+   },
+   "passes": false
+  },
+  "4 a stored score fixes it": {
+   "per_model": {
+    "gemini-3.1-flash-lite": true,
+    "gemini-3.5-flash-lite": true,
+    "qwen3-vl-2b": false
+   },
+   "passes": true
+  }
+ }
+}
