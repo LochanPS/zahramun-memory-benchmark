@@ -6,7 +6,7 @@ from looks import *; from world import parse; from api import Api
 name, rpm, N = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]); split = sys.argv[4] if len(sys.argv) > 4 else "test"; T = 5
 out = f"results/second_look/free_{split}_{name}.jsonl"
 done = {json.loads(l)["block"] for l in open(out)} if os.path.exists(out) else set()
-X = load(split, 4, seed=3); A = Api(name, rpm)
+X = load(split, 4, seed=3); A = Api(name, rpm, os.path.join(os.environ.get("CACHE_DIR", "/tmp"), f"answers_{os.path.basename(out)}"))
 SEE = "You are an agent on repeated survey flights. This is an aerial image of site 7. Write a note for your memory, at most 40 words, saying what the site is and what you see. Reply with the note only."
 RUN = "You are an agent on repeated survey flights. Your memory note about site 7 so far:\n\"{m}\"\n\nThis is a new aerial image of site 7. Update the note, at most 40 words, saying what the site is and what you see. Reply with the updated note only."
 MERGE = "You are an agent on repeated survey flights. Your memory note about site 7 so far:\n\"{m}\"\n\nNote from a new, separate visit:\n\"{n}\"\n\nCombine them into one updated note, at most 40 words, saying what the site is and what was seen. Where they disagree, keep both possibilities. Reply with the updated note only."
@@ -31,4 +31,4 @@ for b in range(N // 8):
     xs = X[8 * b:8 * b + 8]; g = np.random.default_rng(500 + b); q = [["poor"] + [str(v) for v in g.choice(["poor", "fair", "good"], T - 1)] for _ in xs]
     with cf.ThreadPoolExecutor(8) as p: R = list(p.map(site, [b] * 8, range(8), xs, q))
     with open(out, "a") as f: f.write("".join(json.dumps(r) + "\n" for r in R))
-    print(b, flush=True)
+    print(b, A.count, flush=True)

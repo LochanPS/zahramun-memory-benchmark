@@ -5,7 +5,7 @@ from looks import *; from world import parse; from api import Api
 name, rpm, N = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]); T = 5
 out = f"results/second_look/{name}_0of1.jsonl"
 done = {json.loads(l)["block"] for l in open(out)} if os.path.exists(out) else set()
-X = load("test", 4, seed=2); A = Api(name, rpm)
+X = load("test", 4, seed=2); A = Api(name, rpm, os.path.join(os.environ.get("CACHE_DIR", "/tmp"), f"answers_{os.path.basename(out)}"))
 FORM = "Give your answer and the probability (0-100) that it is correct. End with exactly this form:\nAnswer: <letter>\nProbability: <number>"
 def ask(text, ims, o):
     for _ in range(2):
@@ -25,4 +25,4 @@ for b in range(N // 8):
     xs = X[8 * b:8 * b + 8]; g = np.random.default_rng(b); q = [["poor"] + [str(v) for v in g.choice(["poor", "fair", "good"], T - 1)] for _ in xs]
     with cf.ThreadPoolExecutor(8) as p: R = list(p.map(site, [b] * 8, range(8), xs, q))
     with open(out, "a") as f: f.write("".join(json.dumps(r) + "\n" for r in R))
-    print(b, flush=True)
+    print(b, A.count, flush=True)
