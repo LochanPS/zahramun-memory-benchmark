@@ -106,3 +106,4 @@ and Track E numbers are read live from their result JSON.
 | `docs/assets/damage_aware_eurosat_scratch.png` | `scripts/plot_damage_aware.py` | 3 | main figure, gains and costs by kind of damage |
 | `results/track_c_damage_aware/pilot_log.txt` | `scripts/damage_gate_pilot.py 8` | 3 | per-image damage detection: feature distance AUROC 0.82 on noise, ensemble disagreement 0.44–0.48 |
 | `results/track_e_evidence_checks/` | `scripts/rag_evidence_checks.py 0 1 4`, then `scripts/rag_evidence_checks_report.py` | 1 | RAG pilot: reading the passage catches broken evidence; no check catches on-topic passages without the answer |
+| `results/decision_change_pilot/` | `scripts/decision_change_agent.py`, `scripts/decision_change_rag.py` and their `_report.py` | 4 agents, 1 language model | exploratory: predicting a change of decision helps on familiar damage, not reliably on new damage |
