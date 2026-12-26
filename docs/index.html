@@ -508,7 +508,13 @@
     <p class="note"><b>Correction, December 2026.</b> This page used to say the disagreement signal collapses under
     severe damage and that information theory rules out any detector. Both were wrong. Disagreement <i>rose</i> with
     damage (0.018 on clean images, 0.065 on moderate and 0.084 on severe EuroSAT-C corruptions, and 0.50 at the strongest synthetic noise). Information loss limits what can be known about the answer, not whether damage to the input
-    can be detected. We never used that signal to lower confidence, so a fix is untested here, not ruled out.</p>
+    can be detected. A rising average is still not a
+    good alarm: in a follow-up pilot, per-image disagreement could not tell noisy images from clean ones.</p>
+    <p class="note"><b>New pilot: the network knows more than its output says.</b> On satellite images with noise that no
+    method had seen, and with every method accepting 80% of clean images, fixes that read only the model's
+    <i>output</i> barely changed the share of images accepted and wrong (0.69 &rarr; 0.67 at best). Fixes that read its
+    <i>internal features</i> cut it to as low as 0.44. This is one dataset, one small network and three seeds; a
+    confirmation run on a second dataset is planned.</p>
     <p class="note"><b>A related failure in RAG.</b> The language-model analog — <b>self-consistency</b> (sample
     K times, abstain on disagreement) — <i>fails outright</i> on a local open model (Qwen2.5-3B, n=200): it fabricates
     on 100% of unanswerable questions and its re-samples <b>agree perfectly</b> on those fabrications, so the

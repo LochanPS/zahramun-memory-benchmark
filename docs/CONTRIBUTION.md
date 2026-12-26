@@ -22,7 +22,7 @@ LLMs) so the answer can't be a quirk of one task.
 |---|---|---|---|
 | 1 | **Confident blindness is real and recurs cross-modally** — under information loss, competence falls while expressed confidence lags. | **Shown** (3 modalities, incl. a *pretrained* ResNet-50 and a *non-EO* dataset) | Tracks B/C/E; `results/track_c_gpu/` |
 | 2 | **A single global temperature cannot fix it** — residual calibration error is lower-bounded by the variance of the per-input optimal temperature (heteroscedastic ⇒ no scalar suffices). | **Proved** (+ exact toy confirms, r=0.99) | `docs/THEORY.md`, `results/theory/` |
-| 3 | **Two internal-agreement fixes fall short** — *averaging* an ensemble barely helps on severe corruption (its disagreement signal actually rises, and was never used as a gate); RAG self-consistency misses consistent fabrication. | **Shown** (vision + RAG) | `results/track_c_ensemble/`, `results/track_e_selfconsistency/` |
+| 3 | **Two internal-agreement fixes fall short** — *averaging* an ensemble barely helps on severe corruption (its average disagreement rises, but in a pilot could not tell noisy images from clean ones); RAG self-consistency misses consistent fabrication. | **Shown** (vision + RAG) | `results/track_c_ensemble/`, `results/track_e_selfconsistency/` |
 | 4 | **External grounding is the affirmative fix — bounded by collusion** — an independent verifier abstains on 68.5% of RAG fabrications (1.00→0.315) where self-consistency caught 0%, but is fooled when a misleading passage *states* the wrong answer. | **Shown** | `results/track_e_verifier/` |
 | 5 | ~~Unifying principle: every internal signal must fail~~ — **withdrawn**. It misread the data-processing inequality and is contradicted by our own disagreement data. | **Withdrawn (Dec 2026)** | `docs/REPORT.md` §6–§7 |
 
@@ -76,7 +76,7 @@ LLMs) so the answer can't be a quirk of one task.
    **done** (`docs/ABSTRACT.md`).
 3. The work is **shareable** (a live link) — **the one remaining required step.**
 
-That makes the *diagnosis* shareable; a solution leg is still open. To publish the site, make the site live (repo Settings → Pages → branch
+That makes the *diagnosis* shareable; a solution leg is in progress ([`RESEARCH_PLAN.md`](RESEARCH_PLAN.md)). To publish the site, make the site live (repo Settings → Pages → branch
 `claude/festive-fermat-rg0ooj` → `/docs`), or take an instant preview. **Superseded:** this file used to recommend stopping here.
 
 **One-sentence statement of what we proved:**

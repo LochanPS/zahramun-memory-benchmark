@@ -271,8 +271,8 @@ place. So *averaging an ensemble* is a partial fix.
 > bounds any detector. Both statements were wrong. Mean disagreement (MI) was 0.018 on clean images, 0.065 on moderate and 0.084 on severe EuroSAT-C corruptions, and 0.50 at the strongest synthetic noise:
 > it *rose* with damage. And the inequality
 > limits information about the *label*, not about whether the *input is damaged*, which
-> can become easier to detect as damage grows. We averaged predictions and never gated
-> confidence on MI, so this experiment does not show that such a gate would fail.
+> can become easier to detect as damage grows. A rising average does not make
+> disagreement a good alarm, though: see the pilot below.
 
  (A single dataset /
 from-scratch probe; ensembles of same-data models are close to the best case for
@@ -305,8 +305,36 @@ limit GRAB-RAG (arXiv 2608.22228) reports for NLI verifiers.
 > (§7). Averaging similar models keeps much of their shared error. Re-sampling one model
 > cannot catch an error it makes every time. Checking the answer against the passage helps
 > until the passage itself is wrong. These are four specific failures, **not a proof that
-> every fix must fail.** The untested step is to detect that the input is damaged or
+> every fix must fail.** The next step is to detect that the input is damaged or
 > insufficient and lower confidence accordingly.
+
+**Pilot: does the network know something its output does not say?** On EuroSAT (small
+network, 3 seeds, 10,000 training images) we fitted confidence methods on self-made
+clouds, low resolution and lost bands, then tested on noise, which none of them had seen.
+Every method accepts 80% of clean validation images, so none can win by refusing everything.
+The score is the share of noisy images accepted *and* wrong ("silent errors", mean of
+Gaussian and impulse noise).
+
+| method | uses | silent errors | change |
+|---|---|---|---|
+| raw softmax | output | 0.686 | |
+| clean temperature | output | 0.687 | 0% |
+| temperature fitted on damaged data | output | 0.681 | −1% |
+| correctness head, output only | output | 0.680 | −1% |
+| 3-model ensemble | output | 0.670 | −2% |
+| corruption training | retrained model | 0.702 | +2% |
+| density-aware calibration, clean fit | internal features | 0.660 | −4% |
+| density-aware calibration, damaged fit | internal features | 0.569 | −17% |
+| label-free feature gate | internal features | 0.457 | −33% |
+| correctness head with features (DAH) | internal features | 0.438 | −36% |
+
+Three cautions. The damaged-fit temperature and output-only head look perfect on the usual
+"confidence ≥ 0.9 and wrong" metric (0.000) only because they stop being confident about
+anything. DAH and the much simpler gate are tied within seed noise (DAH per seed: 0.499,
+0.338, 0.478). And this is one dataset and one small network, used for development; density-aware
+calibration is our re-implementation. An ensemble-disagreement gate (3 models) also did
+nothing on noise. Data: [`results/track_c_damage_aware/`](../results/track_c_damage_aware/); confirmation plan:
+[`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
 ---
 
