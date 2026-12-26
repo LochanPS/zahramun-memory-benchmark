@@ -192,9 +192,8 @@
   <h1>Can an AI tell when it can <span class="grad">no longer see?</span></h1>
   <p class="sub">AI models can lose the evidence they need and still answer with full confidence. This study
   measures that failure in image classifiers, document question answering and control agents, and builds a check for it.
-  In development on satellite images with a kind of noise it had never seen, the <b>weakest-link check</b> cut
-  "accepted but wrong" images from <b>69% to 7%</b>, at a cost on mild damage. The test on a second dataset, with
-  its rules fixed in advance, is still to come.</p>
+  Our first check looked strong in development and then <b>failed its confirmation test</b>, for a reason worth
+  knowing: <b>damaged is not the same as at risk</b>. The next one asks whether the damage matters for the decision.</p>
   <div class="cta">
     <a class="btn primary" href="#fix">See the result</a>
     <a class="btn ghost" href="#rag">Try the interactive RAG demo</a>
@@ -513,8 +512,9 @@
     method had seen, and with every method accepting 80% of clean images, fixes that read only the model's
     <i>output</i> barely changed the share of images accepted and wrong (0.69 &rarr; 0.67 at best). Fixes that read its
     <i>internal features</i> cut it, and the best, a <b>weakest-link check</b> set up on clean images only, brought it to 0.07. The cost:
-    silent errors rise on mild damage (low contrast 0.19 &rarr; 0.28). This is one dataset, one small network and three seeds; a
-    confirmation run on a second dataset is planned.</p>
+    silent errors rise on mild damage (low contrast 0.19 &rarr; 0.28). <b>It then failed confirmation.</b> On RESISC45 with a pretrained
+    ResNet-50 (5 seeds), noise barely hurt the model, and the check raised silent errors on it from 0.012 to 0.027. It helped only
+    on heavy pixelation (0.165 &rarr; 0.001), which does break the model. The figure shows development data.</p>
     <figure><div class="plate"><img src="assets/damage_aware_eurosat_scratch.png" alt="Noisy images accepted and wrong: plain model 69%, weakest-link check 7%; by kind of damage, large gains when severe and a cost when mild"/></div></figure>
     <p class="note"><b>A related failure in RAG.</b> The language-model analog — <b>self-consistency</b> (sample
     K times, abstain on disagreement) — <i>fails outright</i> on a local open model (Qwen2.5-3B, n=200): it fabricates

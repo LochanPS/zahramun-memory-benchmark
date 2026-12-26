@@ -345,6 +345,18 @@ calibration is our re-implementation. An ensemble-disagreement gate (3 models) a
 nothing on noise. Data: [`results/track_c_damage_aware/`](../results/track_c_damage_aware/); confirmation plan:
 [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
+**Confirmation on RESISC45 with a pretrained ResNet-50 (5 seeds): failed.** Silent errors:
+
+| test images | model accuracy | raw | ensemble | LINK | LINK4 | DAC, damaged fit |
+|---|---|---|---|---|---|---|
+| noise (mean of two) | 0.90 | 0.012 | **0.006** | 0.027 | 0.015 | 0.012 |
+| pixelation | 0.20 | 0.165 | 0.125 | **0.001** | 0.019 | 0.008 |
+| mean of all 7 | | 0.034 | 0.023 | 0.023 | 0.016 | **0.013** |
+
+The pretrained network resists noise, so a damage check mostly refuses right answers: on impulse noise LINK kept 57%
+right and accepted, raw 70%. Damage detection and risk detection are different problems, and only pixelation made them
+coincide. Scoring against the fixed rules is in [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md), Amendment 4.
+
 **The same recipe on RAG: mixed.** A pilot with a 0.5B model, set up on good questions only (silent errors
 when 80% of good questions are accepted):
 

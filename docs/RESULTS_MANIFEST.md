@@ -107,3 +107,4 @@ and Track E numbers are read live from their result JSON.
 | `results/track_c_damage_aware/pilot_log.txt` | `scripts/damage_gate_pilot.py 8` | 3 | per-image damage detection: feature distance AUROC 0.82 on noise, ensemble disagreement 0.44–0.48 |
 | `results/track_e_evidence_checks/` | `scripts/rag_evidence_checks.py 0 1 4`, then `scripts/rag_evidence_checks_report.py` | 1 | RAG pilot: reading the passage catches broken evidence; no check catches on-topic passages without the answer |
 | `results/decision_change_pilot/` | `scripts/decision_change_agent.py`, `scripts/decision_change_rag.py` and their `_report.py` | 4 agents, 1 language model | exploratory: predicting a change of decision helps on familiar damage, not reliably on new damage |
+| `results/track_c_damage_aware/resisc45_resnet50.md` | `notebooks/colab_damage_aware.py` (defaults, Colab T4) | 5 | confirmation run: LINK and DAH fail on noise; the per-seed `.json` is not in the repository yet |
