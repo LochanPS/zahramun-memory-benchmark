@@ -129,3 +129,40 @@ p-values with a multiple-testing rule and must also be cited.
 | L2 | It beats the alternatives we ran | at least 25% below each of LEE, GATE, DAC_degr and DAH on noise | Recommend whichever is best |
 | L3 | It helps overall, not only on noise | mean over all 7 corruptions at least 25% below raw | Limit the claim to severe damage |
 | L4 | The cost is bounded | "accepted and right" on clean images within 2 points of raw, and silent errors on motion blur and JPEG no more than 0.05 above raw | Lead with the cost; use LINK4 if it alone passes |
+
+---
+
+## Amendment 2 — 26 December 2026, after a small RAG pilot, still before the RESISC45 run
+
+We tried the same clean-only recipe on question answering: a 0.5B open model, 260 good questions for
+set-up, about 130 per test set. Numbers are silent errors when 80% of good questions are accepted.
+
+| check | wrong passage | passage cut short | answer sentence removed | unanswerable question | right answers kept, good passages |
+|---|---|---|---|---|---|
+| model's own confidence | 0.317 | 0.306 | 0.442 | 0.711 | 0.587 |
+| question words found in passage | **0.004** | 0.082 | **0.242** | 0.772 | 0.540 |
+| lowest of six checks (weakest link) | 0.013 | **0.077** | 0.298 | **0.695** | 0.514 |
+| average of six checks | 0.063 | 0.109 | 0.276 | 0.706 | 0.602 |
+
+**What held.** Checks that read the passage beat the model's own confidence on broken evidence, as
+checks that read internal features did in vision.
+
+**What did not.** The weakest-link rule was no better than simply counting question words found in the
+passage, and averaging the checks kept more right answers. Nothing helped on unanswerable questions, where
+the passage is on topic but lacks the answer. So **"one recipe works everywhere" is not supported** and must not
+be a headline.
+
+**The open problem this exposes.** In both settings we catch evidence that is *broken* and miss evidence
+that looks *fine but is not enough*: low contrast in images, on-topic passages without the answer.
+
+### Consequence for the plan
+
+1. The vision method is judged alone by L1–L4.
+2. The cross-system claim is reduced to: *checks that read the evidence catch broken evidence better than
+   the model's own confidence.* It needs a stronger model and verifier, and at least 500 questions.
+3. A weakest-link claim for RAG returns only if, in that run, it has at least 20% fewer silent errors than
+   the best single check, averaged over the four test sets, and keeps right answers within 2 points of it.
+4. "Looks fine but is not enough" is the target for any new method.
+
+Limits of this pilot: a very small model (61–65% right on good questions), a small verifier given a crude
+question-plus-answer statement, and automatic answer matching.

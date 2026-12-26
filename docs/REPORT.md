@@ -345,6 +345,20 @@ calibration is our re-implementation. An ensemble-disagreement gate (3 models) a
 nothing on noise. Data: [`results/track_c_damage_aware/`](../results/track_c_damage_aware/); confirmation plan:
 [`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
+**The same recipe on RAG: mixed.** A pilot with a 0.5B model, set up on good questions only (silent errors
+when 80% of good questions are accepted):
+
+| check | wrong passage | passage cut short | answer sentence removed | unanswerable question | right answers kept, good passages |
+|---|---|---|---|---|---|
+| model's own confidence | 0.317 | 0.306 | 0.442 | 0.711 | 0.587 |
+| question words found in passage | **0.004** | 0.082 | **0.242** | 0.772 | 0.540 |
+| lowest of six checks (weakest link) | 0.013 | **0.077** | 0.298 | **0.695** | 0.514 |
+| average of six checks | 0.063 | 0.109 | 0.276 | 0.706 | 0.602 |
+
+Reading the passage beats the model's own confidence on broken evidence, but the weakest-link rule adds nothing
+over the simplest check, and nothing catches on-topic passages that lack the answer. Data:
+[`results/track_e_evidence_checks/`](../results/track_e_evidence_checks/).
+
 ---
 
 ## 7. Theory and an exact toy — why it happens, and the proof one knob can't fix it

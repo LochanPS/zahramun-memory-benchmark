@@ -105,3 +105,4 @@ and Track E numbers are read live from their result JSON.
 | `results/track_c_damage_aware/eurosat_scratch.{md,json}` | `notebooks/colab_damage_aware.py --dataset eurosat --backbone scratch --seeds 0 1 2 --hold noise` | 3 | weakest-link check (LINK) cuts silent errors on unseen noise 0.686 → 0.073; output-only fixes do not change them (development set) |
 | `docs/assets/damage_aware_eurosat_scratch.png` | `scripts/plot_damage_aware.py` | 3 | main figure, gains and costs by kind of damage |
 | `results/track_c_damage_aware/pilot_log.txt` | `scripts/damage_gate_pilot.py 8` | 3 | per-image damage detection: feature distance AUROC 0.82 on noise, ensemble disagreement 0.44–0.48 |
+| `results/track_e_evidence_checks/` | `scripts/rag_evidence_checks.py 0 1 4`, then `scripts/rag_evidence_checks_report.py` | 1 | RAG pilot: reading the passage catches broken evidence; no check catches on-topic passages without the answer |
