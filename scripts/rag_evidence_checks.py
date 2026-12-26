@@ -7,7 +7,7 @@ import os
 import sys,json,re,string,time,numpy as np,pandas as pd,torch
 from transformers import AutoTokenizer as TK,AutoModelForCausalLM as LM,AutoModelForSequenceClassification as SC
 OUT='results/track_e_evidence_checks/'; os.makedirs(OUT,exist_ok=True); D=os.environ.get('MODEL_DIR'); M=lambda r:f'{D}/{r.split("/")[1]}' if D else r; LMN,NLN=M('Qwen/Qwen2.5-0.5B-Instruct'),M('cross-encoder/nli-deberta-v3-small'); SQ='https://huggingface.co/datasets/rajpurkar/squad_v2/resolve/main/squad_v2/validation-00000-of-00001.parquet'
- torch.set_num_threads(int(sys.argv[3])); part,parts=int(sys.argv[1]),int(sys.argv[2])
+torch.set_num_threads(int(sys.argv[3])); part,parts=int(sys.argv[1]),int(sys.argv[2])
 df=pd.read_parquet(f'{D}/sq.parquet' if D else SQ); df['ok']=df.answers.map(lambda a:len(a['text'])>0)
 df=df[df.context.str.len()<900]; r=np.random.RandomState(0)
 A=df[df.ok].iloc[r.permutation(int(df.ok.sum()))[:390]]; U=df[~df.ok].iloc[r.permutation(int((~df.ok).sum()))[:130]]
