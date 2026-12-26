@@ -1,4 +1,7 @@
-# Zahramun
+# Zahramun: the RL environment
+
+> This is the guide to the reinforcement-learning environment the project grew out of. For the
+> research, start at the [main README](../README.md).
 
 **A parametric POMDP benchmark for studying agent robustness under structured memory degradation.**
 
@@ -75,7 +78,7 @@ Degradation intensifies across five levels (NONE → CRITICAL) as Memory Stabili
 ## Experiments
 
 The full research protocol — hypotheses, the confound fix, the run matrix, metrics and
-figures — is in [`EXPERIMENTS.md`](EXPERIMENTS.md). Results and figures will be added here
+figures — is in [`EXPERIMENTS.md`](../EXPERIMENTS.md). Results and figures will be added here
 as the sweep completes.
 
 ## Evaluation & sweep
@@ -103,8 +106,8 @@ freezes stability at `N` for a clean per-episode degradation level.
 ## Status
 
 Environment, baselines, training loop, ablation modes, batch evaluation, sweep
-orchestration and plotting are implemented and smoke-tested. Next: run the sweep and add
-results/figures (see [`EXPERIMENTS.md`](EXPERIMENTS.md)).
+orchestration and plotting are implemented. The sweeps have been run: see [`REPORT.md`](REPORT.md) §2 and
+[`results/beacon_SUMMARY.md`](../results/beacon_SUMMARY.md) (protocol: [`EXPERIMENTS.md`](../EXPERIMENTS.md)).
 
 ## Limitations
 
@@ -114,4 +117,4 @@ architecture is claimed.
 
 ## License
 
-MIT (see `LICENSE`).
+MIT (see [`LICENSE`](../LICENSE)).

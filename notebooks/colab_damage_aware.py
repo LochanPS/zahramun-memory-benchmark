@@ -1,7 +1,18 @@
 #!/usr/bin/env python3
 """Can a model learn to distrust damaged inputs, including damage it has never seen?
 
-METHOD (damage-aware head, "DAH"). Take a trained classifier. Damage held-out *labelled
+MAIN METHOD: the weakest-link check ("LINK"). It never sees a damaged image.
+  1. At several depths of a trained classifier, measure how far the image sits from clean
+     training images of the class the classifier names (own shape per class, 64 PCA axes).
+  2. Turn each distance into a percentile among clean validation images given that class.
+  3. Confidence = the LOWEST of those percentiles and the ordinary confidence percentile.
+     One badly fitting layer is enough to reject.
+LINK4 is a gentler version: layer percentiles are multiplied by 4 first, so ordinary
+confidence decides more often. LEE is the closest published relative (Lee et al. 2018,
+arXiv 1807.03888: distance to the nearest class, one shared shape), given the same
+lowest-percentile rule so that only the class-specific part differs.
+
+SECOND METHOD (damage-aware head, "DAH"). Take a trained classifier. Damage held-out *labelled
 clean* images yourself (cloud patches, blur by down-sampling, lost bands, noise). Fit a
 small logistic regression that predicts "is this prediction right?" from (a) the model's
 own output and (b) how far the image's internal features sit from clean training data.
@@ -111,9 +122,16 @@ def forward(m, X, bb, stats):
 
 
 class Density:
-    """Distances to CLEAN training features. maha: log Mahalanobis. knn: mean of 10 nearest."""
-    def __init__(s, Fs):
-        s.p = []
+    """Distances to CLEAN training features. maha: log Mahalanobis. knn: mean of 10 nearest.
+    fit: per depth, squared distance to the named class (own shape) and to the nearest class (shared shape)."""
+    def __init__(s, Fs, y, nc):
+        s.p = []; s.c = []
+        for f in Fs:
+            mu, sd = f.mean(0), f.std(0) + 1e-6; z = (f - mu) / sd; cm = np.stack([z[y == c].mean(0) for c in range(nc)])
+            W = np.linalg.inv(np.cov((z - cm[y]).T) + .05 * np.eye(z.shape[1]))
+            U = np.linalg.svd(z, full_matrices=False)[2][:64].T; zp, cp = z @ U, cm @ U; wp = np.cov((zp - cp[y]).T); I = np.eye(U.shape[1])
+            X = [np.linalg.inv(.5 * np.cov((zp[y == c] - cp[c]).T) + .5 * wp + .05 * I) for c in range(nc)]
+            s.c.append((cm, W, U, cp, X))
         for f in Fs:
             mu, sd = f.mean(0), f.std(0) + 1e-6; z = (f - mu) / sd
             P = np.linalg.inv(np.cov(z.T) + 0.05 * np.eye(z.shape[1])).astype(np.float32)
@@ -126,12 +144,41 @@ class Density:
             z = ((f - mu) / sd).astype(np.float32); o.append(np.log(np.maximum(((z @ P) * z).sum(1), 1e-9)))
         return np.stack(o, 1)
 
+    def fit(s, Fs, c):
+        own, lee = [], []
+        for f, (mu, sd, *_), (cm, W, U, cp, X) in zip(Fs, s.p, s.c):
+            z = (f - mu) / sd; zp = z @ U; o = np.empty(len(z))
+            for k in np.unique(c):
+                d = zp[c == k] - cp[k]; o[c == k] = ((d @ X[k]) * d).sum(1)
+            A = cm @ W; lee.append(((z @ W) * z).sum(1) + (-2 * z @ A.T + (A * cm).sum(1)).min(1)); own.append(o)
+        return np.stack(own, 1), np.stack(lee, 1)
+
     def knn(s, Fs, k=10):
         o = []
         for f, (*_, ref) in zip(Fs, s.p):
             q = torch.from_numpy(f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-9)).float().to(DEV)
             o.append(torch.cat([torch.cdist(b, ref).topk(k, 1, largest=False)[0].mean(1) for b in q.split(1024)]).cpu().numpy())
         return np.stack(o, 1)
+
+
+def pctl(ref, x):
+    return (np.searchsorted(np.sort(ref), x, side="right") + 1) / (len(ref) + 1)
+
+
+def weakest_link(V, a=1.0, lee=False):
+    """V = (logits, own, lee) of clean validation images. Returns a scoring function."""
+    LV, OV, NV = V; cv = LV.argmax(1); conf = lambda L: D.softmax(L).max(1)
+    def score_(L, O, N_):
+        c = L.argmax(1); ps = []
+        for k in range(OV.shape[1]):
+            if lee: ps.append(pctl(-NV[:, k], -N_[:, k])); continue
+            g = pctl(-OV[:, k], -O[:, k]); o = g.copy()
+            for q in np.unique(c):  # percentile among clean images given the same class, shrunk to the overall one
+                j = cv == q; w = j.sum() / (j.sum() + 20)
+                if j.any(): o[c == q] = w * pctl(-OV[j, k], -O[c == q, k]) + (1 - w) * g[c == q]
+            ps.append(o)
+        return np.minimum(pctl(conf(LV), conf(L)), a * np.min(ps, 0))
+    return score_
 
 
 def fit_dac(L, S, y, w):
@@ -197,7 +244,7 @@ def main():
         m = train(s, Xt, Yt, a, stats, nc, Path(a.ckpt) / f"{tag}_clean_s{s}.pt")
         ref = np.random.RandomState(s).choice(len(Xt), min(6000, len(Xt)), replace=False)
         fw = lambda X, m=m: forward(m, X, a.backbone, stats)
-        dn = Density(fw(Xt[ref])[1]); enc = lambda X: (lambda L, Fs: (L, dn.maha(Fs), dn.knn(Fs)))(*fw(X))
+        dn = Density(fw(Xt[ref])[1], Yt[ref], nc); enc = lambda X: (lambda L, Fs: (L, dn.maha(Fs), dn.knn(Fs), *dn.fit(Fs, L.argmax(1))))(*fw(X))
         Vc = enc(Xv); Vf = [q[:h] for q in Vc]; Vt = [q[h:] for q in Vc]; yf = Yv[:h]
         E = {n: enc(X) for n, (X, _) in tests.items()}
         for n in E: probs[n].append(D.softmax(E[n][0]))
@@ -213,14 +260,17 @@ def main():
             ho_, hf_ = lr(out_feats(L)), lr(np.c_[out_feats(L), G]); g0 = Vf[1].max(1); q95 = np.quantile(g0, .95); gs = q95 - np.median(g0)
             gate = lambda L_, G_: 1 / nc + np.exp(-np.maximum(0, G_.max(1) - q95) / gs) * (D.softmax(L_).max(1) - 1 / nc)
             dc = fit_dac(Vf[0], Vf[2], yf, np.ones(h)); dd_ = fit_dac(L, K, yy, w)
+            lk = {q: weakest_link((Vf[0], Vf[3], Vf[4]), **kw) for q, kw in (("LEE", dict(lee=True)), ("LINK4", dict(a=4.)), ("LINK", {}))}
             M = {"raw": lambda L, G, K: D.softmax(L).max(1), "T_clean": lambda L, G, K: D.softmax(L, Tc).max(1),
                  "T_degr": lambda L, G, K: D.softmax(L, Td).max(1), "GATE": lambda L, G, K: gate(L, G),
                  "DAC_clean": lambda L, G, K: dc(L, K), "DAC_degr": lambda L, G, K: dd_(L, K),
                  "HEAD_out": lambda L, G, K: ho_.predict_proba(out_feats(L))[:, 1],
                  "DAH": lambda L, G, K: hf_.predict_proba(np.c_[out_feats(L), G])[:, 1]}
+            M = {q: (lambda e, fn=fn: fn(*e[:3])) for q, fn in M.items()}
+            M.update({q: (lambda e, fn=fn: fn(e[0], e[3], e[4])) for q, fn in lk.items()})
             for name, fn in M.items():
-                thr = np.quantile(fn(*Vt), .2)
-                for n in tests: res[ho][n].setdefault(name, []).append(score(fn(*E[n]), E[n][0].argmax(1) == tests[n][1], thr))
+                thr = np.quantile(fn(Vt), .2)
+                for n in tests: res[ho][n].setdefault(name, []).append(score(fn(E[n]), E[n][0].argmax(1) == tests[n][1], thr))
             if not a.no_aug:
                 rs = np.random.RandomState(500 + s); Xa = Xt.copy(); grp = rs.randint(0, 2 * len(seen), len(Xt))
                 for i, ax in enumerate(seen):
@@ -240,12 +290,12 @@ def main():
                 q = np.mean(probs[n], 0); res[ho][n]["ENS"] = [score(q.max(1), q.argmax(1) == y, thr)]
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / f"{tag}.json").write_text(json.dumps(dict(config=vars(a), results=res), indent=1, default=float))
-    names = [q for q in ("raw", "T_clean", "T_degr", "GATE", "HEAD_out", "DAC_clean", "DAC_degr", "AUG", "ENS", "DAH") if q in res[a.hold[0]]["clean"]]
+    names = [q for q in ("raw", "T_clean", "T_degr", "GATE", "HEAD_out", "DAC_clean", "DAC_degr", "AUG", "ENS", "DAH", "LEE", "LINK4", "LINK") if q in res[a.hold[0]]["clean"]]
     MD = [f"# Damage-aware confidence: {a.dataset}, {a.backbone}, {len(a.seeds)} seeds\n",
           "Every method accepts 80% of clean validation images. Mean ± std over seeds; ENS is one ensemble, so it has no spread.\n"]
     for ho in a.hold:
         for mt, tt in (("silent", "Silent errors: accepted AND wrong (lower is better)"), ("useful", "Accepted and right (higher is better)"),
-                       ("confident_wrong", "Confidence ≥ 0.9 and wrong"), ("ece", "Calibration error (ECE)"), ("aurc", "AURC (lower is better)")):
+                       ("confident_wrong", "Confidence ≥ 0.9 and wrong (not meaningful for LEE/LINK, which output percentiles)"), ("ece", "Calibration error (ECE; same caveat)"), ("aurc", "AURC (lower is better)")):
             MD += [f"\n## Left out while fitting: {ho} — {tt}\n", "| test set | accuracy | " + " | ".join(names) + " |", "|---" * (len(names) + 2) + "|"]
             for n in tests:
                 r = res[ho][n]; star = " **(unseen)**" if n in HOLD[ho] else ""
