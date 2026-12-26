@@ -1,5 +1,8 @@
 # Strategic review — where this project stands, against the literature
 
+> **Correction (Dec 2026).** Wherever this review says the ensemble's disagreement (MI) "collapses", or that a detector is
+> itself bound by the information loss, that is wrong: MI rose with damage in our data. See `REPORT.md` §6.
+
 A deliberately impartial review of the "confident blindness under information loss"
 project: what has value, whether the direction and the goal are right, and a finalized
 plan. Grounded in a literature scan (Dec 2026). **Caveat:** the papers below were read
@@ -12,7 +15,7 @@ as search snippets/abstracts, not in full — verify specifics before citing num
 - **Is the goal good?** Yes. Reliability-under-information-loss is an active, high-stakes
   area — the field is publishing on *exactly* our question right now (e.g. a 2026
   clinical-VQA paper reports "accuracy collapses when the correct answer is removed, but
-  uncertainty does not rise to match" — our confident-blindness, almost verbatim). A good
+  uncertainty does not rise to match" — our confident-blindness, as an analogy: that paper hides the correct multiple-choice option, not input evidence). A good
   target *because* others care; but that also means it is **crowded**, so novelty cannot
   come from the phenomenon itself.
 - **Is the path right?** Mostly. Diagnosis → impossibility proof → fix is the correct
@@ -91,7 +94,7 @@ as search snippets/abstracts, not in full — verify specifics before citing num
 
 **Calibration / temperature scaling under shift**
 - Ovadia et al. 2019, "Can you trust your model's uncertainty?" (research.google blog;
-  arXiv 2106.07998) — canonical: accuracy *and* calibration degrade under shift; in-dist
+  arXiv 1906.02530) — canonical: accuracy *and* calibration degrade under shift; in-dist
   calibration gains don't transfer. → our temperature result is a known effect; cite as
   the baseline we instantiate + prove.
 - "On the Limitations of Temperature Scaling for Distributions with Overlaps" (2306.00740)

@@ -1,5 +1,8 @@
 # RAG self-consistency "fix" — it fails, and the way it fails is the point
 
+> **Correction (Dec 2026).** Statements below that vision's ensemble disagreement "collapsed", or that every internal
+> signal must fail, are wrong: disagreement rose with damage. See `docs/REPORT.md` §6. The measurements are unaffected.
+
 Source: `notebooks/colab_rag_selfconsistency.py`, **Qwen2.5-3B-Instruct** run locally on
 a Colab GPU (no API caps), n=200 SQuAD items, K=5 samples (T=0.7), standard prompt.
 

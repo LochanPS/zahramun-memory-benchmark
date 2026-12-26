@@ -3,7 +3,7 @@
 
 The study's arc so far: confident blindness under information loss is real and cross-modal;
 a single temperature provably can't fix it (docs/THEORY.md); and the INTERNAL
-disagreement fixes fail the same way across modalities (vision ensemble MI collapses;
+disagreement fixes fail the same way across modalities (averaging a vision ensemble only partly helps;
 RAG self-consistency collapses — the model fabricates *consistently*). The missing piece
 is an affirmative fix. Theory says it must use information OUTSIDE the model's own blind
 spot — i.e. EXTERNAL GROUNDING. The canonical one for RAG is a verifier that checks
