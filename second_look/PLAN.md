@@ -26,3 +26,8 @@ Each look is a different random crop, turn and mirror with its own damage. The f
 
 **Fairness check.** Notes can also help. Where the note is right and the picture alone is answered wrongly, report how often `plain` is right.
 **Also reported.** Share of the gain from looking again that `plain` keeps: (its accuracy after look 5 minus after look 1) / (the same for `blind`). `all` and `last` against `blind`.
+
+**Addition, logged after the first model (Qwen3-VL-2B) was scored and before any test run of this one.** Small models may simply copy text, so a stronger model is needed. Gemini's daily limit is spent, so the third model is
+**Gemma 4 26B** (free API, reasons before answering), on the same sites in the same order, 80 sites or as many as the service allows in whole blocks of 8.
+It gives no letter probabilities, so it states an answer and a probability; `blind` then adds logs of the stated probability for its answer, with the rest split evenly over the other three.
+`score` is left out to save calls. Rules 1, 2 and 4 now need 2 of 3 models, **and I will call the effect general only if Gemma also shows it.** Rule 3 needs both small models.
