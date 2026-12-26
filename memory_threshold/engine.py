@@ -7,9 +7,12 @@ class Engine:
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
         self.tok = AutoTokenizer.from_pretrained(path); self.tok.padding_side = "left"
         if self.tok.pad_token is None: self.tok.pad_token = self.tok.eos_token
-        self.m = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16).to(self.dev).eval()
+        half = self.dev == "cuda" and not torch.cuda.is_bf16_supported(including_emulation=False)
+        self.m = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float16 if half else torch.bfloat16).to(self.dev).eval()
         self.g = torch.Generator(self.dev).manual_seed(seed)
         self.temp, self.max_new, self.bt = temperature, max_new, batch_tokens
+        self.cap = 128 if self.dev == "cpu" else 768
+        if self.dev == "cuda": self.bt = 60000
         self.calls = self.tok_in = self.tok_out = 0
         self.eos = {i for i in (self.tok.eos_token_id, self.tok.convert_tokens_to_ids("<|im_end|>")) if i is not None}
 
@@ -21,7 +24,7 @@ class Engine:
         out = [None] * len(users); order = sorted(range(len(ids)), key=lambda i: (users[i][:25], len(ids[i]))); i = 0
         while i < len(order):
             j = i + 1
-            while j < len(order) and users[order[j]][:25] == users[order[i]][:25] and (j - i + 1) * len(ids[order[j]]) <= self.bt and (j - i) * n < 128: j += 1
+            while j < len(order) and users[order[j]][:25] == users[order[i]][:25] and (j - i + 1) * len(ids[order[j]]) <= self.bt and (j - i) * n < self.cap: j += 1
             b = order[i:j]; i = j
             pre = 0  # tokens shared by the whole batch are read once and copied
             if len(b) > 1:
