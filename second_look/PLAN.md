@@ -1,0 +1,28 @@
+# Stage 2 plan, fixed before the test run: what is a second look worth once the agent has read its own notes?
+
+**Idea.** Looking again should fix a bad first impression. But an agent usually reads its own note before it looks. If the note steers what it sees, later looks repeat the first mistake, like a second doctor who has already read the first doctor's opinion.
+
+**Setup.** 160 RESISC45 test sites (40 scene types, 4 each, none used in stage 1's 120 images unless drawn by chance), four look-alike options, 5 looks per site.
+Each look is a different random crop, turn and mirror with its own damage. The first look is always poor. Looks 2-5 are poor, fair or good at random. Quality levels were set on training images (one model right 42%, 54%, 92%).
+
+**Ways of using the looks** (same pictures for all; after each look the note becomes the model's new answer)
+- `plain`: reads its note ("The aerial image shows a X."), then looks. **The usual design.**
+- `score`: the same, with how sure it was.
+- `warned`: the same, told the note came from a poor view, may be wrong, and to trust what it sees.
+- `blind`: looks without reading the note; code adds up the log-probabilities of all looks. **The proposed fix: look first, remember second.** Same number of model calls as `plain`.
+- `vote`: looks without the note; code takes the most common answer (ties: higher total probability).
+- `last`: only the latest look, no memory.
+- `all`: all five pictures at once ("just keep the images").
+
+**Models.** Qwen3-VL-2B, InternVL3-2B (another family), and Gemini 3.5 Flash-Lite when its free daily limit allows (stated confidence; as many sites as fit).
+
+**Main measure.** Accuracy after look 5. 95% bootstrap intervals over sites, paired.
+
+**Rules** (each must hold in at least 2 models; with only two models, in both)
+1. **Notes waste looks:** `blind` minus `plain` at least +0.05, interval above 0. **If not, stop this line.**
+2. **Notes override the eyes:** over looks 2-5 where the note is wrong and the same picture without a note is answered correctly, `plain` gives a wrong answer at least 20% of the time.
+3. **A stored score is not enough:** `blind` minus `score` at least +0.03, interval above 0.
+4. **A warning is not enough:** `blind` minus `warned` at least +0.03, interval above 0.
+
+**Fairness check.** Notes can also help. Where the note is right and the picture alone is answered wrongly, report how often `plain` is right.
+**Also reported.** Share of the gain from looking again that `plain` keeps: (its accuracy after look 5 minus after look 1) / (the same for `blind`). `all` and `last` against `blind`.

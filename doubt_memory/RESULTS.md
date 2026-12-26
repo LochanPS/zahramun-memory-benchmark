@@ -12,7 +12,7 @@ Rules were fixed first in [`PLAN.md`](PLAN.md). Damaged satellite images. Qwen3-
 | 4. Stored score, against image | **+0.48** | -0.13 | 0.00 | Pass, but see below |
 
 ## What it means
-- **Plain notes carry no doubt.** None of the 312 plain notes on damaged images held a doubt word, and readers gave them about 100% confidence, in all three models. *(Doubt words counted afterwards.)* The prompt asked which option it was, which invites a flat statement; free notes did hedge 31-75% of the time, mostly about blur.
+- **Plain notes carry no doubt.** Only 1 of the 312 plain notes on damaged images held a doubt word, and readers gave them about 100% confidence, in all three models. *(Doubt words counted afterwards.)* The prompt asked which option it was, which invites a flat statement; free notes did hedge 31-75% of the time, mostly about blur.
 - **Why rule 1 still failed:** the Gemini models already claimed 84-87% confidence on the image while 58-66% right. There was little stated doubt left to lose.
 - **The comparison is not like for like.** Qwen's confidence is its internal probability; Gemini's is a number it states. Part of the difference between models may be that.
 - **Rule 4 passes on paper only.** It holds where the score was already overconfident. Qwen ignored the attached score completely.
