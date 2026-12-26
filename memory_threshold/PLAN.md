@@ -49,3 +49,8 @@ The test runs are run once; no setting changes after looking at them. Anything a
 
 The first 18 minutes gave only single-repair jobs, half as fast as in the trial, and two of four workers ran out of memory. To stay near two hours: 48 test facts instead of 60 (the first 48 of the
 same list) and 150 instead of 300 single repairs for the stronger model. No outcome had been looked at, only job times. Rules unchanged.
+
+## Second change of size, still before any outcome was looked at
+
+After two hours the background time limit stopped the run and four unfinished jobs were lost (jobs were saved only when complete; now every step is saved). To limit the overrun:
+`mixed` with crude damage is rerun at p = 0.2 only (realistic damage has all three p), and the stronger model runs p = 0.2 only. Pooled comparisons use the cells both sides have. Rules unchanged.

@@ -138,12 +138,14 @@ if __name__ == "__main__":
     res["prediction_error"] = {n: {m: err(m, s) for m in ("joint", "independent", "toy")} for n, s in sets.items()}
     A = np.array([[a["seen"], a["joint"], a["independent"]] for a in P if sets["per-copy arms"](a)]); 
     res["claim2b_gain_per_copy_cells (independent error minus joint error)"] = ci(abs(A[:, 2] - A[:, 0]) - abs(A[:, 1] - A[:, 0])) if len(A) else None
-    pool = lambda a, R=5, ps=MID: np.mean([life["main", a, R, h, p] for h in HOWS for p in ps], 0)
+    def diff(a, b, ps=MID, Ra=5, Rb=5):                      # over every damage kind and p where both ways were run
+        c = [(h, p) for h in HOWS for p in ps if ("main", a, Ra, h, p) in life and ("main", b, Rb, h, p) in life]
+        return ci(np.mean([life["main", a, Ra, h, p] - life["main", b, Rb, h, p] for h, p in c], 0)) + [f"{len(c)} cells"]
     try:
-        res["claim3"] = {"varied - indep": ci(pool("varied") - pool("indep")), "mixed - indep": ci(pool("mixed") - pool("indep")), "mixed - varied": ci(pool("mixed") - pool("varied")),
-            "p=.2: mixed - main model alone (varied)": ci(pool("mixed", ps=[.2]) - pool("varied", ps=[.2])), "p=.2: mixed - second model alone": ci(pool("mixed", ps=[.2]) - pool("second", ps=[.2]))}
-        res["claim4"] = {"per-copy repair, 3 copies - one repair, 9 copies (same notes read)": ci(pool("indep", 3) - pool("one", 9)), "per-copy 5 - one repair 5": ci(pool("indep") - pool("one")),
-            **{f"vote 5 - {a} 5": ci(pool("vote") - pool(a)) for a in ("one", "indep", "varied", "mixed")}, **{f"{a} 5 - no repair 5": ci(pool(a) - pool("none")) for a in ("one", "indep", "varied", "mixed")}}
+        res["claim3"] = {"varied - indep": diff("varied", "indep"), "mixed - indep": diff("mixed", "indep"), "mixed - varied": diff("mixed", "varied"),
+            "p=.2: mixed - main model alone (varied)": diff("mixed", "varied", [.2]), "p=.2: mixed - second model alone": diff("mixed", "second", [.2]), "p=.2: second model alone - indep": diff("second", "indep", [.2])}
+        res["claim4"] = {"per-copy repair, 3 copies - one repair, 9 copies (same notes read)": diff("indep", "one", MID, 3, 9), "per-copy 5 - one repair 5": diff("indep", "one"),
+            **{f"vote 5 - {a} 5": diff("vote", a) for a in ("one", "indep", "varied", "mixed")}, **{f"{a} 5 - no repair 5": diff(a, "none") for a in ("one", "indep", "varied", "mixed")}}
         L = D["main", "log", "log", 0, "none"]; res["log_safe"] = ci([np.mean(x["ok"]) for x in L if x["kind"] == "safe"])
         res["log_hurt"] = {f"{h} R={R} p={p} t={t}": [round(float(np.mean([x[c] for x in L if x["kind"] == "hurt" and (x["how"], x["R"], x["p"], x["t"]) == (h, R, p, t)])), 3) for c in ("ok", "code")] for h in HOWS for R in (3, 5, 9) for p in PS for t in (5, 10, 20)}
     except KeyError as x: print("missing", x)
