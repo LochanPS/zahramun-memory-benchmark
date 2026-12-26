@@ -13,20 +13,21 @@ Written 26 December 2026, before the first test was scored. Goal: [`PROJECT_GOAL
 | Notes are no worse, because the model was already overconfident on the image | Drop "writing loses doubt". Shift to *spread*: a wrong first look is saved once and reused many times |
 | Notes are no worse, because doubt survives | Drop the claim. Test only longer chains (tidying again and again); if that also fails, choose a new question from `OPEN_PROBLEMS.md` |
 
-## Stage 2. How far does one wrong memory spread?
-3. Build a small survey task with exact answers: sites are seen once (some damaged), written to memory, then used for several later decisions (routes, counts, priorities).
-4. Compare the same images answered directly, from notes, and from notes tidied 1, 3 and 5 times.
-5. Measure wrong decisions caused per bad memory, and how many remain after the bad memory is corrected.
-   **Stop rule:** if a bad memory causes no more wrong decisions than the same bad image used directly, spread is not a contribution.
+**Outcome:** rule 1 failed; moved to what a wrong note does to later looks.
 
-## Stage 3. The fix
-6. **Doubt-keeping memory:** each entry stores the claim, how well it was seen, the alternatives, and links to its source and to what was built on it. When a decision rests on a weak entry: look again, ask or abstain. When an entry proves wrong: recheck what depends on it.
-7. Rivals at equal cost: plain notes, "write your doubt" prompt, stored score alone, keep every image, look again at random, look again at everything.
-8. Remove one part at a time to see which matters. **Success:** fewer wrong decisions than every rival at the same number of extra looks, on unseen images.
+## Stage 2. Does a wrong note spoil later looks? (two small models done, Gemma running)
+All four rules passed in both small models: [`second_look/RESULTS.md`](../second_look/RESULTS.md). The planned survey task with many decisions was replaced by this simpler test.
 
-## Stage 4. Does it hold elsewhere?
-9. Repeat the main result on a second image type (everyday photos) and at least one stronger model.
-10. One confirmation run on fresh images with everything frozen.
+## Stage 3. Does it survive free-text notes? (running)
+Rules in [`second_look/PLAN3.md`](../second_look/PLAN3.md). If rule 1 fails, the finding is limited to category notes.
+
+## Stage 4. When does it matter?
+The fix is already published with gains under 1 point on ordinary video, so the size of the effect has to be explained.
+1. Vary one thing at a time: first view poor or good; later visits to the same place or to different ones.
+2. A stronger model on at least 80 sites, including the warning, which may be enough there.
+3. A second image type, then one frozen confirmation on fresh images.
+
+**Stop rule:** if a stronger model shows no effect, or a plain warning removes it, this is reported as a small-model weakness and not as a general finding.
 
 ## Stage 5. Write it up
 11. Read the closest papers in full (2606.08277, 2607.15657, 2610.19366, 2605.14906, 2610.05732) and search again for new work.

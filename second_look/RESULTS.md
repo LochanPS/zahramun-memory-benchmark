@@ -32,3 +32,10 @@ With the usual design, four more looks were worth almost nothing to one model an
 
 ## Stronger model, partial check
 Qwen 3.8 27B: the free daily limit ended this at 19 of 30 sites. Of 8 pictures it read correctly, a wrong note flipped 6, and 0 once it was warned. Too small to conclude from, but it suggests **a warning may be enough for stronger models**.
+
+## Closest published work (checked 26 December 2026, before stage 3 results)
+- **[StreamDuo, 2612.26075](https://arxiv.org/abs/2612.26075) already publishes the fix:** write each caption without seeing earlier ones, so an early error cannot spread. With Qwen3-VL-8B on ordinary video it gained only **0.16 to 0.77 points**.
+- **[Useful Memories Become Faulty, 2605.12978](https://arxiv.org/abs/2605.12978):** repeated rewriting of text memory can fall below using no memory; keep the raw episodes.
+- **[When Memory Lies, 2608.04574](https://arxiv.org/abs/2608.04574):** stale spatial memory can be worse than none for image-reading agents.
+
+**So "look first, remember second" is not our contribution.** What may still be open is **when it matters**: almost nothing on ordinary video, 16 to 25 points here. The settings differ in at least four ways: repeated visits to the *same* place, a bad first view, model size, and the task. Which one causes the gap is untested, and is the question to answer next.
