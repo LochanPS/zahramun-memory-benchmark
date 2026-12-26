@@ -97,3 +97,10 @@ only; **no single cross-modal scalar is computed or claimed.** Track B numbers i
 the synthesis are now **recomputed from raw** (`results/track_b_ceilings.json`, H5)
 with the curated `results/beacon_SUMMARY.md` values kept as a cross-check; Track C
 and Track E numbers are read live from their result JSON.
+
+## Damage-aware confidence (pilot)
+
+| artifact | produced by | seeds | shows |
+|---|---|---|---|
+| `results/track_c_damage_aware/eurosat_scratch.{md,json}` | `notebooks/colab_damage_aware.py --dataset eurosat --backbone scratch --seeds 0 1 2 --hold noise` | 3 | output-only fixes leave silent errors on unseen noise unchanged; feature-based fixes cut them 4–36% (development set) |
+| `results/track_c_damage_aware/pilot_log.txt` | `scripts/damage_gate_pilot.py 8` | 3 | per-image damage detection: feature distance AUROC 0.82 on noise, ensemble disagreement 0.44–0.48 |

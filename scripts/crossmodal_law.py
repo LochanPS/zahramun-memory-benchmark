@@ -287,12 +287,13 @@ def write_md(out: Path, vclean, vpoints, rag, track_b_prov, rl=None):
              "blind on EO (EuroSAT confident-error 0.44), so not a small-model artifact; a stronger "
              "backbone reduces but does not eliminate it (results/track_c_gpu).\n")
     L.append("4. **Fixes tested so far are partial.** Vision: averaging a K=5 ensemble helps on moderate "
-             "corruptions and barely on severe ones; its disagreement (MI) rises with damage but was "
-             "never used as a gate (results/track_c_ensemble/). RAG: self-consistency misses every "
+             "corruptions and barely on severe ones; its mean disagreement (MI) rises with damage, "
+             "but per-image MI was a poor alarm in a pilot (results/track_c_ensemble/, "
+             "results/track_c_damage_aware/). RAG: self-consistency misses every "
              "fabrication, because Qwen2.5-3B's samples agree on them (results/track_e_selfconsistency/); "
              "an external NLI verifier cuts wrong answers 1.00->0.315 but is fooled when a passage "
              "*states* the wrong answer (results/track_e_verifier/). None of this shows a fix is "
-             "impossible; a damage-aware confidence gate is the open test.\n")
+             "impossible; feature-based confidence is the lead under test (docs/RESEARCH_PLAN.md).\n")
     (out / "crossmodal_law.md").write_text("\n".join(L))
 
 

@@ -19,6 +19,29 @@ Branch for everything: **`claude/festive-fermat-rg0ooj`**. Repo:
 
 ---
 
+## Start here · damage-aware confidence (the confirmation run)
+
+Runtime → Change runtime type → **T4 GPU**. Run each cell in order. Models are saved to your Google
+Drive, so if Colab disconnects, run the same cells again and it continues.
+
+```python
+from google.colab import drive; drive.mount('/content/drive')
+```
+
+```python
+!git clone -b claude/festive-fermat-rg0ooj https://github.com/LochanPS/zahramun-memory-benchmark
+%cd zahramun-memory-benchmark
+```
+
+```python
+!python notebooks/colab_damage_aware.py --dataset resisc45 --backbone resnet50 --ckpt /content/drive/MyDrive/zahramun_ckpt --out /content/drive/MyDrive/zahramun_results
+```
+
+Send back `resisc45_resnet50.json` and `resisc45_resnet50.md` from the `zahramun_results` Drive folder.
+The rules for reading them are in `docs/RESEARCH_PLAN.md`.
+
+---
+
 ## 0 · Setup cell (run first, on Colab or Kaggle)
 
 On **Colab**: Runtime → Change runtime type → **GPU** (T4). On **Kaggle**: Session

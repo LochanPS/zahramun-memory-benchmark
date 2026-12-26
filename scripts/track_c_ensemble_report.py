@@ -5,7 +5,7 @@ Reads the deep-ensemble vs single+temperature results and writes summary.md with
 *disaggregated* truth — because the headline average hides a real split: the ensemble
 helps on moderate corruptions but barely helps in the most severe (noise) regime,
 where its members make correlated errors. Note that mutual information RISES with damage;
-this run averaged predictions and never used MI to gate confidence.
+this run averaged predictions. A later pilot found per-image MI a poor alarm on noise.
 
     python scripts/track_c_ensemble_report.py
 """
@@ -68,8 +68,9 @@ def main():
                      f"{mean(r[4]['mean_mi'] for r in mod):.3f} on moderate corruptions and "
                      f"{d['clean']['ensemble']['mean_mi']:.3f} on clean images.\n")
         L.append("\n**Reading.** *Averaging* an ensemble is a partial fix. This run does not show "
-                 "that disagreement fails as a warning signal: MI rises with damage, and it was "
-                 "never used here to lower confidence. (An earlier version claimed the signal "
+                 "how well disagreement works as an alarm: mean MI rises with damage, but a later pilot "
+                 "(results/track_c_damage_aware/) found per-image MI could not separate noisy from "
+                 "clean images. (An earlier version claimed the signal "
                  "collapses because of the data-processing inequality; that was wrong. The "
                  "inequality limits information about the label, not the detectability of damage.)\n")
         L.append("\n> Scope: one dataset (EuroSAT), from-scratch backbone, K=5, 3-epoch-equivalent "
