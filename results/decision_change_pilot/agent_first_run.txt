@@ -1,0 +1,60 @@
+train rows 20000 would change 0.41
+== seed 0 _stack_ppo_perception_only_static0_sweep_frame_stack_ppo_noise_i0_s0/ckpt_140000_steps.zip
+drift unseen | own action would change 0.31 | reading off 0.73 | AUROC {'random': 0.51, 'policy entropy': 0.58, 'damage head': 0.49, 'change-my-mind head': 0.59}
+   no looks: win 0.91 steps 40
+   random               win 0.95 steps 32 looks/step 0.09 || win 0.98 steps 27 looks/step 0.18
+   policy entropy       win 0.96 steps 30 looks/step 0.08 || win 0.99 steps 27 looks/step 0.12
+   damage head          win 0.91 steps 40 looks/step 0.00 || win 0.91 steps 40 looks/step 0.00
+   change-my-mind head  win 0.99 steps 26 looks/step 0.11 || win 1.00 steps 17 looks/step 0.21
+decay unseen | own action would change 0.19 | reading off 0.68 | AUROC {'random': 0.53, 'policy entropy': 0.58, 'damage head': 0.69, 'change-my-mind head': 0.79}
+   no looks: win 1.00 steps 12
+   random               win 1.00 steps 12 looks/step 0.09 || win 1.00 steps 11 looks/step 0.18
+   policy entropy       win 1.00 steps 12 looks/step 0.06 || win 1.00 steps 12 looks/step 0.11
+   damage head          win 1.00 steps 12 looks/step 0.00 || win 1.00 steps 12 looks/step 0.00
+   change-my-mind head  win 1.00 steps 11 looks/step 0.09 || win 1.00 steps 10 looks/step 0.16
+blackout unseen | own action would change 0.53 | reading off 0.87 | AUROC {'random': 0.51, 'policy entropy': 0.6, 'damage head': 0.66, 'change-my-mind head': 0.91}
+   no looks: win 0.10 steps 90
+   random               win 0.27 steps 80 looks/step 0.09 || win 0.45 steps 69 looks/step 0.19
+   policy entropy       win 0.31 steps 74 looks/step 0.09 || win 0.50 steps 58 looks/step 0.17
+   damage head          win 0.10 steps 90 looks/step 0.00 || win 0.10 steps 90 looks/step 0.00
+   change-my-mind head  win 0.10 steps 90 looks/step 0.00 || win 0.91 steps 24 looks/step 0.22
+train rows 20000 would change 0.41
+== seed 1 _stack_ppo_perception_only_static0_sweep_frame_stack_ppo_noise_i0_s1/ckpt_140000_steps.zip
+drift unseen | own action would change 0.33 | reading off 0.72 | AUROC {'random': 0.5, 'policy entropy': 0.57, 'damage head': 0.51, 'change-my-mind head': 0.58}
+   no looks: win 0.85 steps 43
+   random               win 0.92 steps 39 looks/step 0.09 || win 0.94 steps 31 looks/step 0.19
+   policy entropy       win 0.97 steps 31 looks/step 0.08 || win 0.96 steps 28 looks/step 0.18
+   damage head          win 0.85 steps 43 looks/step 0.00 || win 0.85 steps 43 looks/step 0.00
+   change-my-mind head  win 0.97 steps 30 looks/step 0.10 || win 0.99 steps 19 looks/step 0.19
+decay unseen | own action would change 0.21 | reading off 0.69 | AUROC {'random': 0.52, 'policy entropy': 0.58, 'damage head': 0.69, 'change-my-mind head': 0.78}
+   no looks: win 1.00 steps 12
+   random               win 1.00 steps 12 looks/step 0.08 || win 1.00 steps 11 looks/step 0.21
+   policy entropy       win 1.00 steps 12 looks/step 0.05 || win 1.00 steps 11 looks/step 0.14
+   damage head          win 1.00 steps 12 looks/step 0.00 || win 1.00 steps 12 looks/step 0.00
+   change-my-mind head  win 1.00 steps 11 looks/step 0.08 || win 1.00 steps 10 looks/step 0.19
+blackout unseen | own action would change 0.54 | reading off 0.88 | AUROC {'random': 0.49, 'policy entropy': 0.63, 'damage head': 0.59, 'change-my-mind head': 0.9}
+   no looks: win 0.08 steps 92
+   random               win 0.24 steps 83 looks/step 0.09 || win 0.41 steps 74 looks/step 0.19
+   policy entropy       win 0.25 steps 79 looks/step 0.09 || win 0.54 steps 56 looks/step 0.21
+   damage head          win 0.08 steps 92 looks/step 0.00 || win 0.08 steps 92 looks/step 0.00
+   change-my-mind head  win 0.08 steps 92 looks/step 0.00 || win 0.78 steps 37 looks/step 0.19
+train rows 20000 would change 0.41
+== seed 2 _stack_ppo_perception_only_static0_sweep_frame_stack_ppo_noise_i0_s2/ckpt_140000_steps.zip
+drift unseen | own action would change 0.38 | reading off 0.72 | AUROC {'random': 0.5, 'policy entropy': 0.53, 'damage head': 0.52, 'change-my-mind head': 0.6}
+   no looks: win 0.71 steps 52
+   random               win 0.82 steps 44 looks/step 0.09 || win 0.90 steps 36 looks/step 0.19
+   policy entropy       win 0.79 steps 45 looks/step 0.06 || win 0.83 steps 43 looks/step 0.11
+   damage head          win 0.71 steps 52 looks/step 0.00 || win 0.71 steps 52 looks/step 0.00
+   change-my-mind head  win 0.93 steps 35 looks/step 0.12 || win 0.99 steps 21 looks/step 0.21
+decay unseen | own action would change 0.25 | reading off 0.70 | AUROC {'random': 0.47, 'policy entropy': 0.54, 'damage head': 0.69, 'change-my-mind head': 0.77}
+   no looks: win 1.00 steps 14
+   random               win 1.00 steps 13 looks/step 0.05 || win 1.00 steps 13 looks/step 0.18
+   policy entropy       win 0.99 steps 14 looks/step 0.13 || win 0.99 steps 14 looks/step 0.13
+   damage head          win 1.00 steps 14 looks/step 0.00 || win 1.00 steps 14 looks/step 0.00
+   change-my-mind head  win 1.00 steps 12 looks/step 0.12 || win 1.00 steps 11 looks/step 0.21
+blackout unseen | own action would change 0.54 | reading off 0.88 | AUROC {'random': 0.5, 'policy entropy': 0.61, 'damage head': 0.69, 'change-my-mind head': 0.91}
+   no looks: win 0.10 steps 91
+   random               win 0.18 steps 86 looks/step 0.09 || win 0.34 steps 76 looks/step 0.19
+   policy entropy       win 0.15 steps 86 looks/step 0.07 || win 0.22 steps 80 looks/step 0.18
+   damage head          win 0.10 steps 91 looks/step 0.00 || win 0.10 steps 91 looks/step 0.00
+   change-my-mind head  win 0.10 steps 91 looks/step 0.00 || win 0.59 steps 51 looks/step 0.18

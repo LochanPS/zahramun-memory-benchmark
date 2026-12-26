@@ -1,0 +1,9 @@
+{np.str_('full'): (420, 'changed', np.float64(0.0), 'right', np.float64(0.66)), np.str_('hid_support'): (358, 'changed', np.float64(0.76), 'right', np.float64(0.2)), np.str_('hid_other'): (344, 'changed', np.float64(0.24), 'right', np.float64(0.61)), np.str_('unanswerable'): (200, 'changed', np.float64(-1.0), 'right', np.float64(0.0))}
+                                 change AUROC | unans AUROC | silent: support hidden | silent: unanswerable (unseen) | silent clean | accepted clean | right kept
+own confidence                   [0.761 0.61  0.469 0.775 0.225 0.835 0.61 ] sd [0.02 0.03 0.04]
+question words in passage        [0.767 0.482 0.262 0.775 0.26  0.798 0.538] sd [0.02 0.02 0.04]
+head: something was hidden       [0.725 0.577 0.072 0.702 0.24  0.806 0.567] sd [0.02 0.03 0.07]
+head: my answer would change     [0.821 0.656 0.127 0.615 0.217 0.806 0.589] sd [0.02 0.02 0.04]
+  same, before answering         [0.787 0.657 0.121 0.612 0.221 0.787 0.567] sd [0.02 0.03 0.06]
+(oracle labels) unanswerable     [0.722 0.723 0.405 0.48  0.237 0.786 0.549] sd [0.03 0.02 0.08]
+mind head + own confidence       [0.811 0.642 0.222 0.702 0.217 0.822 0.605] sd [0.02 0.03 0.06]

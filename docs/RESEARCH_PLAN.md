@@ -166,3 +166,41 @@ that looks *fine but is not enough*: low contrast in images, on-topic passages w
 
 Limits of this pilot: a very small model (61–65% right on good questions), a small verifier given a crude
 question-plus-answer statement, and automatic answer matching.
+
+---
+
+## Amendment 3 — 26 December 2026: "would seeing more change my mind?" (exploratory)
+
+**Idea.** Instead of asking whether the input is damaged, train a small add-on to predict whether the
+system's *own decision* would change with better evidence. It needs no correct answers. The core notion is
+the same-decision probability (Choi, Xue and Darwiche, 2012); learned stopping rules (arXiv 2609.14299) and
+learning when to observe (arXiv 2307.02620) are close and must be read in full.
+
+**Memory agent, damage hidden from it.** In a first run (3 agents) an add-on trained on noise and random
+masking reached the goal in 59-91% of blackout episodes with looks on about 20% of steps, against 34-45% for random
+looks. **That number must not be quoted alone:** blackout looks like the masking used in training, and the damage
+detector in that run never looked because of a threshold flaw. A second run (4 agents) trained on one
+family of damage and tested on others, with that flaw fixed. Average steps to the goal with 4 looks per
+episode (lower is better, 100 = never):
+
+| trained on → tested on | random looks | own uncertainty | damage detector | would it change my mind? | its AUROC |
+|---|---|---|---|---|---|
+| noise → mask | 56 | 53 | 39 | 33 | 0.55 |
+| noise → blackout | 89 | 86 | 79 | 73 | 0.55 |
+| noise → drift | 37 | 35 | **12** | 24 | 0.60 |
+| mask → drift | 37 | 35 | 33 | 27 | 0.43 |
+
+Trained on mask and tested on noise or decay, no method made a clear difference. On new damage the add-on barely
+predicts a change of action (AUROC 0.43-0.60, against about 0.90 when the damage resembled training). It does not reliably
+beat the damage detector, and its results vary widely between agents.
+
+**RAG.** On on-topic passages without the answer, a kind never seen in training, silent errors fell from 0.775
+(own confidence) to 0.615, against 0.702 for an add-on trained to spot hidden text. Right answers kept: 0.589
+against 0.610. This is one small model, and 0.615 is still poor.
+
+**Verdict.** The question stands; this learned solution does not yet, because it learns the kinds of damage it was
+shown. LINK generalises to new damage because it is set up on clean data only, but cannot tell damage that
+matters from damage that does not. The next candidate must do both without training on damage. Before building it we fix
+the rule: on held-out damage it must beat both the damage detector and own uncertainty in at least two of the three
+systems, or it is dropped. Data: [`results/decision_change_pilot/`](../results/decision_change_pilot/).
+
