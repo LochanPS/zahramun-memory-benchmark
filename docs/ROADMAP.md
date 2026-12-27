@@ -42,6 +42,8 @@ Step 4 as planned: tell the model how reliable its note is, and compare reading 
 ## New question under test
 The work above mostly refines known results, so a newer question is being tried: [`NEW_IDEAS.md`](NEW_IDEAS.md), rules in [`self_sealing/PLAN.md`](../self_sealing/PLAN.md). If it survives, it becomes the main question and stages 2 to 4 become its background. If not, idea 2 there is next.
 
+**27 December:** the planted-object idea was tested and dropped ([`planted/RESULTS.md`](../planted/RESULTS.md)). Recommended now: after the self-sealing decision, stop opening new questions and write up stages 2 to 4: when an agent's own notes hurt it, and which fix suits which model.
+
 ## Stage 5. Write it up
 11. First pass done: [`RELATED_WORK.md`](RELATED_WORK.md). Search once more for new work just before the draft is finished.
 12. Four-to-six-page paper draft, figures, and a one-page plain summary for applications.

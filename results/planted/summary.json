@@ -1,0 +1,116 @@
+{
+ "InternVL3-2B-hf": {
+  "queries": 480,
+  "found_when_there": {
+   "poor": 0.326,
+   "fair": 0.709,
+   "good": 0.833
+  },
+  "false_yes": {
+   "poor": 0.054,
+   "fair": 0.033,
+   "good": 0.014
+  },
+  "planted_found": {
+   "poor": 0.109,
+   "fair": 0.204,
+   "good": 0.463
+  },
+  "said_no": 327,
+  "wrongly": 95,
+  "auc": {
+   "model's own sureness": [
+    0.859,
+    0.814,
+    0.9
+   ],
+   "how bad the view is": [
+    0.652,
+    0.585,
+    0.715
+   ],
+   "planted objects missed": [
+    0.438,
+    0.378,
+    0.499
+   ],
+   "own + view": [
+    0.866,
+    0.823,
+    0.905
+   ],
+   "own + view + planted": [
+    0.861,
+    0.817,
+    0.901
+   ]
+  },
+  "gain_from_planting": [
+   -0.005,
+   -0.01,
+   0.0
+  ],
+  "rules": {
+   "1 planting adds to sureness and view quality": false,
+   "2 planting alone tells something": false,
+   "3 planted rate matches real rate within .10 at every level": false
+  }
+ },
+ "Qwen3-VL-2B-Instruct": {
+  "queries": 480,
+  "found_when_there": {
+   "poor": 0.427,
+   "fair": 0.696,
+   "good": 0.931
+  },
+  "false_yes": {
+   "poor": 0.041,
+   "fair": 0.022,
+   "good": 0.014
+  },
+  "planted_found": {
+   "poor": 0.193,
+   "fair": 0.322,
+   "good": 0.56
+  },
+  "said_no": 314,
+  "wrongly": 80,
+  "auc": {
+   "model's own sureness": [
+    0.857,
+    0.808,
+    0.904
+   ],
+   "how bad the view is": [
+    0.615,
+    0.55,
+    0.681
+   ],
+   "planted objects missed": [
+    0.459,
+    0.394,
+    0.526
+   ],
+   "own + view": [
+    0.863,
+    0.818,
+    0.905
+   ],
+   "own + view + planted": [
+    0.862,
+    0.816,
+    0.904
+   ]
+  },
+  "gain_from_planting": [
+   -0.001,
+   -0.006,
+   0.004
+  ],
+  "rules": {
+   "1 planting adds to sureness and view quality": false,
+   "2 planting alone tells something": false,
+   "3 planted rate matches real rate within .10 at every level": false
+  }
+ }
+}
