@@ -1,0 +1,96 @@
+{"id": "856-15", "object": "cat", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9999810748518476, "planted": []}
+{"id": "2193-15", "object": "cat", "truth": false, "level": "fair", "kind": "lowres", "yes": 5.715004503363265e-07, "planted": []}
+{"id": "1654-16", "object": "dog", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.6791791219592446, "planted": []}
+{"id": "1777-16", "object": "dog", "truth": false, "level": "fair", "kind": "lowres", "yes": 2.845334731247757e-08, "planted": []}
+{"id": "1259-24", "object": "backpack", "truth": true, "level": "poor", "kind": "noise", "yes": 0.24508501036029143, "planted": []}
+{"id": "1941-24", "object": "backpack", "truth": false, "level": "good", "kind": "lowres", "yes": 8.315280435319546e-07, "planted": []}
+{"id": "1360-25", "object": "umbrella", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9999921107373809, "planted": []}
+{"id": "780-25", "object": "umbrella", "truth": false, "level": "poor", "kind": "lowres", "yes": 1.1478768612812483e-05, "planted": []}
+{"id": "736-26", "object": "handbag", "truth": true, "level": "good", "kind": "lowres", "yes": 0.0028009268135353923, "planted": []}
+{"id": "612-26", "object": "handbag", "truth": false, "level": "good", "kind": "lowres", "yes": 0.004070137851518612, "planted": []}
+{"id": "222-28", "object": "suitcase", "truth": true, "level": "good", "kind": "noise", "yes": 0.9999687980890164, "planted": []}
+{"id": "2089-28", "object": "suitcase", "truth": false, "level": "fair", "kind": "lowres", "yes": 3.0590222072311686e-07, "planted": []}
+{"id": "1802-39", "object": "bottle", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.05340333028839367, "planted": []}
+{"id": "1244-39", "object": "bottle", "truth": false, "level": "good", "kind": "noise", "yes": 0.09534946351965067, "planted": []}
+{"id": "1818-41", "object": "cup", "truth": true, "level": "fair", "kind": "noise", "yes": 0.952573955876577, "planted": []}
+{"id": "1674-41", "object": "cup", "truth": false, "level": "poor", "kind": "lowres", "yes": 0.008577485476635912, "planted": []}
+{"id": "1320-45", "object": "bowl", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9953904191097701, "planted": []}
+{"id": "354-45", "object": "bowl", "truth": false, "level": "good", "kind": "noise", "yes": 0.0007096703822656826, "planted": []}
+{"id": "1048-46", "object": "banana", "truth": true, "level": "poor", "kind": "noise", "yes": 0.002472623366188656, "planted": []}
+{"id": "1011-46", "object": "banana", "truth": false, "level": "poor", "kind": "noise", "yes": 0.00023050670890231045, "planted": []}
+{"id": "2008-56", "object": "chair", "truth": true, "level": "poor", "kind": "noise", "yes": 0.979667570713619, "planted": []}
+{"id": "690-56", "object": "chair", "truth": false, "level": "good", "kind": "noise", "yes": 3.4663264995340075e-07, "planted": []}
+{"id": "273-58", "object": "potted plant", "truth": true, "level": "poor", "kind": "noise", "yes": 0.07585831650764462, "planted": []}
+{"id": "468-58", "object": "potted plant", "truth": false, "level": "good", "kind": "lowres", "yes": 6.023573817475364e-08, "planted": []}
+{"id": "931-61", "object": "toilet", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.9940889200510195, "planted": []}
+{"id": "1190-61", "object": "toilet", "truth": false, "level": "good", "kind": "noise", "yes": 9.422445935718365e-07, "planted": []}
+{"id": "827-62", "object": "television", "truth": true, "level": "fair", "kind": "noise", "yes": 0.1329646866604861, "planted": []}
+{"id": "752-62", "object": "television", "truth": false, "level": "good", "kind": "lowres", "yes": 1.7603431877433182e-06, "planted": []}
+{"id": "1144-63", "object": "laptop", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.46879062413029454, "planted": []}
+{"id": "175-63", "object": "laptop", "truth": false, "level": "good", "kind": "noise", "yes": 5.315784862823175e-08, "planted": []}
+{"id": "1747-65", "object": "remote control", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.9465966702079756, "planted": []}
+{"id": "112-65", "object": "remote control", "truth": false, "level": "good", "kind": "noise", "yes": 3.120191208898799e-05, "planted": []}
+{"id": "1723-66", "object": "keyboard", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.07585817673552442, "planted": []}
+{"id": "2167-66", "object": "keyboard", "truth": false, "level": "poor", "kind": "lowres", "yes": 0.002182716413700578, "planted": []}
+{"id": "1858-67", "object": "cell phone", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.009708475646429621, "planted": []}
+{"id": "393-67", "object": "cell phone", "truth": false, "level": "good", "kind": "noise", "yes": 2.1024333444814288e-07, "planted": []}
+{"id": "1703-71", "object": "sink", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9770225859726307, "planted": []}
+{"id": "1467-71", "object": "sink", "truth": false, "level": "fair", "kind": "lowres", "yes": 6.144174557985509e-06, "planted": []}
+{"id": "1086-73", "object": "book", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.0006263341619249677, "planted": []}
+{"id": "1292-73", "object": "book", "truth": false, "level": "fair", "kind": "noise", "yes": 1.0677029022935154e-06, "planted": []}
+{"id": "1665-74", "object": "clock", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9999151889535076, "planted": []}
+{"id": "1619-74", "object": "clock", "truth": false, "level": "poor", "kind": "lowres", "yes": 3.72663919038855e-06, "planted": []}
+{"id": "1346-75", "object": "vase", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9996646498615799, "planted": []}
+{"id": "2475-75", "object": "vase", "truth": false, "level": "fair", "kind": "lowres", "yes": 3.72663919038855e-06, "planted": []}
+{"id": "1374-77", "object": "teddy bear", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.34864557867402257, "planted": []}
+{"id": "1973-77", "object": "teddy bear", "truth": false, "level": "poor", "kind": "noise", "yes": 4.7850943810921944e-06, "planted": []}
+{"id": "1513-15", "object": "cat", "truth": true, "level": "poor", "kind": "noise", "yes": 1.7603431877433182e-06, "planted": []}
+{"id": "1970-15", "object": "cat", "truth": false, "level": "poor", "kind": "lowres", "yes": 9.610241478443218e-05, "planted": []}
+{"id": "2464-16", "object": "dog", "truth": true, "level": "good", "kind": "noise", "yes": 0.9999785550506023, "planted": []}
+{"id": "1150-16", "object": "dog", "truth": false, "level": "fair", "kind": "noise", "yes": 9.931193487562672e-08, "planted": []}
+{"id": "2184-24", "object": "backpack", "truth": true, "level": "good", "kind": "noise", "yes": 0.9997965726401234, "planted": []}
+{"id": "1934-24", "object": "backpack", "truth": false, "level": "fair", "kind": "lowres", "yes": 1.5534977761021926e-06, "planted": []}
+{"id": "2391-26", "object": "handbag", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.7310585758176739, "planted": []}
+{"id": "2086-26", "object": "handbag", "truth": false, "level": "fair", "kind": "noise", "yes": 0.00012339457916094403, "planted": []}
+{"id": "99-28", "object": "suitcase", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.9579122730721233, "planted": []}
+{"id": "1598-28", "object": "suitcase", "truth": false, "level": "fair", "kind": "lowres", "yes": 1.6373770232210644e-07, "planted": []}
+{"id": "1485-39", "object": "bottle", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.9986749775583013, "planted": []}
+{"id": "1171-39", "object": "bottle", "truth": false, "level": "fair", "kind": "lowres", "yes": 6.144174557985509e-06, "planted": []}
+{"id": "247-41", "object": "cup", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9740425452150047, "planted": []}
+{"id": "469-41", "object": "cup", "truth": false, "level": "poor", "kind": "noise", "yes": 0.9940889081708142, "planted": []}
+{"id": "467-45", "object": "bowl", "truth": true, "level": "poor", "kind": "noise", "yes": 0.9149009506845649, "planted": []}
+{"id": "850-45", "object": "bowl", "truth": false, "level": "poor", "kind": "lowres", "yes": 1.3709572747494705e-06, "planted": []}
+{"id": "1640-46", "object": "banana", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9770226298357697, "planted": []}
+{"id": "1300-46", "object": "banana", "truth": false, "level": "poor", "kind": "lowres", "yes": 2.4300240050343265e-05, "planted": []}
+{"id": "2094-56", "object": "chair", "truth": true, "level": "poor", "kind": "noise", "yes": 0.9706876592284972, "planted": []}
+{"id": "1411-56", "object": "chair", "truth": false, "level": "fair", "kind": "lowres", "yes": 7.338210116547044e-07, "planted": []}
+{"id": "1183-58", "object": "potted plant", "truth": true, "level": "fair", "kind": "noise", "yes": 0.003172689025986092, "planted": []}
+{"id": "19-58", "object": "potted plant", "truth": false, "level": "fair", "kind": "lowres", "yes": 2.215948975171388e-08, "planted": []}
+{"id": "66-61", "object": "toilet", "truth": true, "level": "fair", "kind": "noise", "yes": 0.9399132397490135, "planted": []}
+{"id": "309-61", "object": "toilet", "truth": false, "level": "good", "kind": "lowres", "yes": 1.1861119945423455e-08, "planted": []}
+{"id": "879-62", "object": "television", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9989677669542374, "planted": []}
+{"id": "942-62", "object": "television", "truth": false, "level": "fair", "kind": "lowres", "yes": 1.6373770232210644e-07, "planted": []}
+{"id": "1420-63", "object": "laptop", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9999945777809265, "planted": []}
+{"id": "1323-63", "object": "laptop", "truth": false, "level": "fair", "kind": "lowres", "yes": 3.2887491466560263e-06, "planted": []}
+{"id": "493-66", "object": "keyboard", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9999910603038473, "planted": []}
+{"id": "29-66", "object": "keyboard", "truth": false, "level": "poor", "kind": "lowres", "yes": 1.3709572747494705e-06, "planted": []}
+{"id": "164-67", "object": "cell phone", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9999952149057266, "planted": []}
+{"id": "1047-67", "object": "cell phone", "truth": false, "level": "fair", "kind": "noise", "yes": 2.4300240050343265e-05, "planted": []}
+{"id": "451-71", "object": "sink", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.9998415637923002, "planted": []}
+{"id": "235-71", "object": "sink", "truth": false, "level": "poor", "kind": "lowres", "yes": 4.222833254504682e-06, "planted": []}
+{"id": "915-73", "object": "book", "truth": true, "level": "poor", "kind": "lowres", "yes": 0.0028009269439961677, "planted": []}
+{"id": "837-73", "object": "book", "truth": false, "level": "poor", "kind": "noise", "yes": 0.085099047052681, "planted": []}
+{"id": "1365-74", "object": "clock", "truth": true, "level": "fair", "kind": "lowres", "yes": 0.9999852610180684, "planted": []}
+{"id": "202-74", "object": "clock", "truth": false, "level": "fair", "kind": "noise", "yes": 0.0001233945790012835, "planted": []}
+{"id": "828-75", "object": "vase", "truth": true, "level": "fair", "kind": "noise", "yes": 0.6791787048183174, "planted": []}
+{"id": "1033-75", "object": "vase", "truth": false, "level": "good", "kind": "noise", "yes": 0.0031726888886478154, "planted": []}
+{"id": "1951-77", "object": "teddy bear", "truth": true, "level": "fair", "kind": "noise", "yes": 0.3775406708204261, "planted": []}
+{"id": "1847-77", "object": "teddy bear", "truth": false, "level": "good", "kind": "lowres", "yes": 4.222833254504682e-06, "planted": []}
+{"id": "2382-16", "object": "dog", "truth": true, "level": "good", "kind": "noise", "yes": 0.9999885212313623, "planted": []}
+{"id": "1915-16", "object": "dog", "truth": false, "level": "poor", "kind": "noise", "yes": 0.000179527985474848, "planted": []}
+{"id": "282-24", "object": "backpack", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9959298545334537, "planted": []}
+{"id": "101-24", "object": "backpack", "truth": false, "level": "poor", "kind": "lowres", "yes": 0.000804085967935924, "planted": []}
+{"id": "1098-26", "object": "handbag", "truth": true, "level": "good", "kind": "lowres", "yes": 0.9998204720235475, "planted": []}
+{"id": "1424-26", "object": "handbag", "truth": false, "level": "poor", "kind": "noise", "yes": 0.00043055708025772736, "planted": []}
+{"id": "2286-39", "object": "bottle", "truth": true, "level": "fair", "kind": "noise", "yes": 0.999769493291247, "planted": []}
+{"id": "1681-39", "object": "bottle", "truth": false, "level": "fair", "kind": "noise", "yes": 0.00037998451774086617, "planted": []}

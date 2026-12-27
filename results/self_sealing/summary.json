@@ -85,5 +85,53 @@
    0.043
   ],
   "share of rule random": 0.988
+ },
+ "gpt-oss-120b free": {
+  "worlds": 45,
+  "best_spare_choice": [
+   0.983,
+   58
+  ],
+  "unreadable": 0
+ },
+ "gpt-oss-120b told": {
+  "worlds": 45,
+  "best_spare_choice": [
+   1.0,
+   55
+  ],
+  "unreadable": 0
+ },
+ "gpt-oss-20b free": {
+  "worlds": 36,
+  "best_spare_choice": [
+   0.658,
+   73
+  ],
+  "unreadable": 18
+ },
+ "gpt-oss-20b told": {
+  "worlds": 36,
+  "best_spare_choice": [
+   0.718,
+   71
+  ],
+  "unreadable": 13
+ },
+ "qwen3.8-27b free": {
+  "worlds": 3,
+  "best_spare_choice": [
+   0.833,
+   6
+  ],
+  "unreadable": 1
+ },
+ "qwen3.8-27b told": {
+  "worlds": 1,
+  "best_spare_choice": [
+   1.0,
+   2
+  ],
+  "unreadable": 0
  }
 }

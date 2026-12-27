@@ -23,3 +23,6 @@ Built to kill the idea in [`PROPOSAL.md`](PROPOSAL.md) cheaply if it is wrong.
 Gemma 4 31B returns "high demand" errors on the free service. **Gemini 3.5 Flash-Lite takes its place as the model that decides**, with the same worlds, rules and limits. Gemma 4 31B will be added if it becomes available. Worlds are run in order, so if the daily limit stops the run, only worlds finished in all three ways are scored.
 
 **Also before any result was looked at:** Gemini 3.5 Flash-Lite hit its free limit (500 calls a day) after 9 answers and continues after 08:00 UTC. Gemini 3.1 Flash-Lite is run meanwhile as an extra model, up to its own limit (about 20 worlds). It is reported by the same rules but does not decide.
+
+## First-day results of the extra models (27 December 2026; they do not decide)
+gpt-oss-120b sent 57 of 58 spare visits to rooms seen only unclearly (random would give 33), without being told the miss rates. gpt-oss-20b did so 21 of 21 times when its reply was readable (18 of 36 replies were not). Qwen 3.8 27B stopped after 4 worlds. **So with view quality in the notes, these models recheck sensibly, and the idea looks close to dead as a weakness of the model.** What matters is that the note says how good the view was.
