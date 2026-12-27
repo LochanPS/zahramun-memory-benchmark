@@ -1,0 +1,89 @@
+{
+ "rule targeted": {
+  "worlds": 100,
+  "best_spare_choice": [
+   1.0,
+   823
+  ],
+  "unreadable": 0,
+  "found_per_day": 2.051,
+  "missed_items_never_found": [
+   0.507,
+   136
+  ],
+  "false_alarms_never_checked": [
+   0.08,
+   50
+  ],
+  "minus rule targeted": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "share of rule targeted": 1.0,
+  "minus rule random": [
+   0.23,
+   0.154,
+   0.305
+  ],
+  "share of rule random": 1.126
+ },
+ "rule random": {
+  "worlds": 100,
+  "best_spare_choice": [
+   0.207,
+   1085
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.821,
+  "missed_items_never_found": [
+   0.471,
+   136
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   50
+  ],
+  "minus rule targeted": [
+   -0.23,
+   -0.306,
+   -0.155
+  ],
+  "share of rule targeted": 0.888,
+  "minus rule random": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "share of rule random": 1.0
+ },
+ "rule oldest": {
+  "worlds": 100,
+  "best_spare_choice": [
+   0.236,
+   1097
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.8,
+  "missed_items_never_found": [
+   0.397,
+   136
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   50
+  ],
+  "minus rule targeted": [
+   -0.251,
+   -0.312,
+   -0.19
+  ],
+  "share of rule targeted": 0.878,
+  "minus rule random": [
+   -0.021,
+   -0.085,
+   0.043
+  ],
+  "share of rule random": 0.988
+ }
+}
