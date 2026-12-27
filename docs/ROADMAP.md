@@ -22,7 +22,7 @@ All four rules passed in both small models. Gemma 4 26B copies notes too but los
 Yes, all three rules passed in both: [`second_look/RESULTS3.md`](../second_look/RESULTS3.md). Gemma is still to come.
 
 ## Stage 4. When does it matter?
-Rules for steps 1 and 2 on small models: [`second_look/PLAN4.md`](../second_look/PLAN4.md), queued behind stage 3.
+Steps 1 and 2 are done: [`second_look/RESULTS4.md`](../second_look/RESULTS4.md). A bad first view does the damage; after a good one, reading the note is as good or better. Models copy a note even when told it is about another site. All three do it, and warnings cost right notes in two of three.
 
 The fix is already published with gains under 1 point on ordinary video, so the size of the effect has to be explained.
 1. Vary one thing at a time: first view poor or good; later visits to the same place or to different ones.

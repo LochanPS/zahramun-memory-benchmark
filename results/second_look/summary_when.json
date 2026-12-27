@@ -1,0 +1,186 @@
+{
+ "InternVL3-2B-hf": {
+  "sites": 160,
+  "by_first_view": {
+   "poor": {
+    "first": 0.288,
+    "plain": 0.362,
+    "blind": 0.494,
+    "blind_minus_plain": [
+     0.131,
+     0.062,
+     0.2
+    ]
+   },
+   "fair": {
+    "first": 0.394,
+    "plain": 0.45,
+    "blind": 0.506,
+    "blind_minus_plain": [
+     0.056,
+     -0.006,
+     0.119
+    ]
+   },
+   "good": {
+    "first": 0.681,
+    "plain": 0.681,
+    "blind": 0.594,
+    "blind_minus_plain": [
+     -0.087,
+     -0.156,
+     -0.019
+    ]
+   }
+  },
+  "last_look_only": 0.444,
+  "gap_poor_minus_good": [
+   0.219,
+   0.138,
+   0.306
+  ],
+  "wrong_note_other_minus_same": [
+   0.054,
+   0.035,
+   0.075
+  ],
+  "wrong_note_warned_minus_same": [
+   0.254,
+   0.208,
+   0.302
+  ],
+  "right_note_warned_minus_same": [
+   -0.29,
+   -0.348,
+   -0.231
+  ],
+  "answers_with_the_note": {
+   "same right poor": 1.0,
+   "same right fair": 0.994,
+   "same right good": 0.988,
+   "same wrong poor": 1.0,
+   "same wrong fair": 0.963,
+   "same wrong good": 0.75,
+   "other right poor": 0.994,
+   "other right fair": 0.981,
+   "other right good": 0.963,
+   "other wrong poor": 0.975,
+   "other wrong fair": 0.912,
+   "other wrong good": 0.588,
+   "warned right poor": 0.706,
+   "warned right fair": 0.688,
+   "warned right good": 0.719,
+   "warned wrong poor": 0.556,
+   "warned wrong fair": 0.5,
+   "warned wrong good": 0.244
+  },
+  "same_answer_without_any_note": {
+   "right poor": 0.287,
+   "right fair": 0.394,
+   "right good": 0.681,
+   "wrong poor": 0.2,
+   "wrong fair": 0.169,
+   "wrong good": 0.106
+  }
+ },
+ "Qwen3-VL-2B-Instruct": {
+  "sites": 160,
+  "by_first_view": {
+   "poor": {
+    "first": 0.381,
+    "plain": 0.381,
+    "blind": 0.6,
+    "blind_minus_plain": [
+     0.219,
+     0.144,
+     0.3
+    ]
+   },
+   "fair": {
+    "first": 0.481,
+    "plain": 0.481,
+    "blind": 0.606,
+    "blind_minus_plain": [
+     0.125,
+     0.056,
+     0.194
+    ]
+   },
+   "good": {
+    "first": 0.694,
+    "plain": 0.694,
+    "blind": 0.681,
+    "blind_minus_plain": [
+     -0.013,
+     -0.075,
+     0.044
+    ]
+   }
+  },
+  "last_look_only": 0.544,
+  "gap_poor_minus_good": [
+   0.231,
+   0.144,
+   0.319
+  ],
+  "wrong_note_other_minus_same": [
+   0.019,
+   0.006,
+   0.035
+  ],
+  "wrong_note_warned_minus_same": [
+   0.087,
+   0.06,
+   0.119
+  ],
+  "right_note_warned_minus_same": [
+   -0.002,
+   -0.006,
+   0.0
+  ],
+  "answers_with_the_note": {
+   "same right poor": 1.0,
+   "same right fair": 1.0,
+   "same right good": 1.0,
+   "same wrong poor": 1.0,
+   "same wrong fair": 1.0,
+   "same wrong good": 0.969,
+   "other right poor": 1.0,
+   "other right fair": 1.0,
+   "other right good": 1.0,
+   "other wrong poor": 1.0,
+   "other wrong fair": 0.994,
+   "other wrong good": 0.919,
+   "warned right poor": 1.0,
+   "warned right fair": 0.994,
+   "warned right good": 1.0,
+   "warned wrong poor": 0.975,
+   "warned wrong fair": 0.925,
+   "warned wrong good": 0.738
+  },
+  "same_answer_without_any_note": {
+   "right poor": 0.381,
+   "right fair": 0.481,
+   "right good": 0.694,
+   "wrong poor": 0.188,
+   "wrong fair": 0.175,
+   "wrong good": 0.106
+  }
+ },
+ "rules": {
+  "1 a bad first view does the damage": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true
+   },
+   "passes": true
+  },
+  "2 it is about the same place": {
+   "per_model": {
+    "InternVL3-2B-hf": false,
+    "Qwen3-VL-2B-Instruct": false
+   },
+   "passes": false
+  }
+ }
+}

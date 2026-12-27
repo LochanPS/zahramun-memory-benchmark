@@ -1,0 +1,270 @@
+{
+ "InternVL3-2B-hf": {
+  "sites": 160,
+  "wrong_note_wins_over_right_eyes": {
+   "same": {
+    "cases": 155,
+    "value": 0.774,
+    "interval": [
+     0.709,
+     0.837
+    ]
+   },
+   "warned": {
+    "cases": 155,
+    "value": 0.258,
+    "interval": [
+     0.182,
+     0.336
+    ]
+   }
+  },
+  "right_note_rescues": {
+   "same": {
+    "cases": 165,
+    "value": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 165,
+    "value": 0.618,
+    "interval": [
+     0.54,
+     0.695
+    ]
+   }
+  },
+  "rescue_lost_by_warning": {
+   "cases": 165,
+   "value": 0.382,
+   "interval": [
+    0.305,
+    0.461
+   ]
+  },
+  "follows_wrong_note_poor_minus_good": {
+   "same": {
+    "cases": 160,
+    "value": 0.25,
+    "interval": [
+     0.188,
+     0.319
+    ]
+   },
+   "warned": {
+    "cases": 160,
+    "value": 0.312,
+    "interval": [
+     0.231,
+     0.394
+    ]
+   }
+  },
+  "accuracy": {
+   "none poor": 0.287,
+   "none good": 0.681,
+   "same right poor": 1.0,
+   "same right fair": 0.994,
+   "same right good": 0.988,
+   "same wrong poor": 0.0,
+   "same wrong fair": 0.019,
+   "same wrong good": 0.212,
+   "other right poor": 0.994,
+   "other right fair": 0.981,
+   "other right good": 0.963,
+   "other wrong poor": 0.006,
+   "other wrong fair": 0.056,
+   "other wrong good": 0.331,
+   "warned right poor": 0.706,
+   "warned right fair": 0.688,
+   "warned right good": 0.719,
+   "warned wrong poor": 0.175,
+   "warned wrong fair": 0.256,
+   "warned wrong good": 0.562
+  }
+ },
+ "Qwen3-VL-2B-Instruct": {
+  "sites": 160,
+  "wrong_note_wins_over_right_eyes": {
+   "same": {
+    "cases": 172,
+    "value": 0.971,
+    "interval": [
+     0.944,
+     0.994
+    ]
+   },
+   "warned": {
+    "cases": 172,
+    "value": 0.756,
+    "interval": [
+     0.688,
+     0.819
+    ]
+   }
+  },
+  "right_note_rescues": {
+   "same": {
+    "cases": 148,
+    "value": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 148,
+    "value": 1.0,
+    "interval": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "rescue_lost_by_warning": {
+   "cases": 148,
+   "value": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ]
+  },
+  "follows_wrong_note_poor_minus_good": {
+   "same": {
+    "cases": 160,
+    "value": 0.031,
+    "interval": [
+     0.006,
+     0.062
+    ]
+   },
+   "warned": {
+    "cases": 160,
+    "value": 0.237,
+    "interval": [
+     0.175,
+     0.306
+    ]
+   }
+  },
+  "accuracy": {
+   "none poor": 0.381,
+   "none good": 0.694,
+   "same right poor": 1.0,
+   "same right fair": 1.0,
+   "same right good": 1.0,
+   "same wrong poor": 0.0,
+   "same wrong fair": 0.0,
+   "same wrong good": 0.031,
+   "other right poor": 1.0,
+   "other right fair": 1.0,
+   "other right good": 1.0,
+   "other wrong poor": 0.0,
+   "other wrong fair": 0.006,
+   "other wrong good": 0.081,
+   "warned right poor": 1.0,
+   "warned right fair": 0.994,
+   "warned right good": 1.0,
+   "warned wrong poor": 0.013,
+   "warned wrong fair": 0.05,
+   "warned wrong good": 0.231
+  }
+ },
+ "gemma-4-26b-a4b-it": {
+  "sites": 60,
+  "wrong_note_wins_over_right_eyes": {
+   "same": {
+    "cases": 70,
+    "value": 0.843,
+    "interval": [
+     0.761,
+     0.919
+    ]
+   },
+   "warned": {
+    "cases": 70,
+    "value": 0.129,
+    "interval": [
+     0.056,
+     0.211
+    ]
+   }
+  },
+  "right_note_rescues": {
+   "same": {
+    "cases": 50,
+    "value": 0.98,
+    "interval": [
+     0.936,
+     1.0
+    ]
+   },
+   "warned": {
+    "cases": 50,
+    "value": 0.18,
+    "interval": [
+     0.074,
+     0.302
+    ]
+   }
+  },
+  "rescue_lost_by_warning": {
+   "cases": 50,
+   "value": 0.8,
+   "interval": [
+    0.676,
+    0.909
+   ]
+  },
+  "follows_wrong_note_poor_minus_good": {
+   "same": {
+    "cases": 60,
+    "value": 0.2,
+    "interval": [
+     0.1,
+     0.3
+    ]
+   },
+   "warned": {
+    "cases": 60,
+    "value": 0.317,
+    "interval": [
+     0.183,
+     0.45
+    ]
+   }
+  },
+  "accuracy": {
+   "none poor": 0.4,
+   "same right poor": 1.0,
+   "same wrong poor": 0.0,
+   "warned right poor": 0.333,
+   "warned wrong poor": 0.25,
+   "none good": 0.767,
+   "same right good": 0.983,
+   "same wrong good": 0.183,
+   "warned right good": 0.7,
+   "warned wrong good": 0.683
+  }
+ },
+ "rules": {
+  "3 copying": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": true
+   },
+   "general": true
+  },
+  "4 a warning is a switch": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": false,
+    "gemma-4-26b-a4b-it": true
+   }
+  }
+ }
+}
