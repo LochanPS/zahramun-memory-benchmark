@@ -235,22 +235,144 @@
   },
   "no_answer": 0
  },
+ "gemma-4-26b-a4b-it": {
+  "sites": 120,
+  "accuracy": {
+   "poor": {
+    "first": 0.312,
+    "last": 0.502,
+    "vote": 0.55,
+    "equal": 0.619,
+    "weighed": 0.627,
+    "plain": 0.544,
+    "number": 0.629,
+    "words": 0.633
+   },
+   "good": {
+    "first": 0.704,
+    "last": 0.502,
+    "vote": 0.633,
+    "equal": 0.677,
+    "weighed": 0.677,
+    "plain": 0.708,
+    "number": 0.704,
+    "words": 0.708
+   }
+  },
+  "number_minus_plain": {
+   "poor": [
+    0.085,
+    0.002,
+    0.173
+   ],
+   "good": [
+    -0.004,
+    -0.031,
+    0.021
+   ]
+  },
+  "words_minus_plain": {
+   "poor": [
+    0.09,
+    0.006,
+    0.173
+   ],
+   "good": [
+    0.0,
+    -0.025,
+    0.025
+   ]
+  },
+  "number_minus_weighed": {
+   "poor": [
+    0.002,
+    -0.06,
+    0.067
+   ],
+   "good": [
+    0.027,
+    -0.021,
+    0.077
+   ]
+  },
+  "words_minus_number": {
+   "poor": [
+    0.004,
+    -0.06,
+    0.067
+   ],
+   "good": [
+    0.004,
+    -0.021,
+    0.031
+   ]
+  },
+  "weighed_minus_plain": {
+   "poor": [
+    0.083,
+    -0.008,
+    0.173
+   ],
+   "good": [
+    -0.031,
+    -0.081,
+    0.013
+   ]
+  },
+  "follows_note_against_picture": {
+   "plain": {
+    "poor": [
+     0.788,
+     104
+    ],
+    "good": [
+     0.963,
+     296
+    ]
+   },
+   "number": {
+    "poor": [
+     0.436,
+     101
+    ],
+    "good": [
+     0.982,
+     276
+    ]
+   },
+   "words": {
+    "poor": [
+     0.416,
+     101
+    ],
+    "good": [
+     1.0,
+     293
+    ]
+   }
+  },
+  "no_answer": 57
+ },
  "rules": {
   "1 a stated reliability repairs a poor first view": {
    "InternVL3-2B-hf": false,
-   "Qwen3-VL-2B-Instruct": false
+   "Qwen3-VL-2B-Instruct": false,
+   "gemma-4-26b-a4b-it": true
   },
   "2 no harm after a good first view": {
    "InternVL3-2B-hf": true,
-   "Qwen3-VL-2B-Instruct": true
+   "Qwen3-VL-2B-Instruct": true,
+   "gemma-4-26b-a4b-it": true
   },
   "3 as good as weighing outside, poor first view": {
    "InternVL3-2B-hf": false,
-   "Qwen3-VL-2B-Instruct": false
+   "Qwen3-VL-2B-Instruct": false,
+   "gemma-4-26b-a4b-it": false
   },
   "4 words do as well as numbers, poor first view": {
    "InternVL3-2B-hf": true,
-   "Qwen3-VL-2B-Instruct": true
+   "Qwen3-VL-2B-Instruct": true,
+   "gemma-4-26b-a4b-it": false
   }
  }
 }

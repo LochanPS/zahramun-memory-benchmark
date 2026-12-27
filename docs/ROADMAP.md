@@ -31,9 +31,8 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 
 4. Done, [`second_look/RESULTS5.md`](../second_look/RESULTS5.md): small models ignore a stated reliability, Gemma uses it well. Weighing outside the model helps only the small ones.
 5. Done: frozen confirmation on indoor photos, [`second_look/RESULTS6.md`](../second_look/RESULTS6.md). Large gain after a poor first view in both, but the no-harm rule was missed at the limit in InternVL, so the method is not called confirmed. **Gemma also lost accuracy here after a poor first view (.60 against .75), unlike on satellite pictures**, so the loss is no longer described as a small-model problem only; for Gemma a plain vote does as well.
-6. Small models scored, no repair from quality tags ([`second_look/RESULTS7.md`](../second_look/RESULTS7.md)); Gemma to come. The test: a model's own notes with the quality of the view attached, over five looks, on fresh photos. Rules: [`second_look/PLAN7.md`](../second_look/PLAN7.md). This no longer waits for step 5, because it asks a separate question about the stronger model.
-   - If it repairs Gemma after a poor first view: the paper offers two fixes, arithmetic for small models and quality tags for stronger ones.
-   - If it does not: the accuracy loss is reported as a small-model problem, and no fix for stronger models is claimed.
+6. Done, [`second_look/RESULTS7.md`](../second_look/RESULTS7.md): storing how good the view was with the model's own note helps Gemma after a poor first view (+.085, .002 to .173) and does nothing for the small models. By the rules fixed in advance this is a pass, but a fragile one; it needs a repeat on more places.
+7. Next: finish Gemma's free-text notes, then repeat step 6 with Gemma on fresh places, rules fixed first.
 
 Step 4 as planned: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
 
@@ -46,7 +45,7 @@ The work above mostly refines known results, so a newer question is being tried:
 
 ## Stage 5. Write it up
 11. First pass done: [`RELATED_WORK.md`](RELATED_WORK.md). Search once more for new work just before the draft is finished.
-12. Four-to-six-page paper draft, figures, and a one-page plain summary for applications.
+12. Started: [`paper/DRAFT.md`](../paper/DRAFT.md) and [`paper/ONE_PAGE.md`](../paper/ONE_PAGE.md).
 13. Update the README, site and results manifest to the new project; keep the older study as background.
 
 ## Checked after every stage

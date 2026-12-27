@@ -1,0 +1,78 @@
+# When an agent's own notes blind it: view quality decides whether reading memory helps or hurts
+
+*Working draft, 27 December 2026. Not peer reviewed, not submitted. Gemma's free-text test is still running.*
+
+## Abstract
+Agents that see the same place more than once usually read their earlier note, look again, and rewrite the note. We ask what the later looks are still worth. In three open vision-language models, on damaged satellite pictures and indoor photos, the answer depends on the first view. After a poor first view, two small models (2 to 3 billion parameters) stay near their first answer even though their later looks hold enough information to do 13 to 26 points better. After a good first view we find no consistent loss, and in one case ignoring the note is worse. A larger model (Gemma 4 26B) shows the loss on one set of indoor photos (15 points, 95% interval 5 to 25) and not on satellite pictures. The remedy depends on the model. Looking without the note and combining the answers outside the model, a known technique, recovers the loss in the small models. Saving how good the view was next to the note does nothing for them, but helped the larger model (8.5 points, 0.2 to 17.3). Our method did not meet our own definition of "confirmed", because one no-harm check in one model landed on its limit.
+
+## 1. Introduction
+A robot passes a room in bad light and writes "bus interior". It comes back four times with better views. If it reads the note first, does it correct the mistake?
+
+Writing notes independently of earlier ones is already published (StreamDuo, [2612.26075](https://arxiv.org/abs/2612.26075)), with gains below one point on ordinary video. We see gains above 20 points. This paper is about that gap: **when** reading one's own note hurts, and **which fix suits which model**.
+
+What we add:
+1. The quality of the first view decides whether reading the note hurts, on two kinds of picture, with rules fixed before each run.
+2. A comparison of two fixes in small and larger models: combining looks outside the model, and saving view quality with the note.
+3. All rules, failures and data are public, including the ideas that did not work.
+
+What we do not claim as new: that models follow text over pictures, that small models ignore a stated reliability ([2610.32055](https://arxiv.org/abs/2610.32055)), independent notes, or adding log-probabilities over views.
+
+## 2. Setup
+**Pictures.** Satellite test pictures and Places365 indoor photos. Each place is seen five times, damaged by low resolution or noise at a poor, fair or good level. Four answer options.
+
+**Models.** Qwen3-VL-2B and InternVL3-2B, run locally; Gemma 4 26B through a free hosted service. Gemma's probabilities are the ones it states. A reply without an answer counts as a guess (.25).
+
+**Ways of using memory.**
+- *Read*: read own note, look, rewrite (the usual design).
+- *Combine*: look without the note each time and add up log-probabilities, equally or with blurry looks counted less.
+- *Tag*: like *read*, but the note says how good its view was, as a number or in words.
+- *Vote* and *newest look*: simple rivals.
+
+**Statistics.** 95% bootstrap intervals over places. Rules for each test were pushed to the public repository before its run.
+
+## 3. Results
+### 3.1 A poor first view does the damage
+![Accuracy gained by not reading the note](figure1.png)
+
+*Figure 1. Gain from combining looks without the note, compared with reading it. Satellite: equal weights; indoor: blurry looks count less. Gemma's satellite value comes from an earlier set in which the first view was always poor.*
+
+On satellite pictures the gain after a poor first view was larger than after a good one by .23 (.14 to .32) in Qwen and .22 (.14 to .31) in InternVL. On indoor photos, not reading the note gained .21 and .26 after a poor first view, and changed nothing measurable after a good one (-.006 in both). A second fresh set of 160 indoor places gave .24 and .22; this comparison was not one of that test's fixed rules.
+
+It is not only an effect of one-word notes. With free-text notes and a question asked only at the end, separate notes beat a rewritten one by .15 (.07 to .23) and .13 (.05 to .21) in the small models.
+
+### 3.2 The larger model
+Gemma repeats a wrong note over a picture it reads correctly about as often as the small models do (84%, 76 to 92). On satellite pictures that cost it little (+.03, -.06 to .11). On indoor photos it cost .15 (.05 to .25) in the confirmation and .083 (-.008 to .173) in the second set. We do not know why satellite pictures differ.
+
+### 3.3 Which fix suits which model
+| After a poor first view, second indoor set | Qwen 2B | InternVL 2B | Gemma 26B |
+|---|---|---|---|
+| Read plain note | .438 | .463 | .544 |
+| Read note + number | .438 | .444 | .629 |
+| Read note + words | .431 | .456 | .633 |
+| Combine outside the model | **.675** | **.681** | .627 |
+
+The small models repeat a poor-view note 88 to 97% of the time, tagged or not. Gemma's repeats of a poor-view note fall from 79% to about 43% once it is tagged, while it keeps following notes from good views. The tag's gain passed the fixed rule (+.085, .002 to .173), but only just: without places that had an empty reply, the interval includes zero.
+
+### 3.4 What a simpler method achieves
+Counting blurry looks less is not shown to beat equal weights in any model. For Gemma, a plain vote is not shown to be worse either. In the satellite test, simply using the newest look was not clearly worse than combining. Keeping all the pictures scored highest in the small models, so all of this matters only when pictures cannot be kept.
+
+## 4. What failed
+- *Writing a note loses doubt.* Our first hypothesis; it failed its rule.
+- *The no-harm check.* After a good first view, InternVL's interval reached exactly -.050, the limit. We therefore do not call the method confirmed.
+- *Planted objects.* Pasting an object into the agent's own poor view to test its "not there" was no better than guessing. The model's own yes/no probability did far better (AUC .86 in both small models).
+- *An agent grading its own memory overrates itself.* Dropped after a simulation showed the opposite.
+
+## 5. Related work
+See [`docs/RELATED_WORK.md`](../docs/RELATED_WORK.md). Closest: StreamDuo ([2612.26075](https://arxiv.org/abs/2612.26075)) on independent notes; [2606.08277](https://arxiv.org/abs/2606.08277) on robot memory from several views; [2605.12978](https://arxiv.org/abs/2605.12978) on repeated rewriting; [2503.02199](https://arxiv.org/abs/2503.02199) on text over pictures; MMA ([2602.16493](https://arxiv.org/abs/2602.16493)) on reliability scores for memories. *To do: read MMA and PolarMem in full; search again before finishing.*
+
+## 6. Limits
+- Damage is made by computer, and its level is given to the agent, not measured.
+- Four fixed options; most tests use one-word notes.
+- One larger model, 80 to 120 places. The models differ in more than size, so "small against large" is a guess at the cause.
+- No robot or closed-loop agent: the agent does not choose where to look.
+- Everything ran on free or local models.
+
+## 7. Conclusion
+A note is a poor thing to read before looking again if it came from a poor view. Save how good the view was. A capable model may then need little else; for a small one, keep the note away from its eyes and combine the looks outside.
+
+**Code and data.** Rules and results per stage: [`second_look/`](../second_look). Figure: `python paper/figure.py`.

@@ -1,4 +1,21 @@
-# Can an AI tell when it can no longer see?
+# When an AI's own notes blind it
+
+An AI agent sees a place badly, writes a wrong note, and comes back for a better look. If it reads its note first,
+does it correct the mistake? **After a poor first look, often not. After a good one, the note does little harm.**
+
+![Accuracy gained by not reading the note, for three models](paper/figure1.png)
+
+- **Small models** repeat their note. Looking without it and combining the answers outside the model gained 13 to 26 points after a poor first look.
+- **A larger model** (Gemma 4 26B) did better when its note also said how clear the view was: 54% to 63%. This passed its rule only narrowly and needs a repeat.
+- Our method is **not confirmed** by our own rules: one no-harm check landed on its limit.
+
+Start here: [one-page summary](paper/ONE_PAGE.md) · [draft paper](paper/DRAFT.md) · [related work](docs/RELATED_WORK.md) · [roadmap](docs/ROADMAP.md) · [rules and results per test](second_look)
+
+> **Status: research in progress (December 2026), not peer reviewed.** Pass and fail rules are pushed before each run, and failed ideas are kept.
+
+---
+
+# Earlier study: can an AI tell when it can no longer see?
 
 An AI model can lose the evidence it needs and still answer with full confidence. A satellite
 classifier shown heavy noise calls almost everything the same class, and says it is sure. This
@@ -7,7 +24,7 @@ project measures that failure and builds a check for it.
 **The question:** *can a system notice that its evidence is no longer good enough, for kinds of
 damage it has never seen, when it was set up using only good examples?*
 
-> **Status: research in progress (December 2026).** Our first check failed its confirmation test. The rules were
+> **Outcome:** our first check failed its confirmation test. The rules were
 > [written down in advance](docs/RESEARCH_PLAN.md), so we report it as a failure and say what it taught us.
 
 ## What we found
@@ -28,8 +45,7 @@ the image fits it. It is set up on clean images only.
 pretrained one, which still gets about 90% of noisy images right. A check that looks for damage refuses those
 right answers. It helps when damage breaks the model (pixelation, 20% accuracy) and hurts when it does not.
 
-So the check must ask not "is this input damaged?" but **"does the damage matter for this decision?"** That is
-what we are working on now.
+So the check must ask not "is this input damaged?" but **"does the damage matter for this decision?"** The project has since moved to the question above.
 
 ![Development result by method and by kind of damage](docs/assets/damage_aware_eurosat_scratch.png)
 
