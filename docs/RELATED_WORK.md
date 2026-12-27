@@ -1,0 +1,27 @@
+# What is already known, and what is left for this project
+
+Written 27 December 2026. arXiv papers checked in full text or in the relevant sections, unless marked *abstract only*. The search is not exhaustive.
+
+## Closest work
+
+| Paper | What it already shows | What that leaves |
+|---|---|---|
+| [StreamDuo, 2612.26075](https://arxiv.org/abs/2612.26075) | Writing each note without reading earlier notes stops errors spreading. Gains of 0.16 to 0.77 points on video benchmarks | *When* it matters: a bad first view of a place that is seen again. We measure losses of about 20 points there in small models |
+| [How Much Do You Trust A Dog?, 2610.32055](https://arxiv.org/abs/2610.32055) | Small text models (Qwen, Gemma 4 E2B) barely react to a hint's stated accuracy: from 5% to 95% the shift grows by 1.46 and 0.40 log-odds units, where Bayes' rule gives 5.89. Warnings do not remove it | Our stated-reliability result is the *same finding* for pictures and memory notes. It is a replication in a new setting. What we add: Gemma 4 26B, a larger model, does react sensibly |
+| [Remember with Confidence, 2606.08277](https://arxiv.org/abs/2606.08277) | Robot memory: describe an object from several views, measure disagreement, look again at uncertain ones, prefer high-quality views, merge the descriptions with a language model | Does not study a model reading its own earlier note, or compare that with looking first |
+| [Useful memories become faulty, 2605.12978](https://arxiv.org/abs/2605.12978) | Rewriting text memories again and again makes them worse | Pictures, and view quality as the cause |
+| Words over pictures: [2503.02199](https://arxiv.org/abs/2503.02199), [2611.23127](https://arxiv.org/abs/2611.23127), [2610.19407](https://arxiv.org/abs/2610.19407), [2608.17205](https://arxiv.org/abs/2608.17205), [2609.32489](https://arxiv.org/abs/2609.32489) | Models follow wrong text over what the picture shows | The text here is the model's *own* honest note, not one planted by someone else |
+
+## The arithmetic is standard
+
+Adding up class log-probabilities over several views is the usual way robot maps combine observations (see the [survey 2510.00783](https://arxiv.org/abs/2510.00783) and [Bayesian Fields, 2503.05949](https://arxiv.org/abs/2503.05949), *both seen in search summaries only*). Work on robot maps already says that a foundation model's confidence should be calibrated before it is added ([2606.00318](https://arxiv.org/abs/2606.00318), [2606.08666](https://arxiv.org/abs/2606.08666)). **We do not claim this method as new.**
+
+## Also read (*abstract only*)
+[Lucid, 2607.15657](https://arxiv.org/abs/2607.15657): attacks that plant false visual memories. [MemLens, 2605.14906](https://arxiv.org/abs/2605.14906): a benchmark where agents that save compressed notes lose visual detail. [PACMI, 2610.05732](https://arxiv.org/abs/2610.05732): marks notes that depend on outdated ones. [Survey of multimodal agent memory, 2610.19366](https://arxiv.org/abs/2610.19366).
+
+## What we can claim, if the running tests hold
+1. **When reading your own note hurts.** It depends on the first view: a large loss after a poor one, none after a good one. Shown with fixed rules on two kinds of picture.
+2. **An agent does not need to read its notes to use them.** Robot-map arithmetic, applied to a model's own looks, recovers the loss in small models without harm after a good first view.
+3. **The fix depends on the model.** Small models ignore a stated reliability; a larger one uses it. Whether a view-quality tag on the model's own notes is enough for the larger one is being tested ([`PLAN7`](../second_look/PLAN7.md)).
+
+We found no earlier paper with 1 or 3 in this form. Not claimed: that models follow text over pictures, that they ignore stated accuracy, that notes should be written independently, or the arithmetic itself.

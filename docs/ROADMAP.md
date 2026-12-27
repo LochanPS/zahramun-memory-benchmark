@@ -40,7 +40,7 @@ Step 4 as planned: tell the model how reliable its note is, and compare reading 
 **Stop rule:** if a stronger model shows no effect, or a plain warning removes it, this is reported as a small-model weakness and not as a general finding.
 
 ## Stage 5. Write it up
-11. Read the closest papers in full (2606.08277, 2607.15657, 2610.19366, 2605.14906, 2610.05732) and search again for new work.
+11. First pass done: [`RELATED_WORK.md`](RELATED_WORK.md). Search once more for new work just before the draft is finished.
 12. Four-to-six-page paper draft, figures, and a one-page plain summary for applications.
 13. Update the README, site and results manifest to the new project; keep the older study as background.
 
