@@ -11,16 +11,20 @@ GROUPS = [["bedroom", "hotel_room", "dorm_room", "childs_room"], ["kitchen", "re
 NICE = {"childs_room": "child's bedroom", "galley": "ship or aircraft galley", "library/indoor": "library", "gymnasium/indoor": "gymnasium", "subway_station/platform": "subway station"}
 nice = lambda c: NICE.get(c, c.replace("_", " "))
 def load(split):
-    """split 'pilot': 2 photos per class, only for checking difficulty. 'test': 4 other photos per class, 160 sites. 'next': 4 more per class, used by neither."""
-    d = "data/places365/"; names = [l.split()[0][3:] for l in open(d + "categories.txt")]; p = pq.ParquetFile(d + "val-00000.parquet"); y = np.array(p.read(columns=["label"])["label"]); rng = random.Random(6); want = {}
+    """split 'pilot': 2 photos per class, only for checking difficulty. 'test': 4 other photos per class, 160 sites. 'next': 4 more per class, used by neither. 'fresh': 6 per class from the second file of the same set, 240 sites."""
+    d = "data/places365/"; names = [l.split()[0][3:] for l in open(d + "categories.txt")]; p = pq.ParquetFile(d + f"val-0000{int(split == 'fresh')}.parquet"); y = np.array(p.read(columns=["label"])["label"]); rng = random.Random(6); want = {}
     for g in GROUPS:
         for c in g:
-            here = list(np.where(y == names.index(c))[0]); first = rng.sample(here, 6)
+            here = list(np.where(y == names.index(c))[0])
+            if split == "fresh":
+                for i in random.Random(f"fresh {c}").sample(here, 6): want[int(i)] = (c, g)
+                continue
+            first = rng.sample(here, 6)
             pick = dict(pilot=first[:2], test=first[2:], next=random.Random(f"next {c}").sample([i for i in here if i not in first], 4))[split]
             for i in pick: want[int(i)] = (c, g)
     im = p.read(columns=["image"])["image"]; out = []
     for i in sorted(want):
-        c, g = want[i]; o = [nice(v) for v in g]; rng.shuffle(o); out.append(dict(id=f"places{i}", image=im[i].as_py()["bytes"], truth=nice(c), options=o))
+        c, g = want[i]; o = [nice(v) for v in g]; rng.shuffle(o); out.append(dict(id=f"places{'1_' * (split == 'fresh')}{i}", image=im[i].as_py()["bytes"], truth=nice(c), options=o))
     rng.shuffle(out); return out
 def look(raw, quality, seed):
     """Random crop and mirror, then damage."""
