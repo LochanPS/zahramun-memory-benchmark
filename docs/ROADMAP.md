@@ -32,7 +32,7 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 4. Done, [`second_look/RESULTS5.md`](../second_look/RESULTS5.md): small models ignore a stated reliability, Gemma uses it well. Weighing outside the model helps only the small ones.
 5. Done: frozen confirmation on indoor photos, [`second_look/RESULTS6.md`](../second_look/RESULTS6.md). Large gain after a poor first view in both, but the no-harm rule was missed at the limit in InternVL, so the method is not called confirmed. **Gemma also lost accuracy here after a poor first view (.60 against .75), unlike on satellite pictures**, so the loss is no longer described as a small-model problem only; for Gemma a plain vote does as well.
 6. Done, [`second_look/RESULTS7.md`](../second_look/RESULTS7.md): storing how good the view was with the model's own note helps Gemma after a poor first view (+.085, .002 to .173) and does nothing for the small models. By the rules fixed in advance this is a pass, but a fragile one; it needs a repeat on more places.
-7. Running: Gemma's free-text notes, and a repeat of step 6 with Gemma on 240 fresh places ([`PLAN8.md`](../second_look/PLAN8.md)).
+7. Paused until the daily limit resets (28 December, 08:00 UTC): the repeat of step 6 on 240 fresh places ([`PLAN8.md`](../second_look/PLAN8.md), 2 done) goes first, then Gemma's free-text notes (32 of 80 done).
 
 Step 4 as planned: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
 

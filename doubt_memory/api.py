@@ -37,5 +37,5 @@ class Api:
                 if e.code not in (429, 500, 502, 503, 504): raise RuntimeError(f"{e.code} {m[:400]}")
                 err = f"{e.code} {m[:400]}"
             except (OSError, KeyError, json.JSONDecodeError) as e: err = repr(e)
-            time.sleep(min(2 ** k * 2, 15))
+            time.sleep(min(2 ** k * 2, 90))  # refused requests seem to use up the daily limit too, so wait longer between tries
         raise RuntimeError("gave up: " + err)
