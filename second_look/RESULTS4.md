@@ -25,7 +25,7 @@ In Qwen, accuracy after five looks equals accuracy after the first. Four more pi
 - **A warning is no clean repair.** It barely moved Qwen. It cut wrong-note copying in InternVL (77% to 26%) and Gemma (84% to 13%), but right notes were lost too: where the picture alone was misread, a right note was used 62% and 18% of the time, down from 100% and 98%.
 
 ## What counts against it
-- **The warning said "Trust what you see now".** A model that then drops its note may be obeying, not failing to weigh. Rule 4 passed as written but cannot show that models are unable to weigh. [`PLAN5.md`](PLAN5.md) tests this without that sentence.
+- **The warning said "Trust what you see now".** A model that then drops its note may be obeying, not failing to weigh. Rule 4 passed as written but cannot show that models are unable to weigh. **Checked since:** without that sentence, and told how reliable its note is, Gemma does weigh it ([`RESULTS5.md`](RESULTS5.md)). So rule 4 should not be read as "models cannot weigh their notes".
 - **There is some weighing.** Wrong notes were followed less on good pictures than on poor ones: by .25 (.19 to .32) in InternVL, .20 (.10 to .30) in Gemma, .03 (.01 to .06) in Qwen.
 - Gemma was not run on five looks here. In stage 2 it lost little accuracy that way.
 - One image type, four options, one-word notes that we wrote. 9 of Gemma's 60 no-note replies on poor pictures gave no answer; by the rule fixed in advance they count as misread. Leaving out unanswered cases gives the same picture.

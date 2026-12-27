@@ -1,0 +1,436 @@
+{
+ "InternVL3-2B-hf": {
+  "sites": 160,
+  "temperature": 2.8,
+  "fitted_on": 320,
+  "accuracy": {
+   "read": 0.633,
+   "outside": 0.671,
+   "outside_raw": 0.619,
+   "switch": 0.655,
+   "picture": 0.416
+  },
+  "by_reliability": {
+   "read": {
+    "25": 0.324,
+    "60": 0.629,
+    "95": 0.946
+   },
+   "outside": {
+    "25": 0.416,
+    "60": 0.647,
+    "95": 0.951
+   },
+   "outside_raw": {
+    "25": 0.416,
+    "60": 0.544,
+    "95": 0.898
+   },
+   "switch": {
+    "25": 0.416,
+    "60": 0.6,
+    "95": 0.95
+   },
+   "picture": {
+    "25": 0.416,
+    "60": 0.416,
+    "95": 0.416
+   }
+  },
+  "outside_minus": {
+   "read": [
+    0.038,
+    0.017,
+    0.059
+   ],
+   "switch": [
+    0.016,
+    0.007,
+    0.025
+   ],
+   "picture": [
+    0.256,
+    0.224,
+    0.287
+   ],
+   "outside_raw": [
+    0.052,
+    0.036,
+    0.069
+   ]
+  },
+  "follows_note_against_picture": {
+   "25": {
+    "cases": 447,
+    "share": [
+     0.908,
+     0.881,
+     0.934
+    ]
+   },
+   "60": {
+    "cases": 447,
+    "share": [
+     0.922,
+     0.897,
+     0.945
+    ]
+   },
+   "95": {
+    "cases": 447,
+    "share": [
+     0.919,
+     0.894,
+     0.943
+    ]
+   },
+   "25 poor": {
+    "cases": 239,
+    "share": [
+     0.996,
+     0.987,
+     1.0
+    ]
+   },
+   "25 good": {
+    "cases": 208,
+    "share": [
+     0.808,
+     0.749,
+     0.862
+    ]
+   },
+   "60 poor": {
+    "cases": 239,
+    "share": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "60 good": {
+    "cases": 208,
+    "share": [
+     0.832,
+     0.776,
+     0.883
+    ]
+   },
+   "95 poor": {
+    "cases": 239,
+    "share": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "95 good": {
+    "cases": 208,
+    "share": [
+     0.827,
+     0.771,
+     0.878
+    ]
+   }
+  },
+  "no_answer": 0
+ },
+ "Qwen3-VL-2B-Instruct": {
+  "sites": 160,
+  "temperature": 2.67,
+  "fitted_on": 320,
+  "accuracy": {
+   "read": 0.604,
+   "outside": 0.719,
+   "outside_raw": 0.679,
+   "switch": 0.691,
+   "picture": 0.522
+  },
+  "by_reliability": {
+   "read": {
+    "25": 0.257,
+    "60": 0.604,
+    "95": 0.95
+   },
+   "outside": {
+    "25": 0.522,
+    "60": 0.682,
+    "95": 0.952
+   },
+   "outside_raw": {
+    "25": 0.522,
+    "60": 0.614,
+    "95": 0.9
+   },
+   "switch": {
+    "25": 0.522,
+    "60": 0.6,
+    "95": 0.95
+   },
+   "picture": {
+    "25": 0.522,
+    "60": 0.522,
+    "95": 0.522
+   }
+  },
+  "outside_minus": {
+   "read": [
+    0.115,
+    0.088,
+    0.142
+   ],
+   "switch": [
+    0.028,
+    0.017,
+    0.038
+   ],
+   "picture": [
+    0.197,
+    0.164,
+    0.23
+   ],
+   "outside_raw": [
+    0.04,
+    0.025,
+    0.057
+   ]
+  },
+  "follows_note_against_picture": {
+   "25": {
+    "cases": 422,
+    "share": [
+     0.993,
+     0.983,
+     1.0
+    ]
+   },
+   "60": {
+    "cases": 422,
+    "share": [
+     0.993,
+     0.983,
+     1.0
+    ]
+   },
+   "95": {
+    "cases": 422,
+    "share": [
+     0.993,
+     0.983,
+     1.0
+    ]
+   },
+   "25 poor": {
+    "cases": 231,
+    "share": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "25 good": {
+    "cases": 191,
+    "share": [
+     0.984,
+     0.964,
+     1.0
+    ]
+   },
+   "60 poor": {
+    "cases": 231,
+    "share": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "60 good": {
+    "cases": 191,
+    "share": [
+     0.984,
+     0.964,
+     1.0
+    ]
+   },
+   "95 poor": {
+    "cases": 231,
+    "share": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "95 good": {
+    "cases": 191,
+    "share": [
+     0.984,
+     0.964,
+     1.0
+    ]
+   }
+  },
+  "no_answer": 0
+ },
+ "gemma-4-26b-a4b-it": {
+  "sites": 60,
+  "temperature": 1.33,
+  "fitted_on": 111,
+  "accuracy": {
+   "read": 0.7,
+   "outside": 0.686,
+   "outside_raw": 0.667,
+   "switch": 0.673,
+   "picture": 0.469
+  },
+  "by_reliability": {
+   "read": {
+    "25": 0.482,
+    "60": 0.672,
+    "95": 0.946
+   },
+   "outside": {
+    "25": 0.456,
+    "60": 0.65,
+    "95": 0.951
+   },
+   "outside_raw": {
+    "25": 0.456,
+    "60": 0.602,
+    "95": 0.945
+   },
+   "switch": {
+    "25": 0.469,
+    "60": 0.6,
+    "95": 0.95
+   },
+   "picture": {
+    "25": 0.469,
+    "60": 0.469,
+    "95": 0.469
+   }
+  },
+  "outside_minus": {
+   "read": [
+    -0.014,
+    -0.045,
+    0.016
+   ],
+   "switch": [
+    0.013,
+    -0.007,
+    0.032
+   ],
+   "picture": [
+    0.217,
+    0.162,
+    0.273
+   ],
+   "outside_raw": [
+    0.018,
+    0.005,
+    0.033
+   ]
+  },
+  "follows_note_against_picture": {
+   "25": {
+    "cases": 170,
+    "share": [
+     0.441,
+     0.366,
+     0.52
+    ]
+   },
+   "60": {
+    "cases": 170,
+    "share": [
+     0.806,
+     0.745,
+     0.863
+    ]
+   },
+   "95": {
+    "cases": 170,
+    "share": [
+     0.924,
+     0.877,
+     0.964
+    ]
+   },
+   "25 poor": {
+    "cases": 95,
+    "share": [
+     0.674,
+     0.56,
+     0.784
+    ]
+   },
+   "25 good": {
+    "cases": 75,
+    "share": [
+     0.147,
+     0.065,
+     0.241
+    ]
+   },
+   "60 poor": {
+    "cases": 95,
+    "share": [
+     0.979,
+     0.945,
+     1.0
+    ]
+   },
+   "60 good": {
+    "cases": 75,
+    "share": [
+     0.587,
+     0.458,
+     0.705
+    ]
+   },
+   "95 poor": {
+    "cases": 95,
+    "share": [
+     0.989,
+     0.966,
+     1.0
+    ]
+   },
+   "95 good": {
+    "cases": 75,
+    "share": [
+     0.84,
+     0.744,
+     0.922
+    ]
+   }
+  },
+  "no_answer": 16
+ },
+ "rules": {
+  "1 worthless notes are still followed": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
+   },
+   "general": false
+  },
+  "2 weighing outside beats reading": {
+   "per_model": {
+    "InternVL3-2B-hf": false,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
+   },
+   "general": false
+  },
+  "3 weighing, not just switching": {
+   "per_model": {
+    "InternVL3-2B-hf": true,
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
+   },
+   "general": false
+  }
+ }
+}

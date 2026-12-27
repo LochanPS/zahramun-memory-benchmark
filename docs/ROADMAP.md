@@ -29,7 +29,11 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 2. A stronger model on at least 80 sites, including the warning, which may be enough there.
 3. A second image type, then one frozen confirmation on fresh images.
 
-4. Added 26 December: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
+4. Done, [`second_look/RESULTS5.md`](../second_look/RESULTS5.md): small models ignore a stated reliability, Gemma uses it well. Weighing outside the model helps only the small ones.
+5. Running: frozen confirmation on indoor photos, [`second_look/PLAN6.md`](../second_look/PLAN6.md).
+6. Next, if 5 holds: give Gemma its own notes with the quality of the view attached, over five looks.
+
+Step 4 as planned: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
 
 **Stop rule:** if a stronger model shows no effect, or a plain warning removes it, this is reported as a small-model weakness and not as a general finding.
 
