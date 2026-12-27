@@ -18,3 +18,6 @@ Built to kill the idea in [`PROPOSAL.md`](PROPOSAL.md) cheaply if it is wrong.
 4. In between: called unclear.
 
 **Known limits.** A made-up world with rates we chose. "Best spare choice" counts visits to "no" rooms that were at least as likely as every "no" room left out. Exploring by language models in bandit tasks is well studied ([2403.15371](https://arxiv.org/abs/2403.15371)): they often never return to the best option. A pass here would have to show something beyond that.
+
+## Change made 27 December 2026, before any result was looked at
+Gemma 4 31B returns "high demand" errors on the free service. **Gemini 3.5 Flash-Lite takes its place as the model that decides**, with the same worlds, rules and limits. Gemma 4 31B will be added if it becomes available. Worlds are run in order, so if the daily limit stops the run, only worlds finished in all three ways are scored.
