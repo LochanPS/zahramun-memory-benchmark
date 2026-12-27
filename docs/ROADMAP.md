@@ -30,7 +30,7 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 3. A second image type, then one frozen confirmation on fresh images.
 
 4. Done, [`second_look/RESULTS5.md`](../second_look/RESULTS5.md): small models ignore a stated reliability, Gemma uses it well. Weighing outside the model helps only the small ones.
-5. Running: frozen confirmation on indoor photos, [`second_look/PLAN6.md`](../second_look/PLAN6.md).
+5. Small models done, Gemma to come: frozen confirmation on indoor photos, [`second_look/RESULTS6.md`](../second_look/RESULTS6.md). Large gain after a poor first view in both, but the no-harm rule was missed at the limit in InternVL, so the method is not called confirmed.
 6. Next: a model's own notes with the quality of the view attached, over five looks, on fresh photos. Rules: [`second_look/PLAN7.md`](../second_look/PLAN7.md). This no longer waits for step 5, because it asks a separate question about the stronger model.
    - If it repairs Gemma after a poor first view: the paper offers two fixes, arithmetic for small models and quality tags for stronger ones.
    - If it does not: the accuracy loss is reported as a small-model problem, and no fix for stronger models is claimed.

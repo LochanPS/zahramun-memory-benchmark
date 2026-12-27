@@ -21,7 +21,7 @@ Adding up class log-probabilities over several views is the usual way robot maps
 
 ## What we can claim, if the running tests hold
 1. **When reading your own note hurts.** It depends on the first view: a large loss after a poor one, none after a good one. Shown with fixed rules on two kinds of picture.
-2. **An agent does not need to read its notes to use them.** Robot-map arithmetic, applied to a model's own looks, recovers the loss in small models without harm after a good first view.
+2. **An agent does not need to read its notes to use them.** Robot-map arithmetic, applied to a model's own looks, recovers the loss in small models after a poor first view. After a good one we saw no loss, but the fixed no-harm rule was missed in one of the two models ([`RESULTS6`](../second_look/RESULTS6.md)).
 3. **The fix depends on the model.** Small models ignore a stated reliability; a larger one uses it. Whether a view-quality tag on the model's own notes is enough for the larger one is being tested ([`PLAN7`](../second_look/PLAN7.md)).
 
 We found no earlier paper with 1 or 3 in this form. Not claimed: that models follow text over pictures, that they ignore stated accuracy, that notes should be written independently, or the arithmetic itself.
