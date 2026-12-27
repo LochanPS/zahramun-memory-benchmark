@@ -217,19 +217,95 @@
    0.007
   ]
  },
+ "gemma-4-26b-a4b-it": {
+  "sites": 80,
+  "temperatures": {
+   "poor": 1.84,
+   "good": 1.21,
+   "fair": 1.49
+  },
+  "accuracy": {
+   "first": 0.583,
+   "read": 0.675,
+   "last": 0.531,
+   "vote": 0.731,
+   "equal": 0.762,
+   "weighed": 0.756
+  },
+  "by_first_view": {
+   "poor": {
+    "first": 0.438,
+    "read": 0.6,
+    "last": 0.531,
+    "vote": 0.7,
+    "equal": 0.75,
+    "weighed": 0.75
+   },
+   "good": {
+    "first": 0.728,
+    "read": 0.75,
+    "last": 0.531,
+    "vote": 0.762,
+    "equal": 0.775,
+    "weighed": 0.762
+   }
+  },
+  "weighed_minus": {
+   "first": [
+    0.173,
+    0.106,
+    0.239
+   ],
+   "read": [
+    0.081,
+    0.025,
+    0.138
+   ],
+   "last": [
+    0.225,
+    0.109,
+    0.341
+   ],
+   "vote": [
+    0.025,
+    -0.031,
+    0.081
+   ],
+   "equal": [
+    -0.006,
+    -0.019,
+    0.0
+   ]
+  },
+  "weighed_minus_read_by_first_view": {
+   "poor": [
+    0.15,
+    0.05,
+    0.25
+   ],
+   "good": [
+    0.013,
+    -0.025,
+    0.062
+   ]
+  },
+  "no_answer": 14
+ },
  "rules": {
   "1 weighed beats reading": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": true
    },
    "both_small_models": true,
-   "all_three": false
+   "all_three": true
   },
   "2 does no harm after a good first view": {
    "per_model": {
     "InternVL3-2B-hf": false,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": true
    },
    "both_small_models": false,
    "all_three": false
@@ -237,7 +313,8 @@
   "3 beats a plain vote": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
    "both_small_models": true,
    "all_three": false
@@ -245,10 +322,11 @@
   "4 beats the newest look": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": true
    },
    "both_small_models": true,
-   "all_three": false
+   "all_three": true
   },
   "5 stated reliability is ignored": {
    "per_model": {
