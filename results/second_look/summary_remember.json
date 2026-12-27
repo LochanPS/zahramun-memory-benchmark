@@ -1,0 +1,256 @@
+{
+ "InternVL3-2B-hf": {
+  "sites": 160,
+  "accuracy": {
+   "poor": {
+    "first": 0.362,
+    "last": 0.562,
+    "vote": 0.594,
+    "equal": 0.644,
+    "weighed": 0.681,
+    "plain": 0.463,
+    "number": 0.444,
+    "words": 0.456
+   },
+   "good": {
+    "first": 0.719,
+    "last": 0.562,
+    "vote": 0.637,
+    "equal": 0.7,
+    "weighed": 0.7,
+    "plain": 0.725,
+    "number": 0.725,
+    "words": 0.731
+   }
+  },
+  "number_minus_plain": {
+   "poor": [
+    -0.019,
+    -0.05,
+    0.006
+   ],
+   "good": [
+    0.0,
+    -0.019,
+    0.019
+   ]
+  },
+  "words_minus_plain": {
+   "poor": [
+    -0.006,
+    -0.031,
+    0.013
+   ],
+   "good": [
+    0.006,
+    0.0,
+    0.019
+   ]
+  },
+  "number_minus_weighed": {
+   "poor": [
+    -0.237,
+    -0.331,
+    -0.144
+   ],
+   "good": [
+    0.025,
+    -0.025,
+    0.075
+   ]
+  },
+  "words_minus_number": {
+   "poor": [
+    0.013,
+    0.0,
+    0.031
+   ],
+   "good": [
+    0.006,
+    0.0,
+    0.019
+   ]
+  },
+  "weighed_minus_plain": {
+   "poor": [
+    0.219,
+    0.125,
+    0.312
+   ],
+   "good": [
+    -0.025,
+    -0.075,
+    0.025
+   ]
+  },
+  "follows_note_against_picture": {
+   "plain": {
+    "poor": [
+     0.875,
+     152
+    ],
+    "good": [
+     0.983,
+     413
+    ]
+   },
+   "number": {
+    "poor": [
+     0.908,
+     152
+    ],
+    "good": [
+     0.973,
+     415
+    ]
+   },
+   "words": {
+    "poor": [
+     0.875,
+     152
+    ],
+    "good": [
+     0.978,
+     412
+    ]
+   }
+  },
+  "no_answer": 0
+ },
+ "Qwen3-VL-2B-Instruct": {
+  "sites": 160,
+  "accuracy": {
+   "poor": {
+    "first": 0.412,
+    "last": 0.531,
+    "vote": 0.512,
+    "equal": 0.631,
+    "weighed": 0.675,
+    "plain": 0.438,
+    "number": 0.438,
+    "words": 0.431
+   },
+   "good": {
+    "first": 0.662,
+    "last": 0.531,
+    "vote": 0.562,
+    "equal": 0.681,
+    "weighed": 0.694,
+    "plain": 0.662,
+    "number": 0.662,
+    "words": 0.662
+   }
+  },
+  "number_minus_plain": {
+   "poor": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "good": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "words_minus_plain": {
+   "poor": [
+    -0.006,
+    -0.019,
+    0.0
+   ],
+   "good": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "number_minus_weighed": {
+   "poor": [
+    -0.237,
+    -0.319,
+    -0.15
+   ],
+   "good": [
+    -0.031,
+    -0.075,
+    0.013
+   ]
+  },
+  "words_minus_number": {
+   "poor": [
+    -0.006,
+    -0.019,
+    0.0
+   ],
+   "good": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "weighed_minus_plain": {
+   "poor": [
+    0.237,
+    0.15,
+    0.319
+   ],
+   "good": [
+    0.031,
+    -0.013,
+    0.075
+   ]
+  },
+  "follows_note_against_picture": {
+   "plain": {
+    "poor": [
+     0.974,
+     114
+    ],
+    "good": [
+     0.997,
+     359
+    ]
+   },
+   "number": {
+    "poor": [
+     0.974,
+     114
+    ],
+    "good": [
+     0.997,
+     359
+    ]
+   },
+   "words": {
+    "poor": [
+     0.974,
+     114
+    ],
+    "good": [
+     1.0,
+     359
+    ]
+   }
+  },
+  "no_answer": 0
+ },
+ "rules": {
+  "1 a stated reliability repairs a poor first view": {
+   "InternVL3-2B-hf": false,
+   "Qwen3-VL-2B-Instruct": false
+  },
+  "2 no harm after a good first view": {
+   "InternVL3-2B-hf": true,
+   "Qwen3-VL-2B-Instruct": true
+  },
+  "3 as good as weighing outside, poor first view": {
+   "InternVL3-2B-hf": false,
+   "Qwen3-VL-2B-Instruct": false
+  },
+  "4 words do as well as numbers, poor first view": {
+   "InternVL3-2B-hf": true,
+   "Qwen3-VL-2B-Instruct": true
+  }
+ }
+}
