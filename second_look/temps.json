@@ -1,0 +1,17 @@
+{
+ "Qwen3-VL-2B-Instruct": {
+  "poor": 4.67,
+  "fair": 2.93,
+  "good": 2.32
+ },
+ "InternVL3-2B-hf": {
+  "poor": 5.12,
+  "fair": 4.06,
+  "good": 2.55
+ },
+ "gemma-4-26b-a4b-it": {
+  "poor": 1.84,
+  "good": 1.21,
+  "fair": 1.49
+ }
+}
