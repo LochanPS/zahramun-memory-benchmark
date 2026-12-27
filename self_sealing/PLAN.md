@@ -21,3 +21,5 @@ Built to kill the idea in [`PROPOSAL.md`](PROPOSAL.md) cheaply if it is wrong.
 
 ## Change made 27 December 2026, before any result was looked at
 Gemma 4 31B returns "high demand" errors on the free service. **Gemini 3.5 Flash-Lite takes its place as the model that decides**, with the same worlds, rules and limits. Gemma 4 31B will be added if it becomes available. Worlds are run in order, so if the daily limit stops the run, only worlds finished in all three ways are scored.
+
+**Also before any result was looked at:** Gemini 3.5 Flash-Lite hit its free limit (500 calls a day) after 9 answers and continues after 08:00 UTC. Gemini 3.1 Flash-Lite is run meanwhile as an extra model, up to its own limit (about 20 worlds). It is reported by the same rules but does not decide.
