@@ -15,7 +15,7 @@ What we add:
 2. A comparison of two fixes in small and larger models: combining looks outside the model, and saving view quality with the note.
 3. All rules, failures and data are public, including the ideas that did not work.
 
-What we do not claim as new: that models follow text over pictures, that small models ignore a stated reliability ([2610.32055](https://arxiv.org/abs/2610.32055)), independent notes, or adding log-probabilities over views.
+What we do not claim as new: that models follow text over pictures, that small models ignore a stated reliability ([2610.32055](https://arxiv.org/abs/2610.32055)), independent notes, storing a reliability with a memory, or adding log-probabilities over views.
 
 ## 2. Setup
 **Pictures.** Satellite test pictures and Places365 indoor photos. Each place is seen five times, damaged by low resolution or noise at a poor, fair or good level. Four answer options.
@@ -63,7 +63,7 @@ Counting blurry looks less is not shown to beat equal weights in any model. For 
 - *An agent grading its own memory overrates itself.* Dropped after a simulation showed the opposite.
 
 ## 5. Related work
-See [`docs/RELATED_WORK.md`](../docs/RELATED_WORK.md). Closest: StreamDuo ([2612.26075](https://arxiv.org/abs/2612.26075)) on independent notes; [2606.08277](https://arxiv.org/abs/2606.08277) on robot memory from several views; [2605.12978](https://arxiv.org/abs/2605.12978) on repeated rewriting; [2503.02199](https://arxiv.org/abs/2503.02199) on text over pictures; MMA ([2602.16493](https://arxiv.org/abs/2602.16493)) on reliability scores for memories. *To do: read MMA and PolarMem in full; search again before finishing.*
+See [`docs/RELATED_WORK.md`](../docs/RELATED_WORK.md). Closest: StreamDuo ([2612.26075](https://arxiv.org/abs/2612.26075)) on independent notes; [2606.08277](https://arxiv.org/abs/2606.08277) on robot memory from several views; [2605.12978](https://arxiv.org/abs/2605.12978) on repeated rewriting; [2503.02199](https://arxiv.org/abs/2503.02199) on text over pictures; MMA ([2602.16493](https://arxiv.org/abs/2602.16493)) and PolarMem ([2602.00415](https://arxiv.org/abs/2602.00415)), which already attach reliability to stored memories, from source, age, agreement or the model's own repeated answers. Ours comes from the view itself, and we test it when the agent looks again. NoteVLA ([2612.33253](https://arxiv.org/abs/2612.33253)) reports robots acting on wrongly written notes, a real case of the harm studied here. *To do: search again before finishing.*
 
 ## 6. Limits
 - Damage is made by computer, and its level is given to the agent, not measured.

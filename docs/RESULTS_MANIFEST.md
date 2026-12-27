@@ -10,6 +10,22 @@ Training is CPU-only (no GPU anywhere). No API keys live in the repo.
 
 ---
 
+## Current study — notes and second looks
+
+Rules are in the matching plan, written before the run. Gemma runs use a free hosted service and `CACHE_DIR` for stored replies.
+
+| artifact | produced by | plan → results | shows |
+|---|---|---|---|
+| `results/second_look/summary_free.json` | `second_look/run_free.py`, `analyze_free.py` | `PLAN3` → `RESULTS3` | free-text notes: separate notes beat a rewritten one in two small models |
+| `results/second_look/summary_when.json` | `second_look/when.py`, `analyze_when.py` | `PLAN4` → `RESULTS4` | the loss follows the quality of the first view |
+| `results/second_look/summary_confirm.json` | `second_look/confirm.py`, `analyze_confirm.py` | `PLAN6` → `RESULTS6` | indoor confirmation; one no-harm rule missed, so not confirmed |
+| `results/second_look/summary_remember.json` | `second_look/remember.py`, `analyze_remember.py` | `PLAN7` → `RESULTS7` | labelled notes: no help in small models, narrow gain in Gemma |
+| `results/second_look/summary_repeat.json` | `second_look/repeat.py`, `analyze_repeat.py` | `PLAN8` → pending | repeat on 240 fresh places (running) |
+| `results/planted/summary.json` | `planted/plant.py`, `analyze.py` | `planted/PLAN` → `RESULTS` | planted objects do not reveal blind spots: dropped |
+| `paper/figure1.png` | `paper/figure.py` | — | main figure |
+
+---
+
 ## Pillar B — RL memory under degradation (BeaconTrackingEnv)
 
 Thesis: against an analytic Bayes-optimal filter, extra memory capacity buys

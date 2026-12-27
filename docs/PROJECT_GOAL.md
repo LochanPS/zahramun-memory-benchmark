@@ -11,9 +11,13 @@ An agent sees a place badly, writes a wrong note, and comes back. If the note st
 2. **Realism:** does it survive free-text notes and a question asked only later? ([stage 3 plan](../second_look/PLAN3.md))
 3. **Fix:** look first, remember second. Is it better than warnings, stored scores, using only the latest look, or keeping the pictures?
 
+4. **Which fix suits which model?** Small models need the looks combined outside the model; a larger one may only need the note to say how clear the view was ([results](../second_look/RESULTS7.md), [repeat running](../second_look/PLAN8.md)).
+
+**Where it stands (27 December):** 1 to 3 are answered for two small models, but the fix missed our own no-harm rule once, so it is not called confirmed. 4 passed narrowly and is being repeated. See the [one-page summary](../paper/ONE_PAGE.md).
+
 **Already published:** the fix itself, writing notes without reading earlier ones ([StreamDuo, 2612.26075](https://arxiv.org/abs/2612.26075)), with gains under 1 point on ordinary video. The open part is **when reading your own notes ruins a second look, and when it does not**: first-view quality, same place or new one, and model strength.
 
-**Not claimed:** that text overriding images is new (it is well studied), that adding up independent evidence is new (it is textbook), or that this holds for strong models (not yet shown).
+**Not claimed:** that text overriding images is new (it is well studied), that adding up independent evidence is new (it is textbook), or that this holds for strong models in general (one larger model lost accuracy on indoor photos, not on satellite pictures).
 
 ## Why this one
 | Candidate | Verdict |

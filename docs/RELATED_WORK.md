@@ -19,14 +19,17 @@ Adding up class log-probabilities over several views is the usual way robot maps
 ## Also read (*abstract only*)
 [Lucid, 2607.15657](https://arxiv.org/abs/2607.15657): attacks that plant false visual memories. [MemLens, 2605.14906](https://arxiv.org/abs/2605.14906): a benchmark where agents that save compressed notes lose visual detail. [PACMI, 2610.05732](https://arxiv.org/abs/2610.05732): marks notes that depend on outdated ones. [Survey of multimodal agent memory, 2610.19366](https://arxiv.org/abs/2610.19366).
 
-## Found in a later search (*seen in search summaries only, still to be read*)
-- [MMA, 2602.16493](https://arxiv.org/abs/2602.16493): scores the reliability of each stored memory by source, age and conflicts, and reweights it. Close to our idea of storing view quality with a note.
-- [PolarMem, 2602.00415](https://arxiv.org/abs/2602.00415): checks visual memories by asking again and keeps a confidence for each.
-- [Language models as discounted Bayesian filters, 2512.18489](https://arxiv.org/abs/2512.18489), [From Prompts to Posteriors, 2610.29331](https://arxiv.org/abs/2610.29331) and [AutoDiscovery, 2507.00310](https://arxiv.org/abs/2507.00310): how language models update beliefs in context, and doing the update outside the model instead.
+## Reliability stored with memories (*main text read, 27 December*)
+- [MMA, 2602.16493](https://arxiv.org/abs/2602.16493) gives each stored memory a score from its **source, age and agreement with other memories**, reweights what is retrieved, and abstains more. Tested on dialogue and fact-checking. So attaching reliability to a memory is **not new**. It does not use how clear the original view was, or study an agent that looks again.
+- [PolarMem, 2602.00415](https://arxiv.org/abs/2602.00415) asks the model several times what a picture contains and stores *has*, *does not have* or *uncertain*. Its reliability comes from the model's own answers. Again no repeated look at one place.
+- [NoteVLA, 2612.33253](https://arxiv.org/abs/2612.33253): robots that keep written notes. One of its two main failures is a step wrongly noted as done, after which the robot works "from an incorrect memory"; a separate model that checks before-and-after pictures removes many. A real case of the harm we measure, with a different cause and fix.
+- [Memory for Attention, 2607.23797](https://arxiv.org/abs/2607.23797): when a robot often fails to see, its memory of an object becomes no better than a general guess.
+
+*Seen in search summaries only:* [2512.18489](https://arxiv.org/abs/2512.18489), [2610.29331](https://arxiv.org/abs/2610.29331), [2507.00310](https://arxiv.org/abs/2507.00310) (how language models update beliefs), [ManimAgent, 2606.30296](https://arxiv.org/abs/2606.30296) (names self-confirming memories as a risk).
 
 ## What we can claim, if the running tests hold
 1. **When reading your own note hurts.** It depends on the first view: a large loss after a poor one, none after a good one. Shown with fixed rules on two kinds of picture.
 2. **An agent does not need to read its notes to use them.** Robot-map arithmetic, applied to a model's own looks, recovers the loss in small models after a poor first view. After a good one we saw no loss, but the fixed no-harm rule was missed in one of the two models ([`RESULTS6`](../second_look/RESULTS6.md)).
-3. **The fix depends on the model.** Small models ignore a stated reliability; a larger one uses it. Whether a view-quality tag on the model's own notes is enough for the larger one is being tested ([`PLAN7`](../second_look/PLAN7.md)).
+3. **The fix depends on the model.** Small models ignore a stated reliability; a larger one uses it. A view-quality label on the model's own notes helped the larger one, narrowly ([`RESULTS7`](../second_look/RESULTS7.md)); a repeat on 240 new places is running ([`PLAN8`](../second_look/PLAN8.md)).
 
 We found no earlier paper with 1 or 3 in this form. Not claimed: that models follow text over pictures, that they ignore stated accuracy, that notes should be written independently, or the arithmetic itself.

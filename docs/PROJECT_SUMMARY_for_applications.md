@@ -1,10 +1,32 @@
-# Project Summary — for CV, hiring, and academic applications
+# Project summary for CVs and applications
 
-> Ready-to-paste summaries at several lengths, plus honest talking points for
-> interviews. Written 2026-12-13. Uses accurate, non-inflated framing on purpose
-> (see "Honest positioning" — it reads as *more* credible, not less).
+> Updated 27 December 2026. Put these in your own words, and be ready to explain every number. The earlier study is kept below.
+
+## One line
+I study when an AI agent's own written notes stop it from correcting a mistake, and which fix suits which model.
+
+## In plain words
+An agent sees a place badly, writes a wrong note, and comes back for a better look. If it reads the note first, it often repeats it. I measured when this happens: mainly when the *first look was poor*. Small models need their looks combined outside the model. A larger one improved when the note also said how clear the view was.
+
+## CV bullets
+- Showed on satellite and indoor pictures that two small vision-language models recover 13 to 26 accuracy points after a poor first view when they look *before* reading their own note.
+- Compared two repairs across three open models; storing view quality with the note helped only the larger one (54% to 63%, narrow, repeat running).
+- Published pass and fail rules before every run, and reported the ideas that failed, including my first hypothesis.
+
+## One paragraph
+AI agents increasingly keep written notes about what they have seen. I asked when those notes do harm. In three open vision-language models, reading one's own note before looking again wastes much of the second look, but mainly when the first look was poor. In two small models, combining looks outside the model recovered 13 to 26 points; this technique is known, and my contribution is showing when it is needed. A larger model instead improved when its note recorded how clear the view was, a result I am now repeating on new photos. I fixed the rules before each test and publish the failures.
+
+## Say this in interviews
+- **Not new:** models trusting text over pictures, writing notes independently, reliability scores on memories, adding up evidence over views.
+- **What I add:** first-view quality as the condition, and a comparison of fixes across models.
+- **Weak points:** artificial damage, multiple-choice answers, one larger model, no real robot, not peer reviewed. One no-harm check landed on its limit, so I do not call the method confirmed.
+- **How it was built:** say openly which parts an AI assistant helped with, following each programme's rules.
 
 ---
+
+# Earlier study: agents and models under damaged observations
+
+*Written 13 December 2026. One later addition: the damage check built on this work failed its confirmation test.*
 
 ## Project in one line
 A controlled benchmark and empirical study of **how reinforcement-learning agents

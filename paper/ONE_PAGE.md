@@ -8,7 +8,7 @@
 
 **What helps depends on the model.**
 - **Small models:** look without the note and combine the answers outside the model. This is a known technique; what we add is when it is needed.
-- **A larger model (Gemma 4 26B):** save how clear the view was next to the note. That raised accuracy from 54% to 63% after a poor first look. The result is narrow and needs a repeat.
+- **A larger model (Gemma 4 26B):** save how clear the view was next to the note. That raised accuracy from 54% to 63% after a poor first look. The result is narrow; a repeat on 240 new places is running.
 
 **How it was done.** Three open models, two kinds of picture, 60 to 160 places per test. Pass and fail rules were published before each run. Failed ideas are reported, including our first hypothesis.
 

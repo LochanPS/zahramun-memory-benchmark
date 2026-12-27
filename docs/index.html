@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Can an AI tell when it can no longer see?</title>
+<title>When an AI's own notes blind it</title>
 <meta name="description" content="A three-part empirical study of one question: does a system's confidence track its correctness as inputs degrade? Neural memory in a POMDP (vs a Bayes-optimal ceiling), a vision classifier under corruption, and retrieval-augmented LLMs — with the finding that the cheap fix is insufficient or double-edged in every modality." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M6 21 L13 11 L19 17 L26 8' fill='none' stroke='%237c9cff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -174,37 +174,50 @@
 <body>
 
 <nav class="top"><div class="wrap">
-  <div class="brand"><span class="mark"></span> When&nbsp;AI&nbsp;can't&nbsp;see</div>
+  <div class="brand" style="white-space:nowrap"><span class="mark"></span> When&nbsp;notes&nbsp;blind&nbsp;AI</div>
   <div class="navlinks">
+    <a href="#notes">Current study</a>
+    <a href="#earlier">Earlier study</a>
     <a href="#memory">Memory (RL)</a>
-    <a href="#validity">External validity</a>
     <a href="#vision">Vision</a>
     <a href="#rag">RAG demo</a>
-    <a href="#calibration">Calibration</a>
-    <a href="#synthesis">Synthesis</a>
     <a href="#theory">Theory</a>
     <a href="#method">Method</a>
   </div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <p class="eyebrow">Empirical study · reinforcement learning · vision · retrieval</p>
-  <h1>Can an AI tell when it can <span class="grad">no longer see?</span></h1>
-  <p class="sub">AI models can lose the evidence they need and still answer with full confidence. This study
-  measures that failure in image classifiers, document question answering and control agents, and builds a check for it.
-  Our first check looked strong in development and then <b>failed its confirmation test</b>, for a reason worth
-  knowing: <b>damaged is not the same as at risk</b>. The next one asks whether the damage matters for the decision.</p>
+  <p class="eyebrow">Research in progress · AI agents · memory · vision</p>
+  <h1>When an AI&rsquo;s own notes <span class="grad">blind it</span></h1>
+  <p class="sub">An AI agent sees a place badly, writes a wrong note, and comes back for a better look. If it reads its
+  note first, does it correct the mistake? <b>After a poor first look, often not. After a good one, the note does little harm.</b></p>
   <div class="cta">
-    <a class="btn primary" href="#fix">See the result</a>
-    <a class="btn ghost" href="#rag">Try the interactive RAG demo</a>
-  </div>
-  <div class="chips">
-    <span class="chip">POMDP</span><span class="chip">PPO · recurrent · transformer</span>
-    <span class="chip">Bayes-optimal baselines</span><span class="chip">POPGym external validity</span>
-    <span class="chip">EuroSAT + EuroSAT-C</span><span class="chip">calibration · ECE · abstention</span>
-    <span class="chip">6 RAG failure modes</span><span class="chip">multi-provider LLM eval</span>
+    <a class="btn primary" href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/main/paper/ONE_PAGE.md">Read the one-page summary</a>
+    <a class="btn ghost" href="https://github.com/LochanPS/zahramun-memory-benchmark/blob/main/paper/DRAFT.md">Draft paper</a>
   </div>
 </div></header>
+
+<section id="notes"><div class="wrap reveal">
+  <p class="eyebrow">Current study</p>
+  <h2>Whether a note helps or hurts depends on the look it came from.</h2>
+  <img src="assets/notes_study.png" alt="Accuracy gained by not reading the note, for three models, after a poor and after a good first look" style="width:100%;height:auto;border-radius:14px;background:#fff">
+  <div class="panelgrid">
+    <div class="card"><h3>Small models (2 to 3 billion parameters)</h3><p class="note">They repeat their note. Looking without it and
+    combining the answers outside the model gained 13 to 26 points after a poor first look. The technique is known; what we add is when it is needed.</p></div>
+    <div class="card"><h3>A larger model (Gemma 4 26B)</h3><p class="note">It did better when the note also said how clear the view was:
+    54% to 63%. This passed its rule only narrowly, and a repeat on 240 new places is running.</p></div>
+  </div>
+  <p class="note" style="margin-top:18px">Not peer reviewed. By our own rules the method is <b>not confirmed</b>: one no-harm check landed on its limit.
+  Rules are published before each run, and failed ideas are kept.</p>
+</div></section>
+
+<section id="earlier"><div class="wrap reveal">
+  <p class="eyebrow">Earlier study · reinforcement learning · vision · retrieval</p>
+  <h2>Can an AI tell when it can no longer see?</h2>
+  <p class="lead">Everything below comes from the earlier study: AI models can lose the evidence they need and still answer
+  with full confidence. Our first check for this looked strong in development and then <b>failed its confirmation test</b>:
+  damaged is not the same as at risk.</p>
+</div></section>
 
 <div class="band"><div class="wrap">
   <div class="stats reveal">
