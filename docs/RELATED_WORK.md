@@ -19,6 +19,11 @@ Adding up class log-probabilities over several views is the usual way robot maps
 ## Also read (*abstract only*)
 [Lucid, 2607.15657](https://arxiv.org/abs/2607.15657): attacks that plant false visual memories. [MemLens, 2605.14906](https://arxiv.org/abs/2605.14906): a benchmark where agents that save compressed notes lose visual detail. [PACMI, 2610.05732](https://arxiv.org/abs/2610.05732): marks notes that depend on outdated ones. [Survey of multimodal agent memory, 2610.19366](https://arxiv.org/abs/2610.19366).
 
+## Found in a later search (*seen in search summaries only, still to be read*)
+- [MMA, 2602.16493](https://arxiv.org/abs/2602.16493): scores the reliability of each stored memory by source, age and conflicts, and reweights it. Close to our idea of storing view quality with a note.
+- [PolarMem, 2602.00415](https://arxiv.org/abs/2602.00415): checks visual memories by asking again and keeps a confidence for each.
+- [Language models as discounted Bayesian filters, 2512.18489](https://arxiv.org/abs/2512.18489), [From Prompts to Posteriors, 2610.29331](https://arxiv.org/abs/2610.29331) and [AutoDiscovery, 2507.00310](https://arxiv.org/abs/2507.00310): how language models update beliefs in context, and doing the update outside the model instead.
+
 ## What we can claim, if the running tests hold
 1. **When reading your own note hurts.** It depends on the first view: a large loss after a poor one, none after a good one. Shown with fixed rules on two kinds of picture.
 2. **An agent does not need to read its notes to use them.** Robot-map arithmetic, applied to a model's own looks, recovers the loss in small models after a poor first view. After a good one we saw no loss, but the fixed no-harm rule was missed in one of the two models ([`RESULTS6`](../second_look/RESULTS6.md)).
