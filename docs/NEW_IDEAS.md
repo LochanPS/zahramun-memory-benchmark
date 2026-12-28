@@ -14,3 +14,12 @@
 | 7. Bad lessons that recreate themselves through the agent's own actions | **Taken:** [2610.27406](https://arxiv.org/abs/2610.27406) |
 
 **Possible single story from 1 and 2:** a poor view becomes a false "not there" note, and that is the kind of note nobody goes back to check. The solution to test: write "couldn't tell" as its own kind of note, and recheck those first.
+
+## 28 December 2026: is idea 1 open for robots?
+**No, not as a method.** Checked before starting a new project on "which old *nothing here* memory should a robot check again". Read in the abstract and relevant parts, not in full.
+- [2611.34915](https://arxiv.org/abs/2611.34915): on a real robot, missed detections are ambiguous; related misses are not counted twice and memories can be restored.
+- [2610.00330](https://arxiv.org/abs/2610.00330): a non-detection counts only as far as the robot had a chance to see the place.
+- [2609.39166](https://arxiv.org/abs/2609.39166): negative observations weighted by visibility, used to choose where to search next; large benchmark and robot trials.
+- [2611.07493](https://arxiv.org/abs/2611.07493) (saying that an object is absent) and [2610.17326](https://arxiv.org/abs/2610.17326) (planners whose memory is wrong or outdated) are close by. ERRAND, [2609.29545](https://arxiv.org/abs/2609.29545), spends a limited budget on rechecking stored items (search summary only).
+
+What may be left is small: how language-model planners with only written notes choose what to recheck. Our pilot found no special weakness there ([results](../self_sealing/RESULTS.md)). Not recommended as the next project.
