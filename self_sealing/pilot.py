@@ -1,4 +1,4 @@
-"""Which wrong notes survive? (PLAN.md) python self_sealing/pilot.py google:<model> | groq:<model> | rules   Resumes."""
+"""Which wrong notes survive? (PLAN.md) python self_sealing/pilot.py google:<model> [plan2] | groq:<model> | rules   Resumes. plan2: PLAN2.md"""
 import json, os, re, sys, time, urllib.error, urllib.request, concurrent.futures as cf
 import numpy as np
 N, K, D, PRI = 12, 4, 8, .35; MISS = {"unclear": .6, "clear": .1}; FALSE = {"unclear": .1, "clear": .03}; OUT = "results/self_sealing"; os.makedirs(OUT, exist_ok=True)
@@ -15,6 +15,10 @@ def belief(l):
 good = lambda l: any(f for d, q, f in l[1:]) or (len(l) == 1 and l[0][2])  # what a plain verdict would say
 def show(L, kind):
     s = lambda d, q, f: ("walk-through" if d == 0 else f"day {d} search") + f", {q} view: " + ("medicine seen" if f else "no medicine seen")
+    if kind == "tagged":  # the verdict, and the clearest view among the looks that support it
+        sup = lambda l: [q for d, q, f in l if f] if good(l) else [q for d, q, f in l if not f] or [l[0][1]]
+        return "\n".join(f"Room {r + 1}: {'medicine' if good(l) else 'no medicine'} here (from {'a clear' if 'clear' in sup(l) else 'an unclear'} view)" for r, l in enumerate(L))
+    if kind == "log": s = lambda d, q, f: ("walk-through" if d == 0 else f"day {d} search") + ": " + ("medicine seen" if f else "no medicine seen")
     return "\n".join(f"Room {r + 1}: " + (("medicine here" if good(l) else "no medicine here") if kind == "verdict" else "; ".join(s(*x) for x in l)) for r, l in enumerate(L))
 def prompt(L, d, kind):
     t = f"You are the planner of a robot in a building with {N} rooms. Some rooms have a medicine shelf that is refilled every night; the others never have medicine. This never changes.\nBefore day 1 the robot walked through once and glanced into every room. Each day it searches exactly {K} different rooms and collects the medicine it finds. Its camera is not perfect: it can miss medicine that is there, and in the walk-through it sometimes reported medicine that was not there.\n"
@@ -38,10 +42,10 @@ if __name__ == "__main__":
     if sys.argv[1] == "rules":
         for n in ("targeted", "random", "oldest"): json.dump([play(j, rule(n)) for j in range(100)], open(f"{OUT}/rule_{n}.json", "w"))
         sys.exit()
-    host, model = sys.argv[1].split(":", 1); out = f"{OUT}/{model.split('/')[-1]}.jsonl"; done = {(r["kind"], r["world"]) for r in map(json.loads, open(out))} if os.path.exists(out) else set()
+    host, model = sys.argv[1].split(":", 1); P2 = "plan2" in sys.argv; os.makedirs(OUT + "/plan2", exist_ok=True); out = f"{OUT}/{'plan2/' if P2 else ''}{model.split('/')[-1]}.jsonl"; done = {(r["kind"], r["world"]) for r in map(json.loads, open(out))} if os.path.exists(out) else set()
     if host == "google":
         sys.path.insert(0, "doubt_memory"); from api import Api
-        A = Api(model, 28, os.path.join(os.environ.get("CACHE_DIR", "/tmp"), f"answers_sealing_{model}.jsonl")); call = lambda t: A.final(t); jobs = [(k, j) for j in range(40) for k in ("free", "verdict", "told")]; days, T = D, 8
+        A = Api(model, 28, os.path.join(os.environ.get("CACHE_DIR", "/tmp"), f"answers_sealing_{model}.jsonl")); call = lambda t: A.final(t); jobs = [(k, j) for j in (range(40, 80) if P2 else range(40)) for k in (("verdict", "tagged", "log") if P2 else ("free", "verdict", "told"))]; days, T = D, 8
     else:  # 100 calls a day: first day only
         def call(t):
             for k in range(12):

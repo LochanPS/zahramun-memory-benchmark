@@ -32,7 +32,7 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 4. Done, [`second_look/RESULTS5.md`](../second_look/RESULTS5.md): small models ignore a stated reliability, Gemma uses it well. Weighing outside the model helps only the small ones.
 5. Done: frozen confirmation on indoor photos, [`second_look/RESULTS6.md`](../second_look/RESULTS6.md). Large gain after a poor first view in both, but the no-harm rule was missed at the limit in InternVL, so the method is not called confirmed. **Gemma also lost accuracy here after a poor first view (.60 against .75), unlike on satellite pictures**, so the loss is no longer described as a small-model problem only; for Gemma a plain vote does as well.
 6. Done, [`second_look/RESULTS7.md`](../second_look/RESULTS7.md): storing how good the view was with the model's own note helps Gemma after a poor first view (+.085, .002 to .173) and does nothing for the small models. By the rules fixed in advance this is a pass, but a fragile one; it needs a repeat on more places.
-7. Paused until the daily limit resets (28 December, 08:00 UTC): the repeat of step 6 on 240 fresh places ([`PLAN8.md`](../second_look/PLAN8.md), 2 done) goes first, then Gemma's free-text notes (32 of 80 done).
+7. Running, in this order: the repeat of step 6 on 240 fresh places ([`PLAN8.md`](../second_look/PLAN8.md)) goes first, then Gemma's free-text notes (32 of 80 done). Runs restart by themselves after each daily reset.
 
 Step 4 as planned: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
 
@@ -41,7 +41,9 @@ Step 4 as planned: tell the model how reliable its note is, and compare reading 
 ## New question under test
 The work above mostly refines known results, so a newer question is being tried: [`NEW_IDEAS.md`](NEW_IDEAS.md), rules in [`self_sealing/PLAN.md`](../self_sealing/PLAN.md). If it survives, it becomes the main question and stages 2 to 4 become its background. If not, idea 2 there is next.
 
-**27 December:** the planted-object idea was tested and dropped ([`planted/RESULTS.md`](../planted/RESULTS.md)). Recommended now: after the self-sealing decision, stop opening new questions and write up stages 2 to 4: when an agent's own notes hurt it, and which fix suits which model.
+**28 December: self-sealing notes decided** ([`RESULTS.md`](../self_sealing/RESULTS.md)). It passed its keep-alive rule by the letter, but wrong notes did not survive more than under a sensible rule, so it does not become the main question. Its useful part joins the main study: agents that choose where to look did much better when notes kept more than a verdict. [`PLAN2.md`](../self_sealing/PLAN2.md) tests whether one word about the view is enough.
+
+**27 December:** the planted-object idea was tested and dropped ([`planted/RESULTS.md`](../planted/RESULTS.md)). Decided now that self-sealing is scored: stop opening new questions and write up stages 2 to 4: when an agent's own notes hurt it, and which fix suits which model.
 
 ## Stage 5. Write it up
 11. First pass done: [`RELATED_WORK.md`](RELATED_WORK.md). Search once more for new work just before the draft is finished.

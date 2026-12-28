@@ -86,6 +86,93 @@
   ],
   "share of rule random": 0.988
  },
+ "gemini-3.1-flash-lite told": {
+  "worlds": 40,
+  "best_spare_choice": [
+   0.608,
+   393
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.928,
+  "missed_items_never_found": [
+   0.443,
+   61
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   21
+  ],
+  "minus rule targeted": [
+   -0.094,
+   -0.166,
+   -0.025
+  ],
+  "share of rule targeted": 0.954,
+  "minus rule random": [
+   0.122,
+   0.0,
+   0.241
+  ],
+  "share of rule random": 1.067
+ },
+ "gemini-3.1-flash-lite verdict": {
+  "worlds": 40,
+  "best_spare_choice": [
+   0.094,
+   533
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.531,
+  "missed_items_never_found": [
+   0.738,
+   61
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   21
+  ],
+  "minus rule targeted": [
+   -0.491,
+   -0.653,
+   -0.334
+  ],
+  "share of rule targeted": 0.757,
+  "minus rule random": [
+   -0.275,
+   -0.416,
+   -0.138
+  ],
+  "share of rule random": 0.848
+ },
+ "gemini-3.1-flash-lite free": {
+  "worlds": 40,
+  "best_spare_choice": [
+   0.567,
+   397
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.928,
+  "missed_items_never_found": [
+   0.393,
+   61
+  ],
+  "false_alarms_never_checked": [
+   0.048,
+   21
+  ],
+  "minus rule targeted": [
+   -0.094,
+   -0.163,
+   -0.022
+  ],
+  "share of rule targeted": 0.954,
+  "minus rule random": [
+   0.122,
+   -0.006,
+   0.25
+  ],
+  "share of rule random": 1.067
+ },
  "gpt-oss-120b free": {
   "worlds": 45,
   "best_spare_choice": [
@@ -102,36 +189,133 @@
   ],
   "unreadable": 0
  },
- "gpt-oss-20b free": {
-  "worlds": 36,
+ "gemini-3.5-flash-lite free": {
+  "worlds": 40,
   "best_spare_choice": [
-   0.658,
-   73
+   0.558,
+   419
   ],
-  "unreadable": 18
+  "unreadable": 0,
+  "found_per_day": 1.887,
+  "missed_items_never_found": [
+   0.377,
+   61
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   21
+  ],
+  "minus rule targeted": [
+   -0.134,
+   -0.2,
+   -0.069
+  ],
+  "share of rule targeted": 0.934,
+  "minus rule random": [
+   0.081,
+   -0.037,
+   0.203
+  ],
+  "share of rule random": 1.045
+ },
+ "gemini-3.5-flash-lite verdict": {
+  "worlds": 40,
+  "best_spare_choice": [
+   0.12,
+   524
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.566,
+  "missed_items_never_found": [
+   0.705,
+   61
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   21
+  ],
+  "minus rule targeted": [
+   -0.456,
+   -0.609,
+   -0.309
+  ],
+  "share of rule targeted": 0.774,
+  "minus rule random": [
+   -0.241,
+   -0.375,
+   -0.116
+  ],
+  "share of rule random": 0.867
+ },
+ "gemini-3.5-flash-lite told": {
+  "worlds": 40,
+  "best_spare_choice": [
+   0.534,
+   399
+  ],
+  "unreadable": 0,
+  "found_per_day": 1.903,
+  "missed_items_never_found": [
+   0.459,
+   61
+  ],
+  "false_alarms_never_checked": [
+   0.0,
+   21
+  ],
+  "minus rule targeted": [
+   -0.119,
+   -0.206,
+   -0.037
+  ],
+  "share of rule targeted": 0.941,
+  "minus rule random": [
+   0.097,
+   -0.022,
+   0.219
+  ],
+  "share of rule random": 1.054
+ },
+ "gpt-oss-20b free": {
+  "worlds": 40,
+  "best_spare_choice": [
+   0.679,
+   84
+  ],
+  "unreadable": 20
  },
  "gpt-oss-20b told": {
-  "worlds": 36,
+  "worlds": 40,
   "best_spare_choice": [
-   0.718,
-   71
+   0.732,
+   82
   ],
-  "unreadable": 13
+  "unreadable": 15
  },
  "qwen3.8-27b free": {
-  "worlds": 3,
+  "worlds": 5,
   "best_spare_choice": [
-   0.833,
-   6
+   0.9,
+   10
   ],
   "unreadable": 1
  },
  "qwen3.8-27b told": {
-  "worlds": 1,
+  "worlds": 3,
   "best_spare_choice": [
    1.0,
-   2
+   4
   ],
   "unreadable": 0
- }
+ },
+ "gemini-3.5-flash-lite free minus verdict": [
+  0.322,
+  0.188,
+  0.472
+ ],
+ "gemini-3.1-flash-lite free minus verdict": [
+  0.397,
+  0.263,
+  0.541
+ ]
 }
