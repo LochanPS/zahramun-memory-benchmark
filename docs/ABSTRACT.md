@@ -93,7 +93,7 @@ gating.
 
 | pillar | task | headline |
 |---|---|---|
-| **B · RL** | static-target POMDP vs analytic optimum | more memory ≠ better filtering (frame-stack beats LSTM/Transformer; gap to ceiling 0.61 under masking); retention needs a window-using architecture (Transformer-only crossover at H≥8, directionally robust across 5 seeds); confidence rises as competence falls |
+| **B · RL** | static-target POMDP vs analytic optimum | more memory ≠ better filtering (frame-stack beats LSTM/Transformer; gap to ceiling 0.54 under masking); retention needs a window-using architecture (Transformer-only crossover at H≥8, directionally robust across 5 seeds); confidence rises as competence falls |
 | **C · Vision** | EuroSAT / RESISC45 under corruption | confident blindness is severe-regime-gated (U→0.72 / 0.65 once signal is destroyed); temperature scaling fixes clean ECE but not shift ECE; replicates on a pretrained ResNet-50 and on non-EO CIFAR-10 |
 | **E · RAG** | SQuAD2 answerable + unanswerable | decoupling is system-specific — `command-a` confidently blind (U→1.00), `gemini` hedges (U→0.00); abstain-prompt fix is double-edged (calibration 0.38→0.89 vs 0.91→0.86) |
 | **Fixes** | information-tracking across modalities | partial so far — averaging a vision ensemble moves confident-error 0.155→0.105 (moderate) but only 0.473→0.389 (severe); RAG self-consistency fails; an external verifier cuts fabrication 1.00→0.315 but is fooled by a passage that states the wrong answer. In development, a weakest-link check cut silent errors on unseen noise 0.69→0.07 but failed confirmation on a second dataset |

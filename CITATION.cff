@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "When an AI's own notes blind it: code, data and results"
+type: software
+authors:
+  - name: "Lochan P S"
+license: MIT
+repository-code: "https://github.com/LochanPS/zahramun-memory-benchmark"
+date-released: 2026-12-28

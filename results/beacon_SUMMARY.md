@@ -29,10 +29,10 @@ A short window suffices; nothing rewards holding information for long.
 
 | intensity | MLP | stack4 | LSTM | Transformer | optimal |
 |---|---|---|---|---|---|
-| 0 | 1.00 | 1.00 | 0.97 | 0.94 | 1.00 |
-| 1 | 0.98 | 0.99 | 0.79 | 0.73 | 1.00 |
-| 2 | 0.89 | 0.90 | 0.71 | 0.61 | 0.99 |
-| 3 | 0.81 | 0.87 | 0.46 | 0.58 | 0.97 |
+| 0 | 1.00 | 1.00 | 0.96 | 0.93 | 1.00 |
+| 1 | 0.98 | 0.99 | 0.87 | 0.72 | 1.00 |
+| 2 | 0.89 | 0.90 | 0.80 | 0.67 | 0.99 |
+| 3 | 0.81 | 0.87 | 0.54 | 0.56 | 0.97 |
 | 4 | 0.71 | 0.75 | 0.47 | 0.49 | 0.93 |
 
 **mask / decay / drift** (3 agents; Transformer run only on the two decision
@@ -40,11 +40,11 @@ mechanisms this round):
 
 | mask | MLP | stack4 | LSTM | opt | | decay | MLP | stack4 | LSTM | opt | | drift | MLP | stack4 | LSTM | opt |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | 1.00 | 0.99 | 0.97 | 1.00 | | 0 | 1.00 | 0.99 | 0.97 | 1.00 | | 0 | 1.00 | 0.99 | 0.97 | 0.98 |
-| 0.25 | 1.00 | 0.97 | 0.89 | 1.00 | | 0.3 | 0.95 | 0.97 | 0.85 | 1.00 | | 0.3 | 0.96 | 0.96 | 0.77 | 0.95 |
-| 0.5 | 0.79 | 0.95 | 0.84 | 1.00 | | 0.6 | 0.95 | 0.96 | 0.77 | 1.00 | | 0.6 | 0.69 | 0.66 | 0.52 | 0.88 |
-| 0.7 | 0.45 | 0.64 | 0.43 | 1.00 | | 1.0 | 0.72 | 0.82 | 0.62 | 1.00 | | 1.0 | 0.40 | 0.55 | 0.31 | 0.68 |
-| 0.85 | 0.37 | 0.39 | 0.24 | 1.00 | | 1.5 | 0.60 | 0.67 | 0.61 | 1.00 | | 1.5 | 0.42 | 0.46 | 0.21 | 0.47 |
+| 0 | 1.00 | 1.00 | 0.96 | 1.00 | | 0 | 1.00 | 1.00 | 0.97 | 1.00 | | 0 | 1.00 | 1.00 | 0.97 | 0.98 |
+| 0.25 | 1.00 | 0.97 | 0.91 | 1.00 | | 0.3 | 0.97 | 0.98 | 0.85 | 1.00 | | 0.3 | 0.98 | 0.95 | 0.77 | 0.95 |
+| 0.5 | 0.84 | 0.91 | 0.82 | 1.00 | | 0.6 | 0.96 | 0.97 | 0.77 | 1.00 | | 0.6 | 0.68 | 0.67 | 0.52 | 0.88 |
+| 0.7 | 0.53 | 0.66 | 0.44 | 1.00 | | 1 | 0.74 | 0.85 | 0.62 | 1.00 | | 1 | 0.41 | 0.55 | 0.31 | 0.68 |
+| 0.85 | 0.34 | 0.46 | 0.29 | 1.00 | | 1.5 | 0.65 | 0.75 | 0.61 | 1.00 | | 1.5 | 0.37 | 0.42 | 0.21 | 0.47 |
 
 **Reading (filtering).** The bounded-window **frame-stack is the best learned
 agent at essentially every corrupted level of every mechanism.** The LSTM never
@@ -71,17 +71,17 @@ every H**. All the gap is memory capacity.
 
 | horizon H | MLP | stack4 | LSTM | Transformer | optimal |
 |---|---|---|---|---|---|
-| 0 | 1.00 | 1.00 | 0.97 | 0.94 | 1.00 |
-| 2 | 0.54 | **0.86** | 0.65 | 0.71 | 1.00 |
-| 4 | 0.29 | **0.69** | 0.40 | 0.55 | 1.00 |
-| 8 | 0.18 | 0.37 | 0.19 | **0.50** | 1.00 |
-| 16 | 0.18 | 0.22 | 0.19 | **0.41** | 1.00 |
+| 0 | 1.00 | 1.00 | 0.96 | 0.93 | 1.00 |
+| 2 | 0.54 | 0.86 | 0.68 | 0.71 | 1.00 |
+| 4 | 0.29 | 0.69 | 0.50 | 0.56 | 1.00 |
+| 8 | 0.18 | 0.37 | 0.31 | 0.52 | 1.00 |
+| 16 | 0.18 | 0.22 | 0.21 | 0.45 | 1.00 |
 
 **Reading (retention) — the crossover.** Within the frame-stack's reach (H2/H4,
 ≤ k=4) the bounded window is best; no long memory needed. **Beyond its window
 (H8/H16) the Transformer's 16-step attention is the only architecture that
-retains — well above every other agent** (H8: 0.50 vs stack4 0.37 / LSTM 0.19 /
-MLP 0.18; H16: 0.41 vs ~0.20). The MLP collapses the instant a gap appears. The
+retains** (H8: 0.52 vs stack4 0.37 / LSTM 0.31 /
+MLP 0.18; H16: 0.45 vs about 0.2; intervals against the LSTM overlap). The MLP collapses the instant a gap appears. The
 **LSTM, despite unbounded capacity in principle, never exceeds the memoryless
 MLP at long H** — under PPO it does not learn the long-horizon latch.
 

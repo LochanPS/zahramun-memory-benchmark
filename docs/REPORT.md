@@ -58,8 +58,8 @@ a contiguous blackout of H steps).
 frame-stack is the best *learned* agent at essentially every corrupted level of
 every filtering mechanism. Neither recurrence nor attention beats it; both land
 in the LSTM range. Under noise intensity 4, the best agent reaches 0.75 against a
-ceiling of 0.93; under masking 0.85, 0.39 against a ceiling of 1.00 — a gap of
-**0.61**. So "extra memory doesn't help" is *not* an LSTM-trainability artifact:
+ceiling of 0.93; under masking 0.85, 0.46 against a ceiling of 1.00 — a gap of
+**0.54**. So "extra memory doesn't help" is *not* an LSTM-trainability artifact:
 two independent long-memory architectures underperform a 4-frame window when the
 signal is always available.
 

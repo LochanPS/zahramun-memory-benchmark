@@ -54,7 +54,7 @@ The work above mostly refines known results, so a newer question is being tried:
 No new questions are opened here. In order:
 1. Finish the three running tests: Gemma's repeat, Gemini's view-quality follow-up, Gemma's free-text notes. Score each once by its fixed rules.
 2. Fill the marked places in [`paper/arxiv/main.tex`](../paper/arxiv/main.tex), and change the title, abstract or conclusion if the results ask for it.
-3. Search once more for new papers. Update related work, draft, one-page summary, application summary, README, site and manifest to the final numbers.
+3. Search once more for new papers. Update related work, draft, one-page summary, README, site and manifest to the final numbers.
 4. Check every number in the paper against the result files, then build the upload file ([`paper/UPLOAD.md`](../paper/UPLOAD.md)).
 5. The author reads, edits and uploads it. After that, a new research problem.
 
