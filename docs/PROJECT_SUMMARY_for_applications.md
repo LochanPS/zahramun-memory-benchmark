@@ -20,7 +20,6 @@ AI agents increasingly keep written notes about what they have seen. I asked whe
 - **Not new:** models trusting text over pictures, writing notes independently, reliability scores on memories, adding up evidence over views.
 - **What I add:** first-view quality as the condition, and a comparison of fixes across models.
 - **Weak points:** artificial damage, multiple-choice answers, one larger model, no real robot, not peer reviewed. One no-harm check landed on its limit, so I do not call the method confirmed.
-- **How it was built:** say openly which parts an AI assistant helped with, following each programme's rules.
 
 ---
 
