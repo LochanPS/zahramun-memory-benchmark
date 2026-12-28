@@ -1,0 +1,112 @@
+\begin{thebibliography}{14}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Deng et~al.(2025)Deng, Cao, Chen, and Hooi]{arxiv250302199}
+Ailin Deng, Tri Cao, Zhirui Chen, and Bryan Hooi.
+\newblock {Words or Vision: Do Vision-Language Models Have Blind Faith in
+  Text?}
+\newblock \url{https://arxiv.org/abs/2503.02199}, 2025.
+\newblock arXiv:2503.02199.
+
+\bibitem[M and Chandel(2026)]{arxiv261123127}
+Basavaraj~R M and Harshal Chandel.
+\newblock {The Illusion of Grounding: Do Vision-Language Models Weigh Retrieved
+  Text and Images Like an Ideal Observer?}
+\newblock \url{https://arxiv.org/abs/2611.23127}, 2026.
+\newblock arXiv:2611.23127.
+
+\bibitem[Zhang et~al.(2026{\natexlab{a}})Zhang, Lin, Wu, Sun, Li, Li, and
+  Peng]{arxiv260512978}
+Dylan Zhang, Yanshan Lin, Zhengkun Wu, Yihang Sun, Bingxuan Li, Dianqi Li, and
+  Hao Peng.
+\newblock {Useful Memories Become Faulty When Continuously Updated by LLMs}.
+\newblock \url{https://arxiv.org/abs/2605.12978}, 2026{\natexlab{a}}.
+\newblock arXiv:2605.12978.
+
+\bibitem[Chen et~al.(2026{\natexlab{a}})Chen, Zhang, Qi, and
+  Zhang]{arxiv261226075}
+Junwei Chen, Jinrui Zhang, Zhiyuan Qi, and Lei Zhang.
+\newblock {Harmonizing Past and Present: Streaming Video Understanding via
+  Complementary On-Policy Self-Distillation}.
+\newblock \url{https://arxiv.org/abs/2612.26075}, 2026{\natexlab{a}}.
+\newblock arXiv:2612.26075.
+
+\bibitem[Guo et~al.(2026)Guo, Pabbaraju, Ahmadian, Munagala, and
+  Vijayaraghavan]{arxiv261032055}
+Anxin Guo, Chirag Pabbaraju, Sara Ahmadian, Kamesh Munagala, and Aravindan
+  Vijayaraghavan.
+\newblock {How Much Do You Trust A Dog? Quantifying Hint-Following in Reasoning
+  Language Models}.
+\newblock \url{https://arxiv.org/abs/2610.32055}, 2026.
+\newblock arXiv:2610.32055.
+
+\bibitem[Lu et~al.(2026)Lu, Cheng, Zhang, and Tang]{arxiv260216493}
+Yihao Lu, Wanru Cheng, Zeyu Zhang, and Hao Tang.
+\newblock {MMA: Multimodal Memory Agent}.
+\newblock \url{https://arxiv.org/abs/2602.16493}, 2026.
+\newblock arXiv:2602.16493.
+
+\bibitem[Chen et~al.(2026{\natexlab{b}})Chen, Wu, Zhou, Xie, Li, Weng, Lin,
+  Song, Xiao, and Zhang]{arxiv260200415}
+Zhisheng Chen, Tingyu Wu, Zijie Zhou, Zhengwei Xie, Jinhan Li, Ziyan Weng,
+  Liang Lin, Jingwei Song, Zikai Xiao, and Yingwei Zhang.
+\newblock {PolarMem: A Training-Free Polarized Latent Graph Memory for
+  Verifiable Vision-Language Models}.
+\newblock \url{https://arxiv.org/abs/2602.00415}, 2026{\natexlab{b}}.
+\newblock arXiv:2602.00415.
+
+\bibitem[Canh et~al.(2025)Canh, Zhang, HoangVan, and Chong]{arxiv251000783}
+Thanh~Nguyen Canh, Haolan Zhang, Xiem HoangVan, and Nak~Young Chong.
+\newblock {Semantic Visual Simultaneous Localization and Mapping: A Survey on
+  State of the Art, Challenges, and Future Directions}.
+\newblock \url{https://arxiv.org/abs/2510.00783}, 2025.
+\newblock arXiv:2510.00783.
+
+\bibitem[Zhang et~al.(2026{\natexlab{b}})Zhang, Gorlo, and
+  Carlone]{arxiv260608277}
+Harry Zhang, Nicolas Gorlo, and Luca Carlone.
+\newblock {Remember with Confidence: Uncertainty Quantification for
+  Spatio-temporal Memory with Probabilistic Guarantees}.
+\newblock \url{https://arxiv.org/abs/2606.08277}, 2026{\natexlab{b}}.
+\newblock arXiv:2606.08277.
+
+\bibitem[Liao et~al.(2026)Liao, Wang, Zhu, Du, Yan, and Chen]{arxiv260505583}
+Junfeng Liao, Qizhou Wang, Jianing Zhu, Bo~Du, Rui Yan, and Xiuying Chen.
+\newblock {Belief Memory: Agent Memory Under Partial Observability}.
+\newblock \url{https://arxiv.org/abs/2605.05583}, 2026.
+\newblock arXiv:2605.05583.
+
+\bibitem[Zhao et~al.(2026)Zhao, Huang, Wang, Li, and Jiang]{arxiv261233253}
+Yaxin Zhao, Dianye Huang, Chenwei Wang, Yan Li, and Zhongliang Jiang.
+\newblock {NoteVLA: Vision Language Models That Take Notes for Non-Markovian
+  Manipulation Tasks}.
+\newblock \url{https://arxiv.org/abs/2612.33253}, 2026.
+\newblock arXiv:2612.33253.
+
+\bibitem[Krishnamurthy et~al.(2024)Krishnamurthy, Harris, Foster, Zhang, and
+  Slivkins]{arxiv240315371}
+Akshay Krishnamurthy, Keegan Harris, Dylan~J. Foster, Cyril Zhang, and
+  Aleksandrs Slivkins.
+\newblock {Can large language models explore in-context?}
+\newblock \url{https://arxiv.org/abs/2403.15371}, 2024.
+\newblock arXiv:2403.15371.
+
+\bibitem[Cheng et~al.(2017)Cheng, Han, and Lu]{arxiv170300121}
+Gong Cheng, Junwei Han, and Xiaoqiang Lu.
+\newblock {Remote Sensing Image Scene Classification: Benchmark and State of
+  the Art}.
+\newblock \url{https://arxiv.org/abs/1703.00121}, 2017.
+\newblock arXiv:1703.00121.
+
+\bibitem[Zhou et~al.(2016)Zhou, Khosla, Lapedriza, Torralba, and
+  Oliva]{arxiv161002055}
+Bolei Zhou, Aditya Khosla, Agata Lapedriza, Antonio Torralba, and Aude Oliva.
+\newblock {Places: An Image Database for Deep Scene Understanding}.
+\newblock \url{https://arxiv.org/abs/1610.02055}, 2016.
+\newblock arXiv:1610.02055.
+
+\end{thebibliography}

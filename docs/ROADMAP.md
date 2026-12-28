@@ -47,8 +47,16 @@ The work above mostly refines known results, so a newer question is being tried:
 
 ## Stage 5. Write it up
 11. First pass done: [`RELATED_WORK.md`](RELATED_WORK.md). Search once more for new work just before the draft is finished.
-12. Started: [`paper/DRAFT.md`](../paper/DRAFT.md) and [`paper/ONE_PAGE.md`](../paper/ONE_PAGE.md).
+12. Started: the arXiv version in [`paper/arxiv`](../paper/arxiv), [`paper/DRAFT.md`](../paper/DRAFT.md) and [`paper/ONE_PAGE.md`](../paper/ONE_PAGE.md).
 13. Done 27 December: README, site, results manifest and application summary lead with the new project; the older study is kept as background.
+
+## Closing this project (decided 28 December 2026)
+No new questions are opened here. In order:
+1. Finish the three running tests: Gemma's repeat, Gemini's view-quality follow-up, Gemma's free-text notes. Score each once by its fixed rules.
+2. Fill the marked places in [`paper/arxiv/main.tex`](../paper/arxiv/main.tex), and change the title, abstract or conclusion if the results ask for it.
+3. Search once more for new papers. Update related work, draft, one-page summary, application summary, README, site and manifest to the final numbers.
+4. Check every number in the paper against the result files, then build the upload file ([`paper/UPLOAD.md`](../paper/UPLOAD.md)).
+5. The author reads, edits and uploads it. After that, a new research problem.
 
 ## Checked after every stage
 Is the effect real and large enough to matter? Has someone published it? Is this still the best use of the time before the January 2027 deadlines? Is the simplest rival still beaten?

@@ -9,7 +9,7 @@ does it correct the mistake? **After a poor first look, often not. After a good 
 - **A larger model** (Gemma 4 26B) did better when its note also said how clear the view was: 54% to 63%. This passed its rule only narrowly and needs a repeat.
 - Our method is **not confirmed** by our own rules: one no-harm check landed on its limit.
 
-Start here: [one-page summary](paper/ONE_PAGE.md) · [draft paper](paper/DRAFT.md) · [related work](docs/RELATED_WORK.md) · [roadmap](docs/ROADMAP.md) · [rules and results per test](second_look)
+Start here: [one-page summary](paper/ONE_PAGE.md) · [draft paper (PDF)](paper/arxiv/main.pdf) · [related work](docs/RELATED_WORK.md) · [roadmap](docs/ROADMAP.md) · [rules and results per test](second_look)
 
 > **Status: research in progress (December 2026), not peer reviewed.** Pass and fail rules are pushed before each run, and failed ideas are kept.
 

@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[skip=6pt]{caption}
+\usepackage{xurl}
+\usepackage{amsmath,booktabs,graphicx,xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
+\newcommand{\ci}[3]{$#1$ (95\% interval $#2$ to $#3$)}
+\newcommand{\cis}[3]{$#1$ ($#2$ to $#3$)}
+\title{When an Agent's Own Notes Blind It:\\View Quality Decides Whether Reading Memory Helps or Hurts}
+\author{Lochan P S\\\small \pending{affiliation and contact, added by the author}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Agents that see the same place more than once usually read their earlier note, look again, and rewrite the note. We ask what the later looks are still worth. In three open vision-language models, on artificially damaged satellite and indoor pictures, the answer depends on the first view. After a poor first view, two small models (2B-class) stay near their first answer, although their later looks hold enough information to be 13 to 26 points more accurate. After a good first view, we find no consistent loss, and in one case ignoring the note is worse. A larger model (Gemma 4 26B) shows the loss on indoor photos but not on satellite pictures. The remedy also depends on the model. Looking without the note and combining the answers outside the model, a known technique, recovers the loss in the small models. Storing how clear the view was next to the note does nothing for them, but helped the larger model in a first test (8.5 points, 0.2 to 17.3). \pending{one sentence on the repeat with 240 new places, and one on the planner test} Pass and fail rules were published before each run. By those rules the combining method is not confirmed, because one no-harm check in one model landed on its limit.
+\end{abstract}
+
+\section{Introduction}
+A robot passes a room in bad light and writes ``bus interior''. It returns four times with better views. If it reads its note before each look, does it correct the mistake?
+
+Many agents work this way: they keep a short text memory, read it together with each new observation, and write an updated version. Two facts suggest a problem. Vision-language models tend to follow text over what a picture shows \citep{arxiv250302199,arxiv261123127}, and text memories that are rewritten again and again get worse \citep{arxiv260512978}. Writing each note without reading earlier ones has been proposed as a fix, with gains below one point on video benchmarks \citep{arxiv261226075}. In our setting the gain exceeds 20 points. This paper is about that gap: \emph{when} does reading one's own note waste later looks, and \emph{which} fix suits which model?
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item We show that the quality of the first view decides whether reading the note hurts, in two small models and on two kinds of picture, with rules fixed before each run.
+\item We compare two fixes across small and larger models: combining looks outside the model, and storing view quality with the note. They help different models.
+\item We publish all rules, data and failures, including our first hypothesis and one method check that we missed.
+\end{enumerate}
+We do not claim as new that models follow text over pictures, that small models ignore a stated reliability \citep{arxiv261032055}, that notes can be written independently \citep{arxiv261226075}, that a memory can carry a reliability score \citep{arxiv260216493,arxiv260200415}, or that evidence from several views can be added up, which is standard in robot mapping \citep{arxiv251000783}.
+
+\section{Related work}
+\paragraph{Rewriting and independent notes.} \citet{arxiv260512978} show that repeatedly rewritten text memories degrade. \citet{arxiv261226075} write notes for streaming video without reading earlier ones. \citet{arxiv260608277} describe objects from several robot views, measure disagreement and look again at uncertain ones. None of them asks how the first view decides whether reading one's own note hurts.
+
+\paragraph{Reliability of memories.} MMA \citep{arxiv260216493} scores each memory by source, age and agreement with other memories. PolarMem \citep{arxiv260200415} questions the model repeatedly and stores ``has'', ``has not'' or ``uncertain''. Belief Memory \citep{arxiv260505583} keeps alternatives alive. Our label instead records how clear the view was, and we test it when the agent looks at the same place again.
+
+\paragraph{Text against pictures, and stated reliability.} Vision-language models over-trust text \citep{arxiv250302199} and do not weigh text and image like an ideal observer \citep{arxiv261123127}. Small language models barely react to a hint's stated accuracy \citep{arxiv261032055}; we see the same for memory notes and pictures. The text in our study is the model's \emph{own} honest note.
+
+\paragraph{Acting on wrong notes.} NoteVLA \citep{arxiv261233253} reports robots that continue from an incorrect written memory after a step was wrongly noted as done. Language models also explore imperfectly when they must choose where to look \citep{arxiv240315371}.
+
+\section{Setup}
+\paragraph{Pictures.} Satellite scenes from RESISC45 \citep{arxiv170300121} and indoor photos from the Places365 validation set \citep{arxiv161002055}. Each place has four answer options that resemble each other. An agent sees a place five times. Each look is a new random crop, damaged at one of three levels, by low resolution (14, 24 or 48 pixels across, shown at 256) or by Gaussian noise (standard deviation 110, 60 or 25 of 255): \emph{poor}, \emph{fair} and \emph{good}. All methods see the same damaged pictures.
+
+\paragraph{Models.} Qwen3-VL-2B-Instruct and InternVL3-2B run locally, and we read the probabilities of the four options. Gemma 4 26B runs on a free hosted service and states its answer and a probability. A reply without a readable answer counts as a guess, worth .25.
+
+\paragraph{Ways of using memory.}
+\begin{description}
+\item[Read] The usual design: read own note, look, rewrite the note.
+\item[Combine] Answer from each look without the note. Add up the log-probabilities of the options over looks, $\hat{y}=\arg\max_y \sum_t \log p_t(y)/T_{q_t}$. Here $T_q$ is either 1 (equal weights) or a temperature for view quality $q$, fitted once on satellite answers and then frozen, so blurry looks count less.
+\item[Label] Like \emph{read}, but the note also says how clear its view was: as a number (``Notes like this one are right 40\% of the time'') or in words (``That note was made from a very unclear view''). A repeated answer keeps the label of its best view so far, and a new answer takes the label of the new view.
+\item[Vote, newest look] Simple rivals: the most frequent answer over looks without the note, and the last look alone.
+\end{description}
+
+\paragraph{Rules and statistics.} For each test, pass and fail rules were pushed to the public repository before the run. Intervals are 95\% bootstrap intervals over places (10{,}000 samples). Each test uses places that no earlier test in that image set was scored on, except where stated.
+
+\section{Results}
+\subsection{A poor first view does the damage}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figure1.png}
+\caption{Accuracy gained by combining looks without the note, compared with reading the note. Satellite pictures use equal weights; indoor photos count blurry looks less. Gemma's satellite value comes from an earlier set in which the first view was always poor.}
+\label{fig:main}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Accuracy after five looks on satellite pictures (160 places). Looks two to five are identical in both columns of a model.}
+\label{tab:satellite}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Qwen3-VL-2B} & \multicolumn{2}{c}{InternVL3-2B}\\
+First view & read & combine & read & combine\\
+\midrule
+Poor & .381 & \textbf{.600} & .362 & \textbf{.494}\\
+Fair & .481 & \textbf{.606} & .450 & .506\\
+Good & .694 & .681 & \textbf{.681} & .594\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On satellite pictures (Table~\ref{tab:satellite}), the gain from not reading the note is larger after a poor than after a good first view, by \cis{.23}{.14}{.32} in Qwen and \cis{.22}{.14}{.31} in InternVL. In Qwen, accuracy after five looks equals accuracy after the first: four more pictures add nothing. After a good first view, ignoring the note made InternVL worse, by \cis{-.09}{-.16}{-.02}.
+
+Indoor photos give the same picture (Figure~\ref{fig:main}). With frozen settings, combining gains \cis{.21}{.14}{.28} and \cis{.26}{.18}{.34} after a poor first view and $-.006$ in both models after a good one. On 160 further indoor places the gains after a poor view are \cis{.24}{.15}{.32} and \cis{.22}{.13}{.31}; that comparison was not one of the test's fixed rules.
+
+\paragraph{Free-text notes.} The effect does not come from one-word notes. With notes of up to 40 words and a question asked only at the end (160 satellite places), five separate notes beat one rewritten note by \cis{.15}{.07}{.23} in Qwen and \cis{.13}{.05}{.21} in InternVL. After a new picture the rewritten note stayed word for word the same in 49\% and 67\% of cases. \pending{Gemma, 80 places}
+
+\paragraph{It is not specific to the same place.} We expected the harm to need a note about the \emph{same} place. That rule failed. Told that the note was about a different site, the small models still repeated a wrong note in 97\% and 82\% of cases. The models copy the words more than they trust a memory.
+
+\subsection{The larger model}
+When a wrong note meets a picture that Gemma reads correctly without it, Gemma repeats the note in 84\% of cases (76 to 92), about as often as the small models (97\% and 77\%). On satellite pictures this cost little accuracy over five looks: \cis{.03}{-.06}{.11}, 80 places. On indoor photos it cost \cis{.15}{.05}{.25} (80 places) and \cis{.083}{-.008}{.173} (120 places) after a poor first view. We do not know why the two kinds of picture differ.
+
+\subsection{Which fix suits which model}
+\begin{table}[t]
+\centering
+\caption{Accuracy after a poor first view and four more looks, second indoor set (160 places for the small models, 120 for Gemma).}
+\label{tab:fix}
+\begin{tabular}{lccc}
+\toprule
+ & Qwen3-VL-2B & InternVL3-2B & Gemma 4 26B\\
+\midrule
+Read the plain note & .438 & .463 & .544\\
+Read the note with a number & .438 & .444 & .629\\
+Read the note with words & .431 & .456 & \textbf{.633}\\
+Combine outside the model & \textbf{.675} & \textbf{.681} & .627\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The label does nothing for the small models (Table~\ref{tab:fix}). When their note disagreed with their own reading of the picture, they repeated it 88 to 100\% of the time, whatever the label said. Gemma repeated notes from poor views in 79\% of such cases without a label, 44\% with the number and 42\% with the words, and kept following notes from good views (96\% or more). Its gain from the number passed the fixed rule, \cis{.085}{.002}{.173}, but only just. Without the places that had an empty reply (103 left), the interval includes zero. After a good first view the label changed nothing, \cis{-.004}{-.031}{.021}.
+
+\paragraph{Repeat on new places.} \pending{240 new indoor places; adds a neutral sentence as a control, to see whether the content of the label matters}
+
+\subsection{An agent that chooses where to look}
+In a simulated building, a text-only planner picks four of twelve rooms to search for medicine on each of eight days. Views can be unclear and miss it. With notes that say only ``medicine here'' or ``no medicine here'', Gemini 3.5 Flash-Lite found 1.57 a day. With every look, its day and its view quality in the notes, it found 1.89: \cis{+.32}{.19}{.47}, 40 worlds. Gemini 3.1 Flash-Lite agrees, \cis{+.40}{.26}{.54}. Of 61 rooms whose medicine was missed at first, 43 were never corrected with the short notes and 23 with the full ones. The two kinds of notes also differ in history, so this test does not isolate view quality. \pending{follow-up with 40 new worlds that adds only the view quality to the short note}
+
+\subsection{What simpler methods achieve}
+Counting blurry looks less is not shown to beat equal weights in any model. For Gemma, a plain vote is not shown to be worse. Keeping all pictures scored highest or tied in the small models, so the question matters only when pictures cannot be kept.
+
+\section{What failed}
+\begin{itemize}
+\item \textbf{The no-harm check.} After a good first view, the lower end of InternVL's interval on indoor photos was exactly $-.050$, and the rule asked for more than $-.050$. We therefore do not call the combining method confirmed, and we did not relax the rule or repeat the test.
+\item \textbf{First hypothesis.} We expected that writing an observation down loses the model's doubt. The test failed its rule.
+\item \textbf{Planted objects.} We pasted known objects into the agent's own poor views to check whether its ``not there'' can be trusted. This was no better than guessing (AUC .44 and .46), while the model's own yes/no probability did well (.86 in both small models).
+\item \textbf{Self-sealing notes.} We expected wrong ``nothing here'' notes to survive because they stop the agent from looking. With full notes, the planner left 23 of 61 such rooms unfound and a sensible fixed rule left 24.
+\end{itemize}
+
+\section{Limitations}
+The damage is made by computer, and its level is given to the agent rather than measured. Every place has four fixed options, and most tests use one-word notes. Only one larger vision model was tested, on 80 to 120 places. The models differ in more than size: maker, access to probabilities, and whether the model reasons first. ``Small against large'' is therefore a guess at the cause. The planner test is text only, with miss rates that we chose. No robot was involved.
+
+\section{Conclusion}
+A note from a poor view is a bad thing to read before looking again. Small models should look first and have their looks combined outside. \pending{conclusion for the larger model, depending on the repeat} In both cases, an agent needs to know how clear the view behind a note was, so it is worth storing.
+
+\section*{Use of AI tools}
+\pending{the author checks and edits this statement} An AI coding assistant (Claude Code) wrote most of the code, ran the experiments, searched the literature and drafted this text under the author's direction. The author chose the topic and the direction of the work, and takes full responsibility for the content.
+
+\section*{Code and data}
+Rules, code, model answers and results are at\\
+\url{https://github.com/LochanPS/zahramun-memory-benchmark}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\appendix
+\section{Prompts}
+Indoor photos, small models. For satellite pictures, ``photo of a place'' reads ``aerial image of a site''. Gemma is asked to end with its answer and a probability instead of the letter only.
+\begin{quote}\small\ttfamily
+This is a photo of a place you have visited before. Your memory of the place: "The photo shows a bar." [label]\\
+What does the photo show?\\
+A. bowling alley\\B. gymnasium\\C. boxing ring\\D. martial arts gym\\
+Answer with the letter only.
+\end{quote}
+Without a note, the first line reads ``Look at this photo of a place.'' The labels are quoted in Section~3.
+\end{document}
