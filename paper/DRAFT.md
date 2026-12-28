@@ -1,6 +1,6 @@
 # When an agent's own notes blind it: view quality decides whether reading memory helps or hurts
 
-*Working draft, 27 December 2026. Not peer reviewed, not submitted. Gemma's free-text test is still running.*
+*Working draft, 28 December 2026. Not peer reviewed, not submitted. Gemma's free-text test is still running.*
 
 ## Abstract
 Agents that see the same place more than once usually read their earlier note, look again, and rewrite the note. We ask what the later looks are still worth. In three open vision-language models, on damaged satellite pictures and indoor photos, the answer depends on the first view. After a poor first view, two small models (2 to 3 billion parameters) stay near their first answer even though their later looks hold enough information to do 13 to 26 points better. After a good first view we find no consistent loss, and in one case ignoring the note is worse. A larger model (Gemma 4 26B) shows the loss on one set of indoor photos (15 points, 95% interval 5 to 25) and not on satellite pictures. The remedy depends on the model. Looking without the note and combining the answers outside the model, a known technique, recovers the loss in the small models. Saving how good the view was next to the note does nothing for them, but helped the larger model (8.5 points, 0.2 to 17.3). Our method did not meet our own definition of "confirmed", because one no-harm check in one model landed on its limit.
@@ -56,7 +56,11 @@ The small models repeat a poor-view note 88 to 97% of the time, tagged or not. G
 ### 3.4 What a simpler method achieves
 Counting blurry looks less is not shown to beat equal weights in any model. For Gemma, a plain vote is not shown to be worse either. In the satellite test, simply using the newest look was not clearly worse than combining. Keeping all the pictures scored highest in the small models, so all of this matters only when pictures cannot be kept.
 
+### 3.5 When the agent chooses where to look
+In a simulated building, a text-only planner (Gemini 3.5 Flash-Lite, 40 worlds, 8 days) picks four of twelve rooms to search each day. With notes that say only "medicine here" or "no medicine here" it found 1.57 a day; with every look, its day and its view quality, 1.89 (+.32, .19 to .47). A second Gemini model agrees (+.40, .26 to .54). This cannot yet say whether the view quality or the history helps; a test that separates them is running ([`PLAN2`](../self_sealing/PLAN2.md)).
+
 ## 4. What failed
+- *Wrong "nothing here" notes survive because they stop the agent looking.* With full notes, the planner left 23 of 61 missed rooms unfound, a sensible fixed rule 24 of 61. Not a special weakness of the model ([`results`](../self_sealing/RESULTS.md)).
 - *Writing a note loses doubt.* Our first hypothesis; it failed its rule.
 - *The no-harm check.* After a good first view, InternVL's interval reached exactly -.050, the limit. We therefore do not call the method confirmed.
 - *Planted objects.* Pasting an object into the agent's own poor view to test its "not there" was no better than guessing. The model's own yes/no probability did far better (AUC .86 in both small models).
