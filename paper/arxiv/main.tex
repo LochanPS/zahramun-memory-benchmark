@@ -24,6 +24,8 @@ Agents that see the same place more than once usually read their earlier note, l
 \section{Introduction}
 A robot passes a room in bad light and writes ``bus interior''. It returns four times with better views. If it reads its note before each look, does it correct the mistake?
 
+The same can happen to a satellite that passes a site under haze and returns on a clear day. This is no longer only a thought experiment: a vision-language model has run on board a satellite, describing new pictures in text so that less raw data must be sent down \citep{arxiv260618271}. A text description is a note, and whoever reads it later may not know how clear the picture was.
+
 Many agents work this way: they keep a short text memory, read it together with each new observation, and write an updated version. Two facts suggest a problem. Vision-language models tend to follow text over what a picture shows \citep{arxiv250302199,arxiv261123127}, and text memories that are rewritten again and again get worse \citep{arxiv260512978}. Writing each note without reading earlier ones has been proposed as a fix, with gains below one point on video benchmarks \citep{arxiv261226075}. In our setting the gain exceeds 20 points. This paper is about that gap: \emph{when} does reading one's own note waste later looks, and \emph{which} fix suits which model?
 
 \paragraph{Contributions.}
@@ -130,13 +132,13 @@ Counting blurry looks less is not shown to beat equal weights in any model. For 
 \end{itemize}
 
 \section{Limitations}
-The damage is made by computer, and its level is given to the agent rather than measured. Every place has four fixed options, and most tests use one-word notes. Only one larger vision model was tested, on 80 to 120 places. The models differ in more than size: maker, access to probabilities, and whether the model reasons first. ``Small against large'' is therefore a guess at the cause. The planner test is text only, with miss rates that we chose. No robot was involved.
+The damage is made by computer, and its level is given to the agent rather than measured. Every place has four fixed options, and most tests use one-word notes. Only one larger vision model was tested, on 80 to 120 places. The models differ in more than size: maker, access to probabilities, and whether the model reasons first. ``Small against large'' is therefore a guess at the cause. The planner test is text only, with miss rates that we chose. No robot or satellite was involved, and the damage does not imitate real clouds.
 
 \section{Conclusion}
 A note from a poor view is a bad thing to read before looking again. Small models should look first and have their looks combined outside. \pending{conclusion for the larger model, depending on the repeat} In both cases, an agent needs to know how clear the view behind a note was, so it is worth storing.
 
 \section*{Author statement}
-This paper is the work of Lochan P S, who takes full responsibility for its content.
+AI tools were used for coding, running the experiments, searching the literature and drafting the text. The author directed the work and takes full responsibility for its content.
 
 \section*{Code and data}
 Rules, code, model answers and results are at\\
