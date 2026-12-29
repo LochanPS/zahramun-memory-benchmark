@@ -1,9 +1,9 @@
 # When an agent's own notes blind it: view quality decides whether reading memory helps or hurts
 
-*Working draft, 28 December 2026. Not peer reviewed, not submitted. Gemma's free-text test is still running.*
+*Working draft, 29 December 2026. Not peer reviewed, not submitted. Gemma's free-text test is still running.*
 
 ## Abstract
-Agents that see the same place more than once usually read their earlier note, look again, and rewrite the note. We ask what the later looks are still worth. In three open vision-language models, on damaged satellite pictures and indoor photos, the answer depends on the first view. After a poor first view, two small models (2 to 3 billion parameters) stay near their first answer even though their later looks hold enough information to do 13 to 26 points better. After a good first view we find no consistent loss, and in one case ignoring the note is worse. A larger model (Gemma 4 26B) shows the loss on one set of indoor photos (15 points, 95% interval 5 to 25) and not on satellite pictures. The remedy depends on the model. Looking without the note and combining the answers outside the model, a known technique, recovers the loss in the small models. Saving how good the view was next to the note does nothing for them, but helped the larger model (8.5 points, 0.2 to 17.3). Our method did not meet our own definition of "confirmed", because one no-harm check in one model landed on its limit.
+Agents that see the same place more than once usually read their earlier note, look again, and rewrite the note. We ask what the later looks are still worth. In three open vision-language models, on damaged satellite pictures and indoor photos, the answer depends on the first view. After a poor first view, two small models (2 to 3 billion parameters) stay near their first answer even though their later looks hold enough information to do 13 to 26 points better. After a good first view we find no consistent loss, and in one case ignoring the note is worse. A larger model (Gemma 4 26B) shows the loss on one set of indoor photos (15 points, 95% interval 5 to 25) and not on satellite pictures. Looking without the note and combining the answers outside the model, a known technique, recovers the loss. Saving how good the view was next to the note does nothing for the small models, but helps the larger one: 8.5 points (0.2 to 17.3) in a first test, 12.1 points (7.1 to 17.5) on 240 new places. Our method did not meet our own definition of "confirmed", because one no-harm check in one model landed on its limit.
 
 ## 1. Introduction
 A robot passes a room in bad light and writes "bus interior". It comes back four times with better views. If it reads the note first, does it correct the mistake?
@@ -41,7 +41,7 @@ On satellite pictures the gain after a poor first view was larger than after a g
 It is not only an effect of one-word notes. With free-text notes and a question asked only at the end, separate notes beat a rewritten one by .15 (.07 to .23) and .13 (.05 to .21) in the small models.
 
 ### 3.2 The larger model
-Gemma repeats a wrong note over a picture it reads correctly about as often as the small models do (84%, 76 to 92). On satellite pictures that cost it little (+.03, -.06 to .11). On indoor photos it cost .15 (.05 to .25) in the confirmation and .083 (-.008 to .173) in the second set. We do not know why satellite pictures differ.
+Gemma repeats a wrong note over a picture it reads correctly about as often as the small models do (84%, 76 to 92). On satellite pictures that cost it little (+.03, -.06 to .11). On indoor photos it cost .15 (.05 to .25) in the confirmation, .083 (-.008 to .173) in the second set and .154 (.095 to .214) on 240 new places. We do not know why satellite pictures differ.
 
 ### 3.3 Which fix suits which model
 | After a poor first view, second indoor set | Qwen 2B | InternVL 2B | Gemma 26B |
@@ -52,6 +52,8 @@ Gemma repeats a wrong note over a picture it reads correctly about as often as t
 | Combine outside the model | **.675** | **.681** | .627 |
 
 The small models repeat a poor-view note 88 to 97% of the time, tagged or not. Gemma's repeats of a poor-view note fall from 79% to about 43% once it is tagged, while it keeps following notes from good views. The tag's gain passed the fixed rule (+.085, .002 to .173), but only just: without places that had an empty reply, the interval includes zero.
+
+**Repeat on 240 new places** ([`RESULTS8`](../second_look/RESULTS8.md)). This time the result is clear. Plain note .525, a neutral extra sentence .554, the tag in words .646, combining outside .679. The tag beats the plain note by .121 (.071 to .175) and the neutral sentence by .092 (.042 to .142), so what it says matters. One rule failed: the tag is not shown to be within .05 of combining outside (-.033, -.090 to .022).
 
 ### 3.4 What a simpler method achieves
 Counting blurry looks less is not shown to beat equal weights in any model. For Gemma, a plain vote is not shown to be worse either. In the satellite test, simply using the newest look was not clearly worse than combining. Keeping all the pictures scored highest in the small models, so all of this matters only when pictures cannot be kept.
@@ -72,11 +74,11 @@ See [`docs/RELATED_WORK.md`](../docs/RELATED_WORK.md). Closest: StreamDuo ([2612
 ## 6. Limits
 - Damage is made by computer, and its level is given to the agent, not measured.
 - Four fixed options; most tests use one-word notes.
-- One larger model, 80 to 120 places. The models differ in more than size, so "small against large" is a guess at the cause.
+- One larger model, 80 to 240 places per test. The models differ in more than size, so "small against large" is a guess at the cause.
 - No robot or closed-loop agent: the agent does not choose where to look.
 - Everything ran on free or local models.
 
 ## 7. Conclusion
-A note is a poor thing to read before looking again if it came from a poor view. Save how good the view was. A capable model may then need little else; for a small one, keep the note away from its eyes and combine the looks outside.
+A note is a poor thing to read before looking again if it came from a poor view. Combining the looks outside the model helped every model on indoor photos. If the model must read its note, save how good the view was: that repairs much of the harm in the larger model and none in the small ones.
 
 **Code and data.** Rules and results per stage: [`second_look/`](../second_look). Figure: `python paper/figure.py`.

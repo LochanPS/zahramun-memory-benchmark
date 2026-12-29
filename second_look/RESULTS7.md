@@ -49,4 +49,4 @@ By the plan's wording, a stronger model *can* be repaired by storing how good th
 - In its favour: the two tags were run separately and agree; averaged, +.087 (.011 to .164). (Also checked afterwards.)
 - Weighing outside did not clearly beat the plain note for Gemma here: +.083 (-.008 to .173), against +.150 in [`RESULTS6.md`](RESULTS6.md).
 
-This needs a repeat on more places before it is called established.
+**Update, 29 December:** repeated on 240 new places, where the result is clear ([`RESULTS8.md`](RESULTS8.md)).

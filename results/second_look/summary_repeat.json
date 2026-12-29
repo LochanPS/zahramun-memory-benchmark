@@ -1,0 +1,84 @@
+{
+ "sites": 240,
+ "accuracy": {
+  "plain": 0.525,
+  "words": 0.646,
+  "neutral": 0.554,
+  "weighed": 0.679,
+  "first": 0.403,
+  "last": 0.542
+ },
+ "words_minus_plain": [
+  0.121,
+  0.071,
+  0.175
+ ],
+ "words_minus_neutral": [
+  0.092,
+  0.042,
+  0.142
+ ],
+ "neutral_minus_plain": [
+  0.029,
+  0.004,
+  0.058
+ ],
+ "words_minus_weighed": [
+  -0.033,
+  -0.09,
+  0.022
+ ],
+ "weighed_minus_plain": [
+  0.154,
+  0.095,
+  0.214
+ ],
+ "follows_note_against_picture": {
+  "plain": {
+   "poor": [
+    0.867,
+    180
+   ],
+   "good": [
+    0.95,
+    199
+   ]
+  },
+  "words": {
+   "poor": [
+    0.56,
+    184
+   ],
+   "good": [
+    0.995,
+    190
+   ]
+  },
+  "neutral": {
+   "poor": [
+    0.839,
+    180
+   ],
+   "good": [
+    0.918,
+    196
+   ]
+  }
+ },
+ "places_without_empty_replies": 232,
+ "words_minus_plain_there": [
+  0.129,
+  0.078,
+  0.185
+ ],
+ "words_minus_plain_both_tests": [
+  0.11,
+  0.066,
+  0.155
+ ],
+ "rules": {
+  "1 the label helps": true,
+  "2 because of what it says": true,
+  "3 as good as adding looks outside": false
+ }
+}

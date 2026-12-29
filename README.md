@@ -10,8 +10,8 @@ An AI agent sees a place badly, writes a wrong note, and comes back for a better
 
 *How much accuracy improves when the model looks again without reading its note. Blue: the first look was poor. Orange: it was good.*
 
-- **Two small models mostly repeat their note.** After a poor first look, looking without it and combining the answers outside the model gained 13 to 26 points.
-- **A larger model needs something else.** Gemma 4 26B went from 54% to 63% when its note also said how clear the view was. This passed our rule only narrowly, and a repeat on 240 new places is running.
+- **Two small models mostly repeat their note.** After a poor first look, looking without it and combining the answers outside the model gained 13 to 26 points. On indoor photos this helped the larger model too.
+- **A larger model also has a simpler fix.** When its note said how clear the view was, Gemma 4 26B went from 53% to 65% on 240 new places. This repeats a first, narrow result (54% to 63%). It does nothing for the small models.
 - **The combining method is not confirmed.** One no-harm check landed exactly on its limit, and we did not relax the rule.
 
 **Read more:** [draft paper (PDF)](paper/arxiv/main.pdf) · [one-page summary](paper/ONE_PAGE.md) · [related work](docs/RELATED_WORK.md) · [every number and its command](docs/RESULTS_MANIFEST.md)
@@ -131,6 +131,7 @@ The second failure left a clue: **only 1 of 312 plain notes on damaged images co
 | 4 | Small models ignore a statement of how reliable the note is. Gemma uses it | [results](second_look/RESULTS5.md) |
 | 5 | Confirmation on indoor photos: large gains again, but one no-harm check missed | [results](second_look/RESULTS6.md) |
 | 6 | Saving how clear the view was helps Gemma, not the small models | [results](second_look/RESULTS7.md) |
+| 7 | **It repeats on 240 new places** (53% to 65%), and what the label says matters | [results](second_look/RESULTS8.md) |
 
 Step 3 came from a puzzle. A [published method](https://arxiv.org/abs/2612.26075) already writes notes without reading old ones, but gained less than 1 point on ordinary video. We saw up to 25. Asking why the two differ gave the main finding.
 
@@ -144,6 +145,8 @@ Accuracy after a poor first look and four more looks, on new indoor photos:
 | Reads its note, marked "very unclear view" | 43% | 46% | **63%** |
 | Looks without the note, combined outside the model | **68%** | **68%** | 63% |
 
+Gemma again, on 240 new places: plain note 53%, a neutral extra sentence 55%, marked "very unclear view" **65%**, combined outside the model **68%**. The label is a cheap fix, but we cannot say that it is as good as combining outside: that rule failed.
+
 ### Two side tests
 
 - **Planted objects.** Pasting an object into the agent's own poor view, to test its "not there", did no better than guessing. [Dropped](planted/RESULTS.md).
@@ -155,13 +158,12 @@ Accuracy after a poor first look and four more looks, on new indoor photos:
 
 ### Limits
 
-Damage made by computer, four answer options, mostly one-word notes, and one larger model on 80 to 120 places. No robot, satellite or real clouds. The models differ in more than size, so "small against large" is a guess at the cause.
+Damage made by computer, four answer options, mostly one-word notes, and one larger model on 80 to 240 places per test. No robot, satellite or real clouds. The models differ in more than size, so "small against large" is a guess at the cause.
 
 ### Still running
 
-1. Gemma's labelled notes on 240 new places
-2. Which part of the fuller notes helps: view quality alone, or the history
-3. Gemma with free-text notes
+1. Which part of the fuller notes helps: view quality alone, or the history
+2. Gemma with free-text notes
 
 Each is scored once, when complete, by rules already in this repository.
 

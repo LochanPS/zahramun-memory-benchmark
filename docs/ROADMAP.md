@@ -32,7 +32,7 @@ The fix is already published with gains under 1 point on ordinary video, so the 
 4. Done, [`second_look/RESULTS5.md`](../second_look/RESULTS5.md): small models ignore a stated reliability, Gemma uses it well. Weighing outside the model helps only the small ones.
 5. Done: frozen confirmation on indoor photos, [`second_look/RESULTS6.md`](../second_look/RESULTS6.md). Large gain after a poor first view in both, but the no-harm rule was missed at the limit in InternVL, so the method is not called confirmed. **Gemma also lost accuracy here after a poor first view (.60 against .75), unlike on satellite pictures**, so the loss is no longer described as a small-model problem only; for Gemma a plain vote does as well.
 6. Done, [`second_look/RESULTS7.md`](../second_look/RESULTS7.md): storing how good the view was with the model's own note helps Gemma after a poor first view (+.085, .002 to .173) and does nothing for the small models. By the rules fixed in advance this is a pass, but a fragile one; it needs a repeat on more places.
-7. Running, in this order: the repeat of step 6 on 240 fresh places ([`PLAN8.md`](../second_look/PLAN8.md)) goes first, then Gemma's free-text notes (32 of 80 done). Runs restart by themselves after each daily reset.
+7. The repeat of step 6 on 240 fresh places is done, [`RESULTS8.md`](../second_look/RESULTS8.md): the label helps Gemma by +.121 (.071 to .175), and what it says matters. Running: Gemma's free-text notes. Runs restart by themselves after each daily reset.
 
 Step 4 as planned: tell the model how reliable its note is, and compare reading it with weighing it outside the model. Rules: [`second_look/PLAN5.md`](../second_look/PLAN5.md). Added because the stage 4 warning said "Trust what you see now", so a model that ignores its note may only be obeying.
 
@@ -52,7 +52,7 @@ The work above mostly refines known results, so a newer question is being tried:
 
 ## Closing this project (decided 28 December 2026)
 No new questions are opened here. In order:
-1. Finish the three running tests: Gemma's repeat, Gemini's view-quality follow-up, Gemma's free-text notes. Score each once by its fixed rules.
+1. Finish the running tests: Gemma's repeat (done), Gemini's view-quality follow-up, Gemma's free-text notes. Score each once by its fixed rules.
 2. Fill the marked places in [`paper/arxiv/main.tex`](../paper/arxiv/main.tex), and change the title, abstract or conclusion if the results ask for it.
 3. Search once more for new papers. Update related work, draft, one-page summary, README, site and manifest to the final numbers.
 4. Check every number in the paper against the result files, then build the upload file ([`paper/UPLOAD.md`](../paper/UPLOAD.md)).
