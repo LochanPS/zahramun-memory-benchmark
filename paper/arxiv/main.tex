@@ -89,7 +89,7 @@ On satellite pictures (Table~\ref{tab:satellite}), the gain from not reading the
 
 Indoor photos give the same picture (Figure~\ref{fig:main}). With frozen settings, combining gains \cis{.21}{.14}{.28} and \cis{.26}{.18}{.34} after a poor first view and $-.006$ in both models after a good one. On 160 further indoor places the gains after a poor view are \cis{.24}{.15}{.32} and \cis{.22}{.13}{.31}; that comparison was not one of the test's fixed rules.
 
-\paragraph{Free-text notes.} The effect does not come from one-word notes. With notes of up to 40 words and a question asked only at the end (160 satellite places), five separate notes beat one rewritten note by \cis{.15}{.07}{.23} in Qwen and \cis{.13}{.05}{.21} in InternVL. After a new picture the rewritten note stayed word for word the same in 49\% and 67\% of cases. \pending{Gemma, 80 places}
+\paragraph{Free-text notes.} In the small models the effect does not come from one-word notes. With notes of up to 40 words and a question asked only at the end (160 satellite places), five separate notes beat one rewritten note by \cis{.15}{.07}{.23} in Qwen and \cis{.13}{.05}{.21} in InternVL. After a new picture the rewritten note stayed word for word the same in 49\% and 67\% of cases. It is not shown in Gemma: on the first 80 of these places the difference was \cis{.02}{-.10}{.14}, and the note stayed the same in only 4\% of cases. Our plan allowed us to call the effect general only if Gemma showed it too, so with free-text notes we claim it for the small models only.
 
 \paragraph{It is not specific to the same place.} We expected the harm to need a note about the \emph{same} place. That rule failed. Told that the note was about a different site, the small models still repeated a wrong note in 97\% and 82\% of cases. The models copy the words more than they trust a memory.
 
@@ -132,7 +132,7 @@ Counting blurry looks less is not shown to beat equal weights in any model. For 
 \end{itemize}
 
 \section{Limitations}
-The damage is made by computer, and its level is given to the agent rather than measured. Every place has four fixed options, and most tests use one-word notes. Only one larger vision model was tested, on 80 to 240 places per test. The models differ in more than size: maker, access to probabilities, and whether the model reasons first. ``Small against large'' is therefore a guess at the cause. The planner test is text only, with miss rates that we chose. No robot or satellite was involved, and the damage does not imitate real clouds.
+The damage is made by computer, and its level is given to the agent rather than measured. Every place has four fixed options, and most tests use one-word notes. With free-text notes the loss was not shown in the larger model, and we tested such notes only on satellite pictures. Only one larger vision model was tested, on 80 to 240 places per test. The models differ in more than size: maker, access to probabilities, and whether the model reasons first. ``Small against large'' is therefore a guess at the cause. The planner test is text only, with miss rates that we chose. No robot or satellite was involved, and the damage does not imitate real clouds.
 
 \section{Conclusion}
 A note from a poor view is a bad thing to read before looking again. Looking first and combining the looks outside the model helped every model we tested on indoor photos. If a model must read its note, telling it that the note came from an unclear view repairs much of the harm in the larger model and none in the small ones. In both cases, an agent needs to know how clear the view behind a note was, so it is worth storing.
@@ -150,7 +150,7 @@ Rules, code, model answers and results are at\\
 \appendix
 \section{Prompts}
 Indoor photos, small models. For satellite pictures, ``photo of a place'' reads ``aerial image of a site''. Gemma is asked to end with its answer and a probability instead of the letter only.
-\begin{quote}\small\ttfamily
+\begin{quote}\small\ttfamily\raggedright
 This is a photo of a place you have visited before. Your memory of the place: "The photo shows a bar." [label]\\
 What does the photo show?\\
 A. bowling alley\\B. gymnasium\\C. boxing ring\\D. martial arts gym\\

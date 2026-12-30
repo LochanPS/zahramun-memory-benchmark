@@ -12,7 +12,7 @@
 
 **How it was done.** Three open models, two kinds of picture, 60 to 240 places per test. Pass and fail rules were published before each run. Failed ideas are reported, including our first hypothesis.
 
-**Limits.** Artificial damage, multiple-choice answers, one larger model, no real robot. One no-harm check landed on its limit, so we do not call the method confirmed.
+**Limits.** With free-text notes on satellite pictures, the loss appeared in the two small models but was not shown in the larger one. Artificial damage, multiple-choice answers, one larger model, no real robot. One no-harm check landed on its limit, so we do not call the method confirmed.
 
 **Next.** Test the same label in an agent that chooses where to look (running).
 

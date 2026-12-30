@@ -97,25 +97,77 @@
    0.188
   ]
  },
+ "gemma-4-26b-a4b-it": {
+  "sites": 80,
+  "accuracy": {
+   "first": 0.362,
+   "last": 0.406,
+   "running": 0.491,
+   "careful": 0.541,
+   "merged": 0.491,
+   "separate": 0.512,
+   "images": 0.597
+  },
+  "separate_minus": {
+   "first": [
+    0.15,
+    0.013,
+    0.287
+   ],
+   "last": [
+    0.106,
+    -0.016,
+    0.231
+   ],
+   "running": [
+    0.022,
+    -0.103,
+    0.138
+   ],
+   "careful": [
+    -0.028,
+    -0.15,
+    0.094
+   ],
+   "merged": [
+    0.022,
+    -0.078,
+    0.122
+   ],
+   "images": [
+    -0.084,
+    -0.175,
+    0.003
+   ]
+  },
+  "merged_minus_running": [
+   0.0,
+   -0.109,
+   0.109
+  ]
+ },
  "rules": {
   "1 survives free notes": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
    "passes": true
   },
   "2 asking for care is not enough": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
    "passes": true
   },
   "3 memory is worth having": {
    "per_model": {
     "InternVL3-2B-hf": true,
-    "Qwen3-VL-2B-Instruct": true
+    "Qwen3-VL-2B-Instruct": true,
+    "gemma-4-26b-a4b-it": false
    },
    "passes": true
   }

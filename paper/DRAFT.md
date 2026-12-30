@@ -1,6 +1,6 @@
 # When an agent's own notes blind it: view quality decides whether reading memory helps or hurts
 
-*Working draft, 29 December 2026. Not peer reviewed, not submitted. Gemma's free-text test is still running.*
+*Working draft, 30 December 2026. Not peer reviewed, not submitted. One planner test is still running.*
 
 ## Abstract
 Agents that see the same place more than once usually read their earlier note, look again, and rewrite the note. We ask what the later looks are still worth. In three open vision-language models, on damaged satellite pictures and indoor photos, the answer depends on the first view. After a poor first view, two small models (2 to 3 billion parameters) stay near their first answer even though their later looks hold enough information to do 13 to 26 points better. After a good first view we find no consistent loss, and in one case ignoring the note is worse. A larger model (Gemma 4 26B) shows the loss on one set of indoor photos (15 points, 95% interval 5 to 25) and not on satellite pictures. Looking without the note and combining the answers outside the model, a known technique, recovers the loss. Saving how good the view was next to the note does nothing for the small models, but helps the larger one: 8.5 points (0.2 to 17.3) in a first test, 12.1 points (7.1 to 17.5) on 240 new places. Our method did not meet our own definition of "confirmed", because one no-harm check in one model landed on its limit.
@@ -38,7 +38,7 @@ What we do not claim as new: that models follow text over pictures, that small m
 
 On satellite pictures the gain after a poor first view was larger than after a good one by .23 (.14 to .32) in Qwen and .22 (.14 to .31) in InternVL. On indoor photos, not reading the note gained .21 and .26 after a poor first view, and changed nothing measurable after a good one (-.006 in both). A second fresh set of 160 indoor places gave .24 and .22; this comparison was not one of that test's fixed rules.
 
-It is not only an effect of one-word notes. With free-text notes and a question asked only at the end, separate notes beat a rewritten one by .15 (.07 to .23) and .13 (.05 to .21) in the small models.
+In the small models it is not only an effect of one-word notes. With free-text notes and a question asked only at the end, separate notes beat a rewritten one by .15 (.07 to .23) and .13 (.05 to .21). It is not shown in Gemma (80 places, +.02, -.10 to .14), which changed its note after almost every new picture. By our plan, the effect with free-text notes is therefore claimed for the small models only.
 
 ### 3.2 The larger model
 Gemma repeats a wrong note over a picture it reads correctly about as often as the small models do (84%, 76 to 92). On satellite pictures that cost it little (+.03, -.06 to .11). On indoor photos it cost .15 (.05 to .25) in the confirmation, .083 (-.008 to .173) in the second set and .154 (.095 to .214) on 240 new places. We do not know why satellite pictures differ.

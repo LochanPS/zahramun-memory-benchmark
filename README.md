@@ -126,7 +126,7 @@ The second failure left a clue: **only 1 of 312 plain notes on damaged images co
 | Step | Finding | |
 |---|---|---|
 | 1 | With the usual design, four more looks added almost nothing for one small model | [results](second_look/RESULTS.md) |
-| 2 | The same happens with free-text notes: +15 and +13 points for separate notes | [results](second_look/RESULTS3.md) |
+| 2 | The same happens with free-text notes in the small models: +15 and +13 points for separate notes. Not shown in Gemma (+2, -10 to +14) | [results](second_look/RESULTS3.md) |
 | 3 | **The first look decides.** Large gains after a poor first look; after a good one, ignoring the note can even hurt | [results](second_look/RESULTS4.md) |
 | 4 | Small models ignore a statement of how reliable the note is. Gemma uses it | [results](second_look/RESULTS5.md) |
 | 5 | Confirmation on indoor photos: large gains again, but one no-harm check missed | [results](second_look/RESULTS6.md) |
@@ -158,14 +158,13 @@ Gemma again, on 240 new places: plain note 53%, a neutral extra sentence 55%, ma
 
 ### Limits
 
-Damage made by computer, four answer options, mostly one-word notes, and one larger model on 80 to 240 places per test. No robot, satellite or real clouds. The models differ in more than size, so "small against large" is a guess at the cause.
+Damage made by computer, four answer options, mostly one-word notes (with free-text notes the loss was not shown in the larger model), and one larger model on 80 to 240 places per test. No robot, satellite or real clouds. The models differ in more than size, so "small against large" is a guess at the cause.
 
 ### Still running
 
-1. Which part of the fuller notes helps: view quality alone, or the history
-2. Gemma with free-text notes
+- Which part of the fuller notes helps: view quality alone, or the history
 
-Each is scored once, when complete, by rules already in this repository.
+It is scored once, when complete, by rules already in this repository.
 
 ---
 
