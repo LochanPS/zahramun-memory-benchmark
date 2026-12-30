@@ -1,6 +1,6 @@
 # Uploading the paper to arXiv
 
-**Status (30 December 2026): not ready.** One planner test is unfinished; its places in [`arxiv/main.tex`](arxiv/main.tex) are marked PENDING in red. `sh paper/build.sh` makes the upload file only when none are left.
+**Status (30 December 2026): all tests are finished and in the paper.** Only the affiliation is missing, marked PENDING in red in [`arxiv/main.tex`](arxiv/main.tex). `sh paper/build.sh` makes the upload file only when none are left.
 
 ## Before uploading (the author)
 1. **Read the whole paper and check it.** arXiv holds each author fully responsible for the content, however it was written. Change anything you would not say yourself.

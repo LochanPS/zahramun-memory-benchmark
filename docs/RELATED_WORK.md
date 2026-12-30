@@ -35,9 +35,9 @@ Adding up class log-probabilities over several views is the usual way robot maps
 
 *Seen in search summaries only:* [2512.18489](https://arxiv.org/abs/2512.18489), [2610.29331](https://arxiv.org/abs/2610.29331), [2507.00310](https://arxiv.org/abs/2507.00310) (how language models update beliefs), [ManimAgent, 2606.30296](https://arxiv.org/abs/2606.30296) (names self-confirming memories as a risk).
 
-## What we can claim, if the running tests hold
+## What we can claim, now that all tests are finished
 1. **When reading your own note hurts.** It depends on the first view: a large loss after a poor one, none after a good one. Shown with fixed rules on two kinds of picture.
 2. **An agent does not need to read its notes to use them.** Robot-map arithmetic, applied to a model's own looks, recovers the loss in small models after a poor first view. After a good one we saw no loss, but the fixed no-harm rule was missed in one of the two models ([`RESULTS6`](../second_look/RESULTS6.md)).
-3. **The fix depends on the model.** Small models ignore a stated reliability; a larger one uses it. A view-quality label on the model's own notes helped the larger one, narrowly at first ([`RESULTS7`](../second_look/RESULTS7.md)) and clearly on 240 new places ([`RESULTS8`](../second_look/RESULTS8.md)).
+3. **The fix depends on the model.** Small models ignore a stated reliability; a larger one uses it. A view-quality label on the model's own notes helped the larger one, narrowly at first ([`RESULTS7`](../second_look/RESULTS7.md)) and clearly on 240 new places ([`RESULTS8`](../second_look/RESULTS8.md)). It is not claimed for an agent that chooses where to look: there the label missed its rule ([`RESULTS2`](../self_sealing/RESULTS2.md)).
 
 We found no earlier paper with 1 or 3 in this form. Not claimed: that models follow text over pictures, that they ignore stated accuracy, that notes should be written independently, or the arithmetic itself.

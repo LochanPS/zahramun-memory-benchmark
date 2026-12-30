@@ -13,7 +13,7 @@ An agent sees a place badly, writes a wrong note, and comes back. If the note st
 
 4. **Which fix suits which model?** Combining the looks outside the model helped all three on indoor photos; the larger one is also helped by a note that says how clear the view was ([first test](../second_look/RESULTS7.md), [repeat](../second_look/RESULTS8.md)).
 
-**Where it stands (29 December):** 1 to 3 are answered for two small models, but the fix missed our own no-harm rule once, so it is not called confirmed. 4 passed narrowly at first and then clearly on 240 new places. See the [one-page summary](../paper/ONE_PAGE.md).
+**Where it stands (30 December, all tests finished):** 1 to 3 are answered for two small models; with free-text notes the loss was not shown in the larger one ([results](../second_look/RESULTS3.md)). The label did not carry over to a simulated agent that chooses where to look ([results](../self_sealing/RESULTS2.md)). Also, but the fix missed our own no-harm rule once, so it is not called confirmed. 4 passed narrowly at first and then clearly on 240 new places. See the [one-page summary](../paper/ONE_PAGE.md).
 
 **Already published:** the fix itself, writing notes without reading earlier ones ([StreamDuo, 2612.26075](https://arxiv.org/abs/2612.26075)), with gains under 1 point on ordinary video. The open part is **when reading your own notes ruins a second look, and when it does not**: first-view quality, same place or new one, and model strength.
 

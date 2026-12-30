@@ -147,10 +147,11 @@ Accuracy after a poor first look and four more looks, on new indoor photos:
 
 Gemma again, on 240 new places: plain note 53%, a neutral extra sentence 55%, marked "very unclear view" **65%**, combined outside the model **68%**. The label is a cheap fix, but we cannot say that it is as good as combining outside: that rule failed.
 
-### Two side tests
+### Side tests
 
 - **Planted objects.** Pasting an object into the agent's own poor view, to test its "not there", did no better than guessing. [Dropped](planted/RESULTS.md).
 - **Wrong "nothing here" notes.** We expected them to survive because they stop the agent from looking. With full notes, the model left 23 of 61 such rooms uncorrected, and a fixed rule left 24. The idea was dropped, but notes that kept every look with its day and view quality found 1.89 items a day, against 1.57 for a bare "yes" or "no". [Results](self_sealing/RESULTS.md).
+- **Is it the view quality or the history?** On 40 new worlds, adding "from an unclear view" to the bare verdict missed its rule in the deciding model (+0.15 a day, -0.01 to 0.30). A plain list of every look did better than the label in both models. So the label is not claimed for agents that choose where to look. [Results](self_sealing/RESULTS2.md).
 
 ### What is new, and what is not
 
@@ -160,11 +161,9 @@ Gemma again, on 240 new places: plain note 53%, a neutral extra sentence 55%, ma
 
 Damage made by computer, four answer options, mostly one-word notes (with free-text notes the loss was not shown in the larger model), and one larger model on 80 to 240 places per test. No robot, satellite or real clouds. The models differ in more than size, so "small against large" is a guess at the cause.
 
-### Still running
+### Status
 
-- Which part of the fuller notes helps: view quality alone, or the history
-
-It is scored once, when complete, by rules already in this repository.
+All tests are finished. Each was scored once, by rules already in this repository.
 
 ---
 

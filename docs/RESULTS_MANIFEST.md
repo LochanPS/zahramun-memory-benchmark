@@ -21,6 +21,8 @@ Rules are in the matching plan, written before the run. Gemma runs use a free ho
 | `results/second_look/summary_confirm.json` | `second_look/confirm.py`, `analyze_confirm.py` | `PLAN6` → `RESULTS6` | indoor confirmation; one no-harm rule missed, so not confirmed |
 | `results/second_look/summary_remember.json` | `second_look/remember.py`, `analyze_remember.py` | `PLAN7` → `RESULTS7` | labelled notes: no help in small models, narrow gain in Gemma |
 | `results/second_look/summary_repeat.json` | `second_look/repeat.py`, `analyze_repeat.py` | `PLAN8` → `RESULTS8` | repeat on 240 fresh places: the label helps Gemma (+.121), and its content matters |
+| `results/self_sealing/summary.json` | `self_sealing/pilot.py`, `analyze.py` | `self_sealing/PLAN` → `RESULTS` | full notes beat bare verdicts for a planner; wrong notes do not survive more than under a rule |
+| `results/self_sealing/summary_plan2.json` | `self_sealing/pilot.py … plan2`, `analyze2.py` | `self_sealing/PLAN2` → `RESULTS2` | the view label missed its rule in the deciding model; a list of looks did better in both |
 | `results/planted/summary.json` | `planted/plant.py`, `analyze.py` | `planted/PLAN` → `RESULTS` | planted objects do not reveal blind spots: dropped |
 | `paper/figure1.png` | `paper/figure.py` | — | main figure |
 

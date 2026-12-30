@@ -2,7 +2,7 @@
 
 Written 26 December 2026, before the first test was scored. Goal: [`PROJECT_GOAL.md`](PROJECT_GOAL.md). Each stage ends with a decision. Rules for each test are written down and pushed before it runs. Failures are reported.
 
-## Stage 1. Does doubt survive being written? (running)
+## Stage 1. Does doubt survive being written? (done, failed its rule)
 1. Finish the run, score it with the fixed rules, publish the outcome.
 2. Read about 40 wrong cases by hand: did the writer drop doubt, was there none to drop, or did the reader ignore it?
 
@@ -52,7 +52,8 @@ The work above mostly refines known results, so a newer question is being tried:
 
 ## Closing this project (decided 28 December 2026)
 No new questions are opened here. In order:
-1. Finish the running tests: Gemma's repeat (done), Gemini's view-quality follow-up, Gemma's free-text notes (done). Score each once by its fixed rules.
+**30 December: steps 1 to 4 are done.** Left: the affiliation, then the author reads and uploads.
+1. Finish the running tests: Gemma's repeat (done), Gemini's view-quality follow-up (done, [`RESULTS2`](../self_sealing/RESULTS2.md): the label missed its rule, a list of looks did better), Gemma's free-text notes (done). Score each once by its fixed rules.
 2. Fill the marked places in [`paper/arxiv/main.tex`](../paper/arxiv/main.tex), and change the title, abstract or conclusion if the results ask for it.
 3. Search once more for new papers. Update related work, draft, one-page summary, README, site and manifest to the final numbers.
 4. Check every number in the paper against the result files, then build the upload file ([`paper/UPLOAD.md`](../paper/UPLOAD.md)).

@@ -21,4 +21,4 @@
 
 **What is useful.** With bare verdicts, 70% of missed rooms were never found again, against 38% with full notes, and both models did worse than a rule that picks spare rooms at random (-.24 and -.28 a day, intervals below 0). Many memory systems store only a verdict. The plan warned that this is a practical point, true almost by design.
 
-It does fit the main study: a note should keep how good the view was. But full notes also list every look with its day, so this test cannot say *which* part helps. [`PLAN2.md`](PLAN2.md) separates them.
+It does fit the main study: a note should keep how good the view was. But full notes also list every look with its day, so this test cannot say *which* part helps. [`PLAN2.md`](PLAN2.md) separates them. **Answer, 30 December: mostly the list of looks, see [`RESULTS2.md`](RESULTS2.md).**
