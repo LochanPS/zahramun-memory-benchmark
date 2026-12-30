@@ -1,4 +1,4 @@
-\begin{thebibliography}{15}
+\begin{thebibliography}{17}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -73,6 +73,13 @@ Thanh~Nguyen Canh, Haolan Zhang, Xiem HoangVan, and Nak~Young Chong.
 \newblock \url{https://arxiv.org/abs/2510.00783}, 2025.
 \newblock arXiv:2510.00783.
 
+\bibitem[Choi et~al.(2026)Choi, Jeong, Jeon, and Park]{arxiv261041482}
+Jinkyeong Choi, Chaebin Jeong, Junsung Jeon, and Donghyeon Park.
+\newblock {KEEPER: Learning Control-Sufficient Textual Memory for Long-Horizon
+  LLM Agents}.
+\newblock \url{https://arxiv.org/abs/2610.41482}, 2026.
+\newblock arXiv:2610.41482.
+
 \bibitem[Zhang et~al.(2026{\natexlab{b}})Zhang, Gorlo, and
   Carlone]{arxiv260608277}
 Harry Zhang, Nicolas Gorlo, and Luca Carlone.
@@ -86,6 +93,15 @@ Junfeng Liao, Qizhou Wang, Jianing Zhu, Bo~Du, Rui Yan, and Xiuying Chen.
 \newblock {Belief Memory: Agent Memory Under Partial Observability}.
 \newblock \url{https://arxiv.org/abs/2605.05583}, 2026.
 \newblock arXiv:2605.05583.
+
+\bibitem[Zhu et~al.(2026)Zhu, Liang, Jiang, Fu, Liu, Sun, Ng, and
+  Qin]{arxiv260104073}
+Zhihao Zhu, Jiafeng Liang, Shixin Jiang, Jinlan Fu, Ming Liu, Guanglu Sun,
+  See-Kiong Ng, and Bing Qin.
+\newblock {Analyzing Reasoning Consistency in Large Multimodal Models under
+  Cross-Modal Conflicts}.
+\newblock \url{https://arxiv.org/abs/2601.04073}, 2026.
+\newblock arXiv:2601.04073.
 
 \bibitem[Zhao et~al.(2026)Zhao, Huang, Wang, Li, and Jiang]{arxiv261233253}
 Yaxin Zhao, Dianye Huang, Chenwei Wang, Yan Li, and Zhongliang Jiang.

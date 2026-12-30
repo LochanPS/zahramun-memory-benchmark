@@ -1,6 +1,6 @@
 # What is already known, and what is left for this project
 
-Written 27 December 2026. arXiv papers checked in full text or in the relevant sections, unless marked *abstract only*. The search is not exhaustive.
+Written 27 December 2026, searched again on 30 December. arXiv papers checked in full text or in the relevant sections, unless marked *abstract only*. The search is not exhaustive.
 
 ## Closest work
 
@@ -11,6 +11,14 @@ Written 27 December 2026. arXiv papers checked in full text or in the relevant s
 | [Remember with Confidence, 2606.08277](https://arxiv.org/abs/2606.08277) | Robot memory: describe an object from several views, measure disagreement, look again at uncertain ones, prefer high-quality views, merge the descriptions with a language model | Does not study a model reading its own earlier note, or compare that with looking first |
 | [Useful memories become faulty, 2605.12978](https://arxiv.org/abs/2605.12978) | Rewriting text memories again and again makes them worse | Pictures, and view quality as the cause |
 | Words over pictures: [2503.02199](https://arxiv.org/abs/2503.02199), [2611.23127](https://arxiv.org/abs/2611.23127), [2610.19407](https://arxiv.org/abs/2610.19407), [2608.17205](https://arxiv.org/abs/2608.17205), [2609.32489](https://arxiv.org/abs/2609.32489) | Models follow wrong text over what the picture shows | The text here is the model's *own* honest note, not one planted by someone else |
+
+## Added in the last search, 30 December 2026
+- [KEEPER, 2610.41482](https://arxiv.org/abs/2610.41482) (*main parts read*): text-only agents that rewrite their memory. It names the persistence of wrong claims already in the incoming memory "self-consistency bias" and documents it in one trajectory, chosen afterwards. **So the idea that a rewritten memory keeps its own errors is not ours.** We measure it with pictures and ask when it happens.
+- [Textual inertia, 2601.04073](https://arxiv.org/abs/2601.04073) (*main parts read*): a wrong statement is placed in a model's reasoning about a video. Models explicitly correct it in under 10% of cases. One reasoning chain and a planted error, not a stored note and a new look.
+- [MemDoctor, 2611.21019](https://arxiv.org/abs/2611.21019) (*abstract only*): early errors in a multimodal memory survive to the answer; the fix traces and repairs the faulty stage.
+- [Error reproduction, 2610.27406](https://arxiv.org/abs/2610.27406) (*abstract only*): wrong rules learned by an agent shape its next runs and are learned again.
+
+None of these tests how clear the first view was, or a label that says so.
 
 ## The arithmetic is standard
 
