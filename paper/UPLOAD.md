@@ -10,7 +10,7 @@
 ## Upload
 - File: `paper/arxiv_upload.tar.gz` (LaTeX source, references, figure).
 - Suggested main category: cs.CV, with cs.AI as a cross-list. The endorsement is for the category you submit to.
-- Comments field: "7 pages, 1 figure. Code and data: github.com/LochanPS/zahramun-memory-benchmark". Update the page count.
+- Comments field: "8 pages, 1 figure. Code and data: github.com/LochanPS/zahramun-memory-benchmark". Update the page count.
 - License: your choice. CC BY 4.0 lets others reuse the text with credit; the arXiv default keeps more rights with you.
 
 ## If no endorser is found

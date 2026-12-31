@@ -34,7 +34,7 @@ flowchart TD
 |---|---|---|---|
 | [1. Damaged senses](#study-1-damaged-senses) | 21 Nov to mid-Dec | Short memory is enough for noise; long gaps need attention | Finished, a study on its own |
 | [2. Confident failure](#study-2-confident-failure) | Mid to late Dec | Models stay sure while wrong; our check failed its confirmation | Finished, a negative result |
-| [3. An AI's own notes](#study-3-an-ais-own-notes) | From 26 Dec | A poor first look decides whether reading the note hurts | **The paper**, last tests running |
+| [3. An AI's own notes](#study-3-an-ais-own-notes) | From 26 Dec | A poor first look decides whether reading the note hurts | **The paper**, tests finished |
 
 ---
 
