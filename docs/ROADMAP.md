@@ -52,7 +52,7 @@ The work above mostly refines known results, so a newer question is being tried:
 
 ## Closing this project (decided 28 December 2026)
 No new questions are opened here. In order:
-**30 December: steps 1 to 4 are done.** Left: the affiliation, then the author reads and uploads.
+**30 December: steps 1 to 4 are done.** The affiliation was added on 1 January 2027. Left: the author reads and submits.
 1. Finish the running tests: Gemma's repeat (done), Gemini's view-quality follow-up (done, [`RESULTS2`](../self_sealing/RESULTS2.md): the label missed its rule, a list of looks did better), Gemma's free-text notes (done). Score each once by its fixed rules.
 2. Fill the marked places in [`paper/arxiv/main.tex`](../paper/arxiv/main.tex), and change the title, abstract or conclusion if the results ask for it.
 3. Search once more for new papers. Update related work, draft, one-page summary, README, site and manifest to the final numbers.

@@ -1,6 +1,6 @@
 # When an AI's own notes blind it
 
-**Author:** Lochan P S · **Status:** December 2026, preprint in preparation, not peer reviewed
+**Author:** P. S. Lochan · **Status:** December 2026, paper finished, not yet submitted, not peer reviewed
 
 An AI agent sees a place badly, writes a wrong note, and comes back for a better look. If it reads its own note first, does it correct the mistake?
 
